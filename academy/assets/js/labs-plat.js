@@ -52,4 +52,13 @@ L.certificate=function(el){var G=U.G,S=G.state();S.exams=S.exams||{};var box=U.e
   function draw(){c.innerHTML='<div class="cin"><div class="cseal">'+G.tracks[t].ic+'</div><p class="ck">الأكاديمية · منصة تعلم تفاعلية</p><h2>شهادة إتمام مسار</h2><p>تشهد الأكاديمية بأن</p><h1>'+esc(inp.value||"……………")+'</h1><p>أتمّ بنجاح مسار</p><h3>'+G.tracks[t].name+'</h3><p class="cap">'+p[0]+' فصلاً منجزاً · نتيجة الاختبار النهائي '+S.exams[t]+'% · '+S.xp+' نقطة خبرة</p><div class="cfoot"><span>التاريخ: <bdi>'+ds+'</bdi></span><span>رقم الشهادة: <bdi>'+id+'</bdi></span></div></div>';}
   inp.oninput=function(){try{localStorage.setItem("sa-name",inp.value);}catch(e){}draw();};pr.onclick=function(){document.body.classList.add("printing-cert");window.print();setTimeout(function(){document.body.classList.remove("printing-cert");},500);};bk.onclick=list;draw();}
  list();};
+
+/* ================= learning paths ================= */
+L.paths=function(el){var S=U.G.state(),root=document.body.dataset.root||"";var h='<div class="grid-parts">';
+ document.querySelectorAll(".lpath").forEach(function(sec){var ids=sec.dataset.ids.split(","),d=ids.filter(function(i){return S.done[i];}).length,pc=Math.round(d/ids.length*100),next=ids.filter(function(i){return !S.done[i];})[0];
+  sec.querySelectorAll("li").forEach(function(li){if(S.done[li.dataset.id])li.classList.add("done");});
+  var nl=next?sec.querySelector('li[data-id="'+next+'"] a'):null;
+  h+='<a class="box" href="#'+sec.id+'" style="display:block;color:inherit"><h4>'+sec.querySelector("h2").textContent+'</h4><p class="cap">'+d+' / '+ids.length+' · '+pc+'%</p><span class="pg"><i style="width:'+pc+'%"></i></span></a>';
+  if(nl){var c=document.createElement("p");c.innerHTML='<a class="btn primary" href="'+nl.getAttribute("href")+'">▶ تابع: '+nl.textContent+'</a>';sec.insertBefore(c,sec.querySelector("ol"));}});
+ el.innerHTML=h+'</div>';};
 })();
