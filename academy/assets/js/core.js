@@ -43,12 +43,25 @@ var TRACKS={
  design:{name:"التصميم",ic:"🎨",home:"design/index.html",desc:"مبادئ التصميم والألوان والخطوط، ثم ورش: لوحة مراقبة بتقييم آلي، لعبة الأخطاء، ومولّد هوية بصرية",nav:[
   {part:"التصميم",items:[["D01","design/01-principles.html","مبادئ التصميم البصري"],["D02","design/02-color.html","الألوان"],["D03","design/03-contrast.html","التباين وسهولة القراءة"],["D04","design/04-type.html","الخطوط والطباعة العربية"],["D05","design/05-grid.html","المسافات والشبكات"],["D06","design/06-ui.html","تصميم الواجهات وتجربة المستخدم"]]},
   {part:"التصميم: ورش احترافية",items:[["D07","design/07-dashboard.html","ورشة لوحة المراقبة"],["D08","design/08-flaws.html","لعبة: اكتشف أخطاء التصميم"],["D09","design/09-brand.html","مولّد الهوية البصرية"],["D10","design/10-accessibility.html","التصميم للجميع: عمى الألوان"],["D11","design/11-charts.html","اختيار الرسم البياني"],["D12","design/12-motion.html","الحركة والانتقالات"],["D13","design/13-responsive.html","الواجهات المتجاوبة"]]},
-  {part:"التصميم: مشروع التخرج",items:[["D14","design/14-capstone.html","واجهة محطة الاستقبال"]]}]}
+  {part:"التصميم: مشروع التخرج",items:[["D14","design/14-capstone.html","واجهة محطة الاستقبال"]]}]},
+ db:{name:"قواعد البيانات و API",ic:"🗄",home:"db/index.html",desc:"SQL على قاعدة بيانات حقيقية داخل المتصفح، ثم HTTP و REST و JSON، وتنتهي ببناء API كامل",nav:[
+  {part:"قواعد البيانات: SQL",items:[["B01","db/01-intro.html","ما هي قاعدة البيانات؟"],["B02","db/02-select.html","الاستعلام: SELECT و WHERE"],["B03","db/03-group.html","الترتيب والتجميع"],["B04","db/04-join.html","ربط الجداول JOIN"],["B05","db/05-modify.html","الإضافة والتعديل والحذف"]]},
+  {part:"قواعد البيانات: التصميم والأداء",items:[["B06","db/06-design.html","تصميم الجداول والتطبيع"],["B07","db/07-index.html","الفهارس والأداء"]]},
+  {part:"واجهات البرمجة API",items:[["B08","db/08-http.html","HTTP و REST API"],["B09","db/09-json.html","JSON وتصميم الـ API"],["B10","db/10-security.html","حماية القاعدة والـ API"],["B11","db/11-capstone.html","مشروع التخرج: API كامل"]]},
+  {part:"قواعد البيانات: مراجع",items:[["BX","db/playground.html","محرر SQL الحر"]]}]},
+ sec:{name:"الأمن السيبراني",ic:"🛡",home:"sec/index.html",desc:"أمن دفاعي عملي: كلمات السر، التشفير، الشهادات، الجدار الناري، صيد الهجمات في السجلات، التصيّد، وتدقيق الإعدادات",nav:[
+  {part:"الأمن: الأساسيات",items:[["S01","sec/01-basics.html","أساسيات الأمن والمخاطر"],["S02","sec/02-passwords.html","كلمات السر والتحقق الثنائي"],["S03","sec/03-hashing.html","الهاش والملح"],["S04","sec/04-crypto.html","التشفير والمفاتيح"],["S05","sec/05-https.html","الشهادات و HTTPS"]]},
+  {part:"الأمن: الدفاع العملي",items:[["S06","sec/06-firewall.html","قواعد الجدار الناري"],["S07","sec/07-logs.html","صيد الهجمات في السجلات"],["S08","sec/08-phishing.html","التصيّد والهندسة الاجتماعية"],["S09","sec/09-audit.html","🛡 غرفة التدقيق: ثغرات الإعداد"],["S10","sec/10-incident.html","الاستجابة للحوادث والنسخ الاحتياطي"]]},
+  {part:"الأمن: مشروع التخرج",items:[["S11","sec/11-capstone.html","حصّن الشركة بميزانية محدودة"]]}]},
+ ai:{name:"الذكاء الاصطناعي",ic:"🤖",home:"ai/index.html",desc:"التعلم الآلي بمختبرات تدرّب فيها النماذج أمام عينيك: الانحدار، الأشجار، الشبكات العصبية، الرؤية، النماذج اللغوية، و RAG",nav:[
+  {part:"الذكاء الاصطناعي: الأساسيات",items:[["I01","ai/01-what.html","ما هو التعلم الآلي؟"],["I02","ai/02-regression.html","الانحدار والنزول بالتدرّج"],["I03","ai/03-knn.html","التصنيف بأقرب الجيران"],["I04","ai/04-tree.html","أشجار القرار"],["I05","ai/05-metrics.html","تقييم النموذج"],["I06","ai/06-overfit.html","الإفراط في التعلم"]]},
+  {part:"الذكاء الاصطناعي: التعلم العميق",items:[["I07","ai/07-nn.html","الشبكات العصبية"],["I08","ai/08-kmeans.html","التجميع بلا معلّم"],["I09","ai/09-cnn.html","الرؤية الحاسوبية والالتفاف"],["I10","ai/10-llm.html","النماذج اللغوية الكبيرة"],["I11","ai/11-rag.html","RAG: مساعد من وثائقك"]]},
+  {part:"الذكاء الاصطناعي: مشروع التخرج",items:[["I12","ai/12-project.html","من البيانات إلى نموذج"]]}]}
 };
-var TRACK_IDS=["signals","net","linux","mcu","design"];
+var TRACK_IDS=["signals","net","linux","mcu","design","db","sec","ai"];
 var NAV=TRACKS.signals.nav;
-function isCh(id){return /^[LMDN]?\d+$/.test(id||"");}
-function trackOf(id){if(/^N\d/.test(id))return "net";if(/^L\d/.test(id))return "linux";if(/^M\d/.test(id))return "mcu";if(/^D\d/.test(id))return "design";return "signals";}
+function isCh(id){return /^[LMDNBSI]?\d+$/.test(id||"");}
+function trackOf(id){if(/^B\d/.test(id))return "db";if(/^S\d/.test(id))return "sec";if(/^I\d/.test(id))return "ai";if(/^N\d/.test(id))return "net";if(/^L\d/.test(id))return "linux";if(/^M\d/.test(id))return "mcu";if(/^D\d/.test(id))return "design";return "signals";}
 var ALL=[];TRACK_IDS.forEach(function(t){TRACKS[t].nav.forEach(function(p){p.items.forEach(function(i){ALL.push(i);});});});
 var CHAPTERS=ALL.filter(function(i){return isCh(i[0]);});
 function chOf(t){var r=[];TRACKS[t].nav.forEach(function(p){p.items.forEach(function(i){if(isCh(i[0]))r.push(i);});});return r;}
@@ -88,13 +101,19 @@ var BADGES=[
  ["streak7","🏆","أسبوع كامل","7 أيام متتالية",function(s){return s.streak.count>=7;}],
  ["cases","🔎","محقق ميداني","أنهِ الحالات الدراسية الثلاث",function(s){return cnt(s.cases)>=3;}],
  ["cards","🃏","ذاكرة قوية","راجع 30 بطاقة",function(s){return s.cards>=30;}],
+ ["db","🗄","سيد البيانات","أنهِ مسار قواعد البيانات و API",function(s){return trackDone(s,"db");}],
+ ["sec","🛡","حارس الشبكة","أنهِ مسار الأمن السيبراني",function(s){return trackDone(s,"sec");}],
+ ["ai","🤖","مدرّب النماذج","أنهِ مسار الذكاء الاصطناعي",function(s){return trackDone(s,"ai");}],
+ ["audit","🔍","المدقق","أكمل ست حالات في غرفة التدقيق الأمني",function(s){return cnt(s.audit||{})>=6;}],
+ ["exam1","📝","الممتحَن","انجح في أول اختبار نهائي",function(s){return Object.keys(s.exams||{}).some(function(k){return s.exams[k]>=70;});}],
+ ["exam4","🎓","حامل الشهادات","انجح في أربعة اختبارات نهائية",function(s){return Object.keys(s.exams||{}).filter(function(k){return s.exams[k]>=70;}).length>=4;}],
  ["all","👑","أسطورة الأكاديمية","أنهِ كل فصول كل المسارات",function(s){return CHAPTERS.every(function(i){return s.done[i[0]];});}]];
 function cnt(o){return Object.keys(o||{}).length;}
 function trackDone(s,t){return chOf(t).every(function(i){return s.done[i[0]];});}
 function partDone(s,pi){return NAV[pi].items.every(function(i){return s.done[i[0]];});}
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
 var S=(function(){var s=null;try{s=JSON.parse(store("sa-state")||"null");}catch(e){}s=s||{};
- s.xp=s.xp||0;s.done=s.done||{};s.quiz=s.quiz||{};s.missions=s.missions||{};s.badges=s.badges||{};s.streak=s.streak||{last:"",count:0};s.myst=s.myst||{right:0,run:0,best:0};s.cases=s.cases||{};s.cards=s.cards||0;s.dailyCount=s.dailyCount||0;s.daily=s.daily||"";s.cmds=s.cmds||0;s.steps=s.steps||{};s.circ=s.circ||{};s.spurs=s.spurs||0;
+ s.xp=s.xp||0;s.done=s.done||{};s.quiz=s.quiz||{};s.missions=s.missions||{};s.badges=s.badges||{};s.streak=s.streak||{last:"",count:0};s.myst=s.myst||{right:0,run:0,best:0};s.cases=s.cases||{};s.cards=s.cards||0;s.dailyCount=s.dailyCount||0;s.daily=s.daily||"";s.cmds=s.cmds||0;s.steps=s.steps||{};s.circ=s.circ||{};s.spurs=s.spurs||0;s.exams=s.exams||{};s.audit=s.audit||{};
  try{var old=JSON.parse(store("sa-done")||"{}");for(var k in old)s.done[k]=1;}catch(e){}return s;})();
 function save(){store("sa-state",JSON.stringify(S));}
 function today(d){d=d||new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
@@ -126,6 +145,8 @@ U.event=function(kind,val){if(kind==="mystery"){if(val){S.myst.right++;S.myst.ru
  else if(kind==="daily"){var t=today();if(S.daily===t)return false;S.daily=t;S.dailyCount++;save();addXP(val?15:5,val?"إشارة اليوم صحيحة":"شاركت في إشارة اليوم");return true;}
  else if(kind==="case"){if(S.cases[val])return;S.cases[val]=today();save();addXP(30,"أنهيت حالة دراسية");confetti();}
  else if(kind==="er"){S.er=S.er||{};if(S.er[val])return;S.er[val]=today();save();addXP(30,"أصلحت عطلاً في غرفة الطوارئ");confetti();}
+ else if(kind==="secaudit"){S.audit=S.audit||{};if(S.audit[val])return;S.audit[val]=today();save();addXP(30,"أكملت حالة تدقيق أمني");confetti();}
+ else if(kind==="exam"){if(val.pass){addXP(100,"نجحت في الاختبار النهائي ("+val.pct+"%)");confetti();}else addXP(10,"أنهيت اختباراً تجريبياً");checkBadges();}
  else if(kind==="netproj"){S.netp=S.netp||{};if(S.netp[val])return;S.netp[val]=today();save();addXP(40,"أنجزت مشروع شبكة");confetti();}
  else if(kind==="circuit"){if(S.circ[val])return;S.circ[val]=today();save();addXP(40,"أنجزت مشروع دارة");confetti();}
  else if(kind==="step"){if(S.steps[val])return;S.steps[val]=today();save();addXP(5,"خطوة في الدرس الموجّه");}
@@ -144,13 +165,13 @@ function shell(){
  if(isCh(page)){S.last={id:page,href:location.pathname.split("/").slice(-2).join("/"),t:(document.querySelector("main h1")||{}).textContent||page};var it=ALL.filter(function(i){return i[0]===page;})[0];if(it)S.last.href=it[1];save();}
  var pb=document.createElement("div");pb.className="progressbar";pb.innerHTML="<i></i>";b.appendChild(pb);
  var top=document.createElement("div");top.className="topbar";
- top.innerHTML='<button class="iconbtn" id="menuBtn" aria-label="القائمة">☰</button><a class="brand" href="'+root+'index.html"><svg class="logo" viewBox="0 0 30 30"><path d="M2 15 Q6 4 10 15 T18 15 T26 15"/></svg><b>الأكاديمية'+(T?' <span>'+T.name+'</span>':'')+'</b></a><div class="spacer"></div><span class="streak" id="streakPill"></span><a class="xp" id="xpPill" href="'+root+'journey.html" title="رحلتي"><span class="lvl"></span><span class="bar"><i></i></span><span class="pts"></span></a><button class="iconbtn" id="themeBtn" aria-label="الوضع الليلي أو النهاري">☾ / ☀</button>';
+ top.innerHTML='<button class="iconbtn" id="menuBtn" aria-label="القائمة">☰</button><a class="brand" href="'+root+'index.html"><svg class="logo" viewBox="0 0 30 30"><path d="M2 15 Q6 4 10 15 T18 15 T26 15"/></svg><b>الأكاديمية'+(T?' <span>'+T.name+'</span>':'')+'</b></a><div class="spacer"></div><a class="iconbtn" href="'+root+'search.html" title="البحث في كل الدروس" aria-label="بحث">🔍</a><span class="streak" id="streakPill"></span><a class="xp" id="xpPill" href="'+root+'journey.html" title="رحلتي"><span class="lvl"></span><span class="bar"><i></i></span><span class="pts"></span></a><button class="iconbtn" id="themeBtn" aria-label="الوضع الليلي أو النهاري">☾ / ☀</button>';
  var lay=document.createElement("div");lay.className="layout";var side=document.createElement("nav");side.className="side";
- var h='<a href="'+root+'index.html" data-id="portal"'+(page==="portal"?' class="cur"':'')+'><span class="num">⌂</span>البوابة: كل المسارات</a><a href="'+root+'journey.html" data-id="J"'+(page==="J"?' class="cur"':'')+'><span class="num">🏅</span>رحلتي ومستواي</a>';
+ var h='<a href="'+root+'index.html" data-id="portal"'+(page==="portal"?' class="cur"':'')+'><span class="num">⌂</span>البوابة: كل المسارات</a><a href="'+root+'journey.html" data-id="J"'+(page==="J"?' class="cur"':'')+'><span class="num">🏅</span>رحلتي ومستواي</a><a href="'+root+'exam.html" data-id="EX"'+(page==="EX"?' class="cur"':'')+'><span class="num">📝</span>الاختبارات النهائية</a><a href="'+root+'certificate.html" data-id="CE"'+(page==="CE"?' class="cur"':'')+'><span class="num">🎓</span>الشهادات</a>';
  h+='<div class="tracks">'+TRACK_IDS.map(function(t){var c=chOf(t),d=c.filter(function(i){return S.done[i[0]];}).length;return '<a href="'+root+TRACKS[t].home+'" class="'+(t===tr&&page!=="portal"&&page!=="J"?"on":"")+'" title="'+TRACKS[t].name+'"><b>'+TRACKS[t].ic+'</b><small>'+TRACKS[t].name.split(" ")[0]+'</small><i style="width:'+Math.round(d/c.length*100)+'%"></i></a>';}).join("")+'</div>';
  if(T&&page!=="portal"&&page!=="J"){h+='<a href="'+root+T.home+'" data-id="home-'+tr+'" class="'+(page==="home-"+tr?"cur":"")+'"><span class="num">'+T.ic+'</span>صفحة المسار</a>';
  T.nav.forEach(function(p){var nums=p.items.filter(function(i){return isCh(i[0]);}),dn=nums.filter(function(i){return S.done[i[0]];}).length;h+='<div class="part"><span>'+p.part+'</span>'+(nums.length?'<em>'+dn+'/'+nums.length+'</em>':'')+'</div>';
-  p.items.forEach(function(i){var d=S.done[i[0]];h+='<a href="'+root+i[1]+'" data-id="'+i[0]+'" class="'+(i[0]===page?"cur ":"")+(d?"isdone":"")+'"><span class="num">'+i[0].replace(/^[LMDN]0?/,"")+'</span><span>'+i[2]+'</span><span class="done">'+(d?"✓":"")+'</span></a>';});});}
+  p.items.forEach(function(i){var d=S.done[i[0]];h+='<a href="'+root+i[1]+'" data-id="'+i[0]+'" class="'+(i[0]===page?"cur ":"")+(d?"isdone":"")+'"><span class="num">'+i[0].replace(/^[LMDNBSI]0?/,"")+'</span><span>'+i[2]+'</span><span class="done">'+(d?"✓":"")+'</span></a>';});});}
  side.innerHTML=h;b.insertBefore(top,main);b.insertBefore(lay,main);lay.appendChild(side);lay.appendChild(main);
  var cur=side.querySelector(".cur");if(cur)setTimeout(function(){cur.scrollIntoView({block:"center"});},50);
  document.getElementById("themeBtn").onclick=function(){var t=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=t;store("sa-theme",t);};

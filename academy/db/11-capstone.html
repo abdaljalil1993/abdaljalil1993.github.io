@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مشروع التخرج: API كامل — الأكاديمية</title><meta name="description" content="تجمع هنا كل شيء: تصميم الجداول، SQL، HTTP، JSON، والحماية. اختبر الـ API الكامل، ثم خذ الكود الحقيقي وشغّله على سيرفرك."><link rel="canonical" href="https://abdaljalil1993.github.io/academy/db/11-capstone.html"><meta property="og:type" content="website"><meta property="og:title" content="مشروع التخرج: API كامل — الأكاديمية"><meta property="og:description" content="تجمع هنا كل شيء: تصميم الجداول، SQL، HTTP، JSON، والحماية. اختبر الـ API الكامل، ثم خذ الكود الحقيقي وشغّله على سيرفرك."><meta property="og:url" content="https://abdaljalil1993.github.io/academy/db/11-capstone.html"><meta property="og:locale" content="ar_AR"><meta name="author" content="Fadi Abdaljalil"><meta name="twitter:card" content="summary"><link rel="stylesheet" href="../assets/css/site.css"></head><body data-root="../" data-page="B11" data-track="db"><main><p class="kicker">الفصل 11 · واجهات البرمجة <bdi>API</bdi></p><h1>مشروع التخرج: <bdi>API</bdi> كامل</h1><p class="lead">تجمع هنا كل شيء: تصميم الجداول، <bdi>SQL</bdi>، <bdi>HTTP</bdi>، <bdi>JSON</bdi>، والحماية. اختبر الـ <bdi>API</bdi> الكامل، ثم خذ الكود الحقيقي وشغّله على سيرفرك.</p><div class="box tldr"><h4>بدقيقة واحدة</h4><ul><li>الـ <bdi>API</bdi> الكامل: قراءة وإضافة وتعديل وحذف (<bdi>CRUD</bdi>) فوق قاعدة بيانات، مع تحقق وأخطاء صحيحة.</li><li>كل مسار = دالة تتحقق من الصلاحيات، ثم المدخلات، ثم تنفذ استعلاماً معاملاً.</li><li>الكود الحقيقي أدناه يعمل كما هو على أي سيرفر <bdi>Node.js</bdi>.</li></ul></div><h2>المواصفات</h2><div class="tablewrap"><table class="t"><thead><tr><th>الطريقة والمسار</th><th>يفعل</th><th>يتطلب دخولاً</th></tr></thead><tbody><tr><td><bdi>GET /api/devices</bdi></td><td>القائمة، مع ?<bdi>status</bdi> و ?<bdi>type</bdi> و ?<bdi>limit</bdi></td><td>لا</td></tr><tr><td><bdi>GET /api/devices/:id</bdi></td><td>جهاز واحد أو 404</td><td>لا</td></tr><tr><td><bdi>GET /api/devices/:id/tickets</bdi></td><td>أعطال الجهاز</td><td>لا</td></tr><tr><td><bdi>POST /api/login</bdi></td><td>يعطي رمزاً</td><td>لا</td></tr><tr><td><bdi>POST /api/devices</bdi></td><td>إضافة: 201 أو 422 أو 409</td><td>نعم</td></tr><tr><td><bdi>PATCH /api/devices/:id</bdi></td><td>تعديل جزئي</td><td>نعم</td></tr><tr><td><bdi>PUT /api/devices/:id</bdi></td><td>استبدال كامل</td><td>نعم</td></tr><tr><td><bdi>DELETE /api/devices/:id</bdi></td><td>حذف: 204</td><td>نعم</td></tr></tbody></table></div><div data-lab="api" data-tasks="full"></div><div class="missions" data-lab="api"><script type="application/json">[{"t": "نفّذ <bdi>PATCH</bdi> و <bdi>PUT</bdi>", "c": "s.patched&&s.put"}, {"t": "احذف جهازاً", "c": "s.deleted"}, {"t": "أحدث 400 و 422", "c": "s.g400&&s.g422"}, {"t": "اجلب بطاقات جهاز", "c": "s.sub"}]</script></div><h2>الكود الحقيقي: <bdi>Node.js + Express + SQLite</bdi></h2><div class="code"><bdi>// npm i express better-sqlite3 jsonwebtoken bcrypt</bdi>
+<bdi>const express = require</bdi>('<bdi>express</bdi>');
+<bdi>const Database = require</bdi>('<bdi>better-sqlite3</bdi>');
+<bdi>const jwt = require</bdi>('<bdi>jsonwebtoken</bdi>');
+<bdi>const db = new Database</bdi>('<bdi>company.db</bdi>');
+<bdi>const app = express</bdi>();
+<bdi>app.use</bdi>(<bdi>express.json</bdi>());
+<bdi>const SECRET = process.env.JWT</bdi>_<bdi>SECRET</bdi>;          // من متغيرات البيئة، لا في الكود
+
+<bdi>function auth</bdi>(<bdi>req, res, next</bdi>) {
+  <bdi>const h = req.headers.authorization</bdi> || '';
+  <bdi>if</bdi> (!<bdi>h.startsWith</bdi>('<bdi>Bearer</bdi> ')) <bdi>return res.status</bdi>(401).<bdi>json</bdi>({ <bdi>error</bdi>: '<bdi>login required</bdi>' });
+  <bdi>try</bdi> { <bdi>req.user = jwt.verify</bdi>(<bdi>h.slice</bdi>(7), <bdi>SECRET</bdi>); <bdi>next</bdi>(); }
+  <bdi>catch</bdi> { <bdi>res.status</bdi>(403).<bdi>json</bdi>({ <bdi>error</bdi>: '<bdi>invalid token</bdi>' }); }
+}
+
+<bdi>app.get</bdi>('<bdi>/api/devices</bdi>', (<bdi>req, res</bdi>) =&gt; {
+  <bdi>const</bdi> { <bdi>status, type</bdi> } <bdi>= req.query</bdi>;
+  <bdi>const limit = Math.min</bdi>(<bdi>Number</bdi>(<bdi>req.query.limit</bdi>) || 50, 100);
+  <bdi>let sql =</bdi> '<bdi>SELECT</bdi> * <bdi>FROM devices WHERE 1=1</bdi>', <bdi>p =</bdi> [];
+  <bdi>if</bdi> (<bdi>status</bdi>) { <bdi>sql +=</bdi> ' <bdi>AND status =</bdi> ?'; <bdi>p.push</bdi>(<bdi>status</bdi>); }
+  <bdi>if</bdi> (<bdi>type</bdi>)   { <bdi>sql +=</bdi> ' <bdi>AND type =</bdi> ?';   <bdi>p.push</bdi>(<bdi>type</bdi>); }
+  <bdi>res.json</bdi>(<bdi>db.prepare</bdi>(<bdi>sql +</bdi> ' <bdi>ORDER BY id LIMIT</bdi> ?').<bdi>all</bdi>(...<bdi>p, limit</bdi>));
+});
+
+<bdi>app.get</bdi>('<bdi>/api/devices/:id</bdi>', (<bdi>req, res</bdi>) =&gt; {
+  <bdi>const d = db.prepare</bdi>('<bdi>SELECT</bdi> * <bdi>FROM devices WHERE id =</bdi> ?').<bdi>get</bdi>(<bdi>req.params.id</bdi>);
+  <bdi>d</bdi> ? <bdi>res.json</bdi>(<bdi>d</bdi>) : <bdi>res.status</bdi>(404).<bdi>json</bdi>({ <bdi>error</bdi>: '<bdi>not found</bdi>' });
+});
+
+<bdi>app.post</bdi>('<bdi>/api/devices</bdi>', <bdi>auth</bdi>, (<bdi>req, res</bdi>) =&gt; {
+  <bdi>const</bdi> { <bdi>name, type, ip</bdi> } <bdi>= req.body</bdi>;
+  <bdi>if</bdi> (!<bdi>name</bdi> || !<bdi>type</bdi>) <bdi>return res.status</bdi>(422).<bdi>json</bdi>({ <bdi>error</bdi>: '<bdi>name and type required</bdi>' });
+  <bdi>try</bdi> {
+    <bdi>const r = db.prepare</bdi>('<bdi>INSERT INTO devices</bdi>(<bdi>name,type,ip</bdi>) <bdi>VALUES</bdi>(?,?,?)').<bdi>run</bdi>(<bdi>name, type, ip</bdi>);
+    <bdi>res.status</bdi>(201).<bdi>json</bdi>(<bdi>db.prepare</bdi>('<bdi>SELECT</bdi> * <bdi>FROM devices WHERE id =</bdi> ?').<bdi>get</bdi>(<bdi>r.lastInsertRowid</bdi>));
+  } <bdi>catch</bdi> (<bdi>e</bdi>) {
+    <bdi>if</bdi> (<bdi>String</bdi>(<bdi>e</bdi>).<bdi>includes</bdi>('<bdi>UNIQUE</bdi>')) <bdi>return res.status</bdi>(409).<bdi>json</bdi>({ <bdi>error</bdi>: '<bdi>ip in use</bdi>' });
+    <bdi>throw e</bdi>;
+  }
+});
+
+<bdi>app.patch</bdi>('<bdi>/api/devices/:id</bdi>', <bdi>auth</bdi>, (<bdi>req, res</bdi>) =&gt; {
+  <bdi>const allowed =</bdi> ['<bdi>name</bdi>', '<bdi>type</bdi>', '<bdi>ip</bdi>', '<bdi>status</bdi>'];
+  <bdi>const keys = Object.keys</bdi>(<bdi>req.body</bdi>).<bdi>filter</bdi>(<bdi>k =</bdi>&gt; <bdi>allowed.includes</bdi>(<bdi>k</bdi>));   // قائمة بيضاء
+  <bdi>if</bdi> (!<bdi>keys.length</bdi>) <bdi>return res.status</bdi>(422).<bdi>json</bdi>({ <bdi>error</bdi>: '<bdi>nothing to update</bdi>' });
+  <bdi>const r = db.prepare</bdi>(`<bdi>UPDATE devices SET</bdi> ${<bdi>keys.map</bdi>(<bdi>k =</bdi>&gt; <bdi>k +</bdi> ' = ?').<bdi>join</bdi>(', ')} <bdi>WHERE id =</bdi> ?`)
+              .<bdi>run</bdi>(...<bdi>keys.map</bdi>(<bdi>k =</bdi>&gt; <bdi>req.body</bdi>[<bdi>k</bdi>]), <bdi>req.params.id</bdi>);
+  <bdi>if</bdi> (!<bdi>r.changes</bdi>) <bdi>return res.status</bdi>(404).<bdi>json</bdi>({ <bdi>error</bdi>: '<bdi>not found</bdi>' });
+  <bdi>res.json</bdi>(<bdi>db.prepare</bdi>('<bdi>SELECT</bdi> * <bdi>FROM devices WHERE id =</bdi> ?').<bdi>get</bdi>(<bdi>req.params.id</bdi>));
+});
+
+<bdi>app.delete</bdi>('<bdi>/api/devices/:id</bdi>', <bdi>auth</bdi>, (<bdi>req, res</bdi>) =&gt; {
+  <bdi>const r = db.prepare</bdi>('<bdi>DELETE FROM devices WHERE id =</bdi> ?').<bdi>run</bdi>(<bdi>req.params.id</bdi>);
+  <bdi>r.changes</bdi> ? <bdi>res.status</bdi>(204).<bdi>end</bdi>() : <bdi>res.status</bdi>(404).<bdi>json</bdi>({ <bdi>error</bdi>: '<bdi>not found</bdi>' });
+});
+
+<bdi>app.listen</bdi>(3000, () =&gt; <bdi>console.log</bdi>('<bdi>API on :3000</bdi>'));</div><div class="box real"><h4>شغّله كخدمة</h4><ul><li>على لينكس: اجعله خدمة <bdi>systemd</bdi> أو شغّله بـ <bdi>pm2</bdi> (راجع مسار لينكس).</li><li>ضع <bdi>nginx</bdi> أمامه مع <bdi>HTTPS</bdi>.</li><li>انقل <bdi>SQLite</bdi> إلى <bdi>PostgreSQL</bdi> عندما يكثر الكتّاب المتزامنون.</li><li>اكتب ملف <bdi>OpenAPI</bdi> لتوثيقه.</li></ul></div><div class="box mistake"><h4>خطأ شائع</h4><p>نسيان التحقق من المدخلات في الخادم «لأن الواجهة تتحقق»: أي أحد يستطيع إرسال طلب مباشرة بـ <bdi>curl</bdi>.</p></div><div class="box learn"><h4>الخلاصة</h4><ul><li><bdi>CRUD</bdi> كامل بأربع طرق.</li><li>تحقق في الخادم دائماً.</li><li>قائمة بيضاء للحقول، ومعاملات للقيم.</li></ul></div><div class="quiz"><script type="application/json">[{"q": "لماذا قائمة بيضاء للحقول في <bdi>PATCH</bdi>؟", "o": ["للسرعة", "كي لا يعدّل المستخدم حقولاً محمية مثل <bdi>is</bdi>_<bdi>admin</bdi> أو <bdi>id</bdi>", "لأن <bdi>JSON</bdi> يتطلبها", "لتقليل الحجم"], "a": 1, "e": ""}, {"q": "أين يوضع سر توقيع الرموز <bdi>JWT</bdi>_<bdi>SECRET</bdi>؟", "o": ["في الكود", "في المستودع", "في متغيرات البيئة أو مدير الأسرار", "في قاعدة البيانات العامة"], "a": 2, "e": ""}]</script></div></main><script src="../assets/js/core.js"></script><script src="../assets/js/labs-basics.js"></script><script src="../assets/js/labs-rf.js"></script><script src="../assets/js/labs-mod.js"></script><script src="../assets/js/labs-coding.js"></script><script src="../assets/js/labs-atlas.js"></script><script src="../assets/js/labs-ext.js"></script><script src="../assets/js/labs-more.js"></script><script src="../assets/js/labs-hw.js"></script><script src="../assets/js/labs-linux.js"></script><script src="../assets/js/labs-shell.js"></script><script src="../assets/js/labs-mcu.js"></script><script src="../assets/js/labs-parts.js"></script><script src="../assets/js/labs-circuit.js"></script><script src="../assets/js/labs-design.js"></script><script src="../assets/js/labs-net.js"></script><script src="../assets/js/labs-netsim.js"></script><script src="../assets/js/labs-mcu2.js"></script><script src="../assets/js/labs-design2.js"></script><script src="../assets/js/labs-net2.js"></script><script src="../assets/js/labs-sig2.js"></script><script src="../assets/js/labs-db.js"></script><script src="../assets/js/labs-sec.js"></script><script src="../assets/js/labs-ai.js"></script><script src="../assets/js/labs-plat.js"></script></body></html>
