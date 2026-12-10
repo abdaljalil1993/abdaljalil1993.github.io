@@ -2,10 +2,26 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://abdaljalil1993.github.io/academy/</loc></url>
   <url><loc>https://abdaljalil1993.github.io/academy/atlas.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/certificate.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/exam.html</loc></url>
   <url><loc>https://abdaljalil1993.github.io/academy/glossary.html</loc></url>
   <url><loc>https://abdaljalil1993.github.io/academy/journey.html</loc></url>
   <url><loc>https://abdaljalil1993.github.io/academy/review.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/search.html</loc></url>
   <url><loc>https://abdaljalil1993.github.io/academy/signals.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/ai/01-what.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/ai/02-regression.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/ai/03-knn.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/ai/04-tree.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/ai/05-metrics.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/ai/06-overfit.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/ai/07-nn.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/ai/08-kmeans.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/ai/09-cnn.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/ai/10-llm.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/ai/11-rag.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/ai/12-project.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/ai/index.html</loc></url>
   <url><loc>https://abdaljalil1993.github.io/academy/chapters/01-wave.html</loc></url>
   <url><loc>https://abdaljalil1993.github.io/academy/chapters/02-decibel.html</loc></url>
   <url><loc>https://abdaljalil1993.github.io/academy/chapters/03-fourier.html</loc></url>
@@ -60,6 +76,19 @@
   <url><loc>https://abdaljalil1993.github.io/academy/chapters/52-gnss.html</loc></url>
   <url><loc>https://abdaljalil1993.github.io/academy/chapters/53-flowgraph.html</loc></url>
   <url><loc>https://abdaljalil1993.github.io/academy/chapters/54-horizon.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/db/01-intro.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/db/02-select.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/db/03-group.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/db/04-join.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/db/05-modify.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/db/06-design.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/db/07-index.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/db/08-http.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/db/09-json.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/db/10-security.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/db/11-capstone.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/db/index.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/db/playground.html</loc></url>
   <url><loc>https://abdaljalil1993.github.io/academy/design/01-principles.html</loc></url>
   <url><loc>https://abdaljalil1993.github.io/academy/design/02-color.html</loc></url>
   <url><loc>https://abdaljalil1993.github.io/academy/design/03-contrast.html</loc></url>
@@ -183,5 +212,16 @@
   <url><loc>https://abdaljalil1993.github.io/academy/net/27-power.html</loc></url>
   <url><loc>https://abdaljalil1993.github.io/academy/net/index.html</loc></url>
   <url><loc>https://abdaljalil1993.github.io/academy/net/simulator.html</loc></url>
-  <url><loc>https://abdaljalil1993.github.io/academy/about.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/sec/01-basics.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/sec/02-passwords.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/sec/03-hashing.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/sec/04-crypto.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/sec/05-https.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/sec/06-firewall.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/sec/07-logs.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/sec/08-phishing.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/sec/09-audit.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/sec/10-incident.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/sec/11-capstone.html</loc></url>
+  <url><loc>https://abdaljalil1993.github.io/academy/sec/index.html</loc></url>
 </urlset>
