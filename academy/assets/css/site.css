@@ -460,3 +460,5 @@ tr.jm td{background:var(--ok-bg)}tr.jl td{background:var(--bad-bg)}tr.jr td{back
 .box .pg{display:block;height:5px;background:var(--surface2);border-radius:3px;overflow:hidden}.box .pg i{display:block;height:100%;background:var(--phos)}
 
 .crumbs{font-size:13px;color:var(--muted);margin-bottom:6px}.crumbs a{color:var(--muted)}.seo-toc{margin-top:28px;border-top:1px solid var(--border);padding-top:8px}.seo-toc ol{columns:2;column-gap:28px}@media(max-width:760px){.seo-toc ol{columns:1}}
+
+.langbtn{font-weight:700;font-size:13px;text-decoration:none;min-width:34px;text-align:center}
