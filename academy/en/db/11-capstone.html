@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html dir="ltr" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Capstone: A Complete API — Databases &amp; API | The Academy</title><meta name="description" content="Everything comes together here: table design, SQL, HTTP, JSON, and security. Test the complete API, then take the real code and run it on your server."><link rel="canonical" href="https://abdaljalil1993.github.io/academy/en/db/11-capstone.html"><link rel="alternate" hreflang="ar" href="https://abdaljalil1993.github.io/academy/db/11-capstone.html"><link rel="alternate" hreflang="en" href="https://abdaljalil1993.github.io/academy/en/db/11-capstone.html"><link rel="alternate" hreflang="x-default" href="https://abdaljalil1993.github.io/academy/db/11-capstone.html"><meta property="og:type" content="article"><meta property="og:site_name" content="The Academy"><meta property="og:title" content="Capstone: A Complete API — Databases &amp; API | The Academy"><meta property="og:description" content="Everything comes together here: table design, SQL, HTTP, JSON, and security. Test the complete API, then take the real code and run it on your server."><meta property="og:url" content="https://abdaljalil1993.github.io/academy/en/db/11-capstone.html"><meta property="og:image" content="https://abdaljalil1993.github.io/academy/assets/og/db.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="ar_AR"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://abdaljalil1993.github.io/academy/assets/og/db.png"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Capstone: A Complete API", "description": "Everything comes together here: table design, SQL, HTTP, JSON, and security. Test the complete API, then take the real code and run it on your server.", "inLanguage": "en", "url": "https://abdaljalil1993.github.io/academy/en/db/11-capstone.html", "isAccessibleForFree": true, "learningResourceType": "interactive lesson", "educationalLevel": "beginner to advanced", "isPartOf": {"@type": "Course", "name": "Databases & API", "url": "https://abdaljalil1993.github.io/academy/en/db/index.html"}, "author": {"@type": "Person", "name": "Fadi Abdaljalil", "url": "https://abdaljalil1993.github.io/"}, "image": "https://abdaljalil1993.github.io/academy/assets/og/db.png"}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "The Academy", "item": "https://abdaljalil1993.github.io/academy/en/"}, {"@type": "ListItem", "position": 2, "name": "Databases & API", "item": "https://abdaljalil1993.github.io/academy/en/db/index.html"}, {"@type": "ListItem", "position": 3, "name": "Capstone: A Complete API", "item": "https://abdaljalil1993.github.io/academy/en/db/11-capstone.html"}]}</script><meta name="alt-lang" content="../../db/11-capstone.html"><meta content="Fadi Abdaljalil" name="author"/><meta content="#0b0f14" name="theme-color"/><link href="../assets/css/site.css" rel="stylesheet"/></head><body data-page="B11" data-root="../" data-track="db"><main><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">The Academy</a> › <a href="../db/index.html">Databases &amp; API</a></nav><p class="kicker">Chapter 11 · APIs</p><h1>Capstone: a complete API</h1><p class="lead">Everything comes together here: table design, SQL, HTTP, JSON, and security. Test the complete API, then take the real code and run it on your server.</p><div class="box tldr"><h4>In one minute</h4><ul><li>The complete API: read, create, update and delete (CRUD) on top of a database, with validation and correct errors.</li><li>Every route = a function that checks permissions, then the input, then runs a parameterized query.</li><li>The real code below runs as-is on any Node.js server.</li></ul></div><h2>The specification</h2><div class="tablewrap"><table class="t"><thead><tr><th>Method and path</th><th>Does</th><th>Requires login</th></tr></thead><tbody><tr><td>GET /api/devices</td><td>The list, with ?status, ?type and ?limit</td><td>No</td></tr><tr><td>GET /api/devices/:id</td><td>One device, or 404</td><td>No</td></tr><tr><td>GET /api/devices/:id/tickets</td><td>The device's faults</td><td>No</td></tr><tr><td>POST /api/login</td><td>Returns a token</td><td>No</td></tr><tr><td>POST /api/devices</td><td>Create: 201, 422 or 409</td><td>Yes</td></tr><tr><td>PATCH /api/devices/:id</td><td>Partial update</td><td>Yes</td></tr><tr><td>PUT /api/devices/:id</td><td>Full replacement</td><td>Yes</td></tr><tr><td>DELETE /api/devices/:id</td><td>Delete: 204</td><td>Yes</td></tr></tbody></table></div><div data-lab="api" data-tasks="full"></div><div class="missions" data-lab="api"><script type="application/json">[{"t": "Run PATCH and PUT", "c": "s.patched&&s.put"}, {"t": "Delete a device", "c": "s.deleted"}, {"t": "Trigger a 400 and a 422", "c": "s.g400&&s.g422"}, {"t": "Fetch a device's tickets", "c": "s.sub"}]</script></div><h2>The real code: Node.js + Express + SQLite</h2><div class="code">// npm i express better-sqlite3 jsonwebtoken bcrypt
+const express = require('express');
+const Database = require('better-sqlite3');
+const jwt = require('jsonwebtoken');
+const db = new Database('company.db');
+const app = express();
+app.use(express.json());
+const SECRET = process.env.JWT_SECRET;          // from environment variables, not in the code
+
+function auth(req, res, next) {
+  const h = req.headers.authorization || '';
+  if (!h.startsWith('Bearer ')) return res.status(401).json({ error: 'login required' });
+  try { req.user = jwt.verify(h.slice(7), SECRET); next(); }
+  catch { res.status(403).json({ error: 'invalid token' }); }
+}
+
+app.get('/api/devices', (req, res) =&gt; {
+  const { status, type } = req.query;
+  const limit = Math.min(Number(req.query.limit) || 50, 100);
+  let sql = 'SELECT * FROM devices WHERE 1=1', p = [];
+  if (status) { sql += ' AND status = ?'; p.push(status); }
+  if (type)   { sql += ' AND type = ?';   p.push(type); }
+  res.json(db.prepare(sql + ' ORDER BY id LIMIT ?').all(...p, limit));
+});
+
+app.get('/api/devices/:id', (req, res) =&gt; {
+  const d = db.prepare('SELECT * FROM devices WHERE id = ?').get(req.params.id);
+  d ? res.json(d) : res.status(404).json({ error: 'not found' });
+});
+
+app.post('/api/devices', auth, (req, res) =&gt; {
+  const { name, type, ip } = req.body;
+  if (!name || !type) return res.status(422).json({ error: 'name and type required' });
+  try {
+    const r = db.prepare('INSERT INTO devices(name,type,ip) VALUES(?,?,?)').run(name, type, ip);
+    res.status(201).json(db.prepare('SELECT * FROM devices WHERE id = ?').get(r.lastInsertRowid));
+  } catch (e) {
+    if (String(e).includes('UNIQUE')) return res.status(409).json({ error: 'ip in use' });
+    throw e;
+  }
+});
+
+app.patch('/api/devices/:id', auth, (req, res) =&gt; {
+  const allowed = ['name', 'type', 'ip', 'status'];
+  const keys = Object.keys(req.body).filter(k =&gt; allowed.includes(k));   // an allow-list
+  if (!keys.length) return res.status(422).json({ error: 'nothing to update' });
+  const r = db.prepare(`UPDATE devices SET ${keys.map(k =&gt; k + ' = ?').join(', ')} WHERE id = ?`)
+              .run(...keys.map(k =&gt; req.body[k]), req.params.id);
+  if (!r.changes) return res.status(404).json({ error: 'not found' });
+  res.json(db.prepare('SELECT * FROM devices WHERE id = ?').get(req.params.id));
+});
+
+app.delete('/api/devices/:id', auth, (req, res) =&gt; {
+  const r = db.prepare('DELETE FROM devices WHERE id = ?').run(req.params.id);
+  r.changes ? res.status(204).end() : res.status(404).json({ error: 'not found' });
+});
+
+app.listen(3000, () =&gt; console.log('API on :3000'));</div><div class="box real"><h4>Run it as a service</h4><ul><li>On Linux: make it a systemd service or run it with pm2 (see the Linux track).</li><li>Put nginx in front of it with HTTPS.</li><li>Move from SQLite to PostgreSQL when there are many concurrent writers.</li><li>Write an OpenAPI file to document it.</li></ul></div><div class="box mistake"><h4>Common mistake</h4><p>Skipping input validation on the server "because the interface validates": anyone can send a request directly with curl.</p></div><div class="box learn"><h4>Summary</h4><ul><li>Full CRUD with four methods.</li><li>Always validate on the server.</li><li>An allow-list for fields, and parameters for values.</li></ul></div><div class="quiz"><script type="application/json">[{"q": "Why an allow-list of fields in PATCH?", "o": ["For speed", "So the user can't modify protected fields like is_admin or id", "Because JSON requires it", "To reduce size"], "a": 1, "e": ""}, {"q": "Where does the token-signing secret JWT_SECRET go?", "o": ["In the code", "In the repository", "In environment variables or a secrets manager", "In the public database"], "a": 2, "e": ""}]</script></div></main><script src="../assets/js/core.js"></script><script src="../assets/js/labs-basics.js"></script><script src="../assets/js/labs-rf.js"></script><script src="../assets/js/labs-mod.js"></script><script src="../assets/js/labs-coding.js"></script><script src="../assets/js/labs-atlas.js"></script><script src="../assets/js/labs-ext.js"></script><script src="../assets/js/labs-more.js"></script><script src="../assets/js/labs-hw.js"></script><script src="../assets/js/labs-linux.js"></script><script src="../assets/js/labs-shell.js"></script><script src="../assets/js/labs-mcu.js"></script><script src="../assets/js/labs-parts.js"></script><script src="../assets/js/labs-circuit.js"></script><script src="../assets/js/labs-design.js"></script><script src="../assets/js/labs-net.js"></script><script src="../assets/js/labs-netsim.js"></script><script src="../assets/js/labs-mcu2.js"></script><script src="../assets/js/labs-design2.js"></script><script src="../assets/js/labs-net2.js"></script><script src="../assets/js/labs-sig2.js"></script><script src="../assets/js/labs-db.js"></script><script src="../assets/js/labs-sec.js"></script><script src="../assets/js/labs-ai.js"></script><script src="../assets/js/labs-plat.js"></script><script src="../assets/js/lang.js"></script></body></html>
