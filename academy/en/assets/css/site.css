@@ -526,6 +526,39 @@ tr.jm td{background:var(--ok-bg)}tr.jl td{background:var(--bad-bg)}tr.jr td{back
 .swag .get summary b{background:#3b82f6}.swag .post summary b{background:#10b981}.swag .put summary b{background:#f59e0b}.swag .patch summary b{background:#06b6d4}.swag .delete summary b{background:#ef4444}
 .dockpool{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.dockpool button{font:12px var(--mono)!important}
 @media(max-width:760px){.elviz{grid-template-columns:1fr 1fr}}
+/* ---- python notebooks ---- */
+.pynb .py-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 10px}
+.pynb .py-st{font:12px var(--mono);color:var(--muted,#7c8da0);margin-inline-end:auto}
+.pynb .py-prog{margin:4px 0 14px}
+.pynb .py-pbar{height:6px;background:rgba(127,127,127,.2);border-radius:4px;overflow:hidden;margin:6px 0 4px}
+.pynb .py-pbar b{display:block;height:100%;background:#22c55e;transition:width .3s}
+.pynb .py-stages{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12.5px}
+.pynb .py-stages span{padding:4px 9px;border-radius:999px;background:rgba(127,127,127,.14);border:1px solid rgba(127,127,127,.25)}
+.pynb .py-stages span.ok{background:rgba(34,197,94,.16);border-color:#22c55e;color:#16a34a}
+.pynb .py-stages i{opacity:.5;font-style:normal}
+.pynb .py-md{margin:16px 0 8px;line-height:1.85}
+.pynb .py-md code{direction:ltr;unicode-bidi:isolate}
+.py-cell{border:1px solid rgba(127,127,127,.28);border-radius:10px;margin:10px 0 14px;overflow:hidden;background:rgba(127,127,127,.05)}
+.py-cell.py-ex{border-color:rgba(255,183,77,.55)}
+.py-cell.solved{border-color:#22c55e;box-shadow:0 0 0 1px rgba(34,197,94,.25)}
+.py-hd{display:flex;align-items:center;gap:8px;padding:7px 10px;flex-wrap:wrap}
+.py-hd b{font-size:14px}
+.py-tools{display:flex;gap:6px;margin-inline-start:auto;flex-wrap:wrap}
+.btn.sm{padding:3px 9px;font-size:12.5px}
+.py-task{padding:0 12px 8px;font-size:14px;line-height:1.8}
+.py-hint{margin:0 10px 8px;padding:8px 10px;border-radius:8px;background:rgba(255,183,77,.12);font-size:13.5px;line-height:1.8}
+.ed.pyed{min-height:60px;max-height:560px;direction:ltr}
+.py-out{direction:ltr;text-align:left}
+.py-out:empty{display:none}
+.py-out{padding:8px 10px;background:#0b0f14;border-top:1px solid #1e2a36}
+.py-stdout,.py-err{margin:0 0 6px;font:12.5px/1.55 var(--mono);white-space:pre-wrap;color:#d7e2ee;max-height:260px;overflow:auto}
+.py-err{color:#ff8a80}
+.py-fig{margin:6px 0}
+.pyplot{display:block;border-radius:6px}
+.py-chk{direction:ltr;text-align:left;font-size:13.5px;padding:6px 8px;border-radius:6px;margin-top:4px}
+.py-chk.ok{background:rgba(34,197,94,.15);color:#4ade80}
+.py-chk.bad{background:rgba(239,68,68,.14);color:#fca5a5}
+.py-file{margin:8px 0}
 
 .crumbs{font-size:13px;color:var(--muted);margin-bottom:6px}.crumbs a{color:var(--muted)}.seo-toc{margin-top:28px;border-top:1px solid var(--border);padding-top:8px}.seo-toc ol{columns:2;column-gap:28px}@media(max-width:760px){.seo-toc ol{columns:1}}
 
