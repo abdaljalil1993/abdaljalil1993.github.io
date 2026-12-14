@@ -56,12 +56,19 @@ var TRACKS={
  ai:{name:"الذكاء الاصطناعي",ic:"🤖",home:"ai/index.html",desc:"التعلم الآلي بمختبرات تدرّب فيها النماذج أمام عينيك: الانحدار، الأشجار، الشبكات العصبية، الرؤية، النماذج اللغوية، و RAG",nav:[
   {part:"الذكاء الاصطناعي: الأساسيات",items:[["I01","ai/01-what.html","ما هو التعلم الآلي؟"],["I02","ai/02-regression.html","الانحدار والنزول بالتدرّج"],["I03","ai/03-knn.html","التصنيف بأقرب الجيران"],["I04","ai/04-tree.html","أشجار القرار"],["I05","ai/05-metrics.html","تقييم النموذج"],["I06","ai/06-overfit.html","الإفراط في التعلم"]]},
   {part:"الذكاء الاصطناعي: التعلم العميق",items:[["I07","ai/07-nn.html","الشبكات العصبية"],["I08","ai/08-kmeans.html","التجميع بلا معلّم"],["I09","ai/09-cnn.html","الرؤية الحاسوبية والالتفاف"],["I10","ai/10-llm.html","النماذج اللغوية الكبيرة"],["I11","ai/11-rag.html","RAG: مساعد من وثائقك"]]},
-  {part:"الذكاء الاصطناعي: مشروع التخرج",items:[["I12","ai/12-project.html","من البيانات إلى نموذج"]]}]}
+  {part:"الذكاء الاصطناعي: مشروع التخرج",items:[["I12","ai/12-project.html","من البيانات إلى نموذج"]]}]},
+ web:{name:"تطوير الويب",ic:"🧩",home:"web/index.html",desc:"Backend بـ Node.js و TypeScript و Frontend بـ Vue: مشاريع حقيقية تكتبها وتشغلها داخل المتصفح، من أول مسار حتى تطبيق Full-Stack كامل",nav:[
+  {part:"الويب: الأساسيات و TypeScript",items:[["W01","web/01-how.html","كيف يعمل الويب؟"],["W02","web/02-ts-basics.html","TypeScript: الأنواع والواجهات"],["W03","web/03-ts-advanced.html","TypeScript المتقدم: Generics والأدوات"],["W04","web/04-node.html","Node.js: حلقة الأحداث و async و npm"],["W05","web/05-requirements.html","تحليل المتطلبات وتخطيط المشروع"]]},
+  {part:"الخلفية: Express و API",items:[["W06","web/06-structure.html","هيكلية مشروع Backend الصحيحة"],["W07","web/07-express.html","أول API بـ Express"],["W08","web/08-middleware.html","الوسطاء ومعالجة الأخطاء"],["W09","web/09-database.html","الاتصال بقاعدة البيانات"],["W10","web/10-validation.html","التحقق من المدخلات بـ Zod"],["W11","web/11-rest.html","تصميم REST احترافي"],["W12","web/12-orm.html","ORM: Prisma و TypeORM و Drizzle"],["W13","web/13-migrations.html","الترحيلات والبذور والمعاملات"]]},
+  {part:"الهوية والأمان",items:[["W14","web/14-auth.html","المصادقة: كلمات السر والجلسات"],["W15","web/15-jwt.html","JWT ورمز التحديث"],["W16","web/16-cookies-cors.html","الكوكيز و CORS و CSRF"],["W17","web/17-authorization.html","الصلاحيات: الأدوار والملكية"],["W18","web/18-api-security.html","تحصين الـ API"]]},
+  {part:"الأطر والوقت الحقيقي والجودة",items:[["W19","web/19-websocket.html","WebSocket و Socket.IO"],["W20","web/20-fastify.html","Fastify"],["W21","web/21-nestjs.html","NestJS"],["W22","web/22-solid.html","SOLID وحقن التبعيات"],["W23","web/23-testing.html","الاختبارات الآلية"],["W24","web/24-cache.html","التخزين المؤقت والطوابير"],["W25","web/25-docs.html","توثيق الـ API: OpenAPI"],["W26","web/26-deploy.html","النشر: Docker و PM2 و Nginx و CI/CD"]]},
+  {part:"الواجهة: Vue.js",items:[["W27","web/27-vue-basics.html","Vue: التفاعلية والقوالب"],["W28","web/28-components.html","المكوّنات: props و events و slots"],["W29","web/29-composition.html","Composition API و composables"],["W30","web/30-pinia.html","إدارة الحالة بـ Pinia"],["W31","web/31-router.html","Vue Router والحراس"],["W32","web/32-api-client.html","الاتصال بالـ API من الواجهة"],["W33","web/33-frontend-structure.html","هيكلية مشروع الواجهة"]]},
+  {part:"مشروع التخرج",items:[["W34","web/34-capstone.html","نظام بطاقات الأعطال Full-Stack"]]}]}
 };
-var TRACK_IDS=["signals","net","linux","mcu","design","db","sec","ai"];
+var TRACK_IDS=["signals","net","linux","mcu","design","db","sec","ai","web"];
 var NAV=TRACKS.signals.nav;
-function isCh(id){return /^[LMDNBSI]?\d+$/.test(id||"");}
-function trackOf(id){if(/^B\d/.test(id))return "db";if(/^S\d/.test(id))return "sec";if(/^I\d/.test(id))return "ai";if(/^N\d/.test(id))return "net";if(/^L\d/.test(id))return "linux";if(/^M\d/.test(id))return "mcu";if(/^D\d/.test(id))return "design";return "signals";}
+function isCh(id){return /^[LMDNBSIW]?\d+$/.test(id||"");}
+function trackOf(id){if(/^W\d/.test(id))return "web";if(/^B\d/.test(id))return "db";if(/^S\d/.test(id))return "sec";if(/^I\d/.test(id))return "ai";if(/^N\d/.test(id))return "net";if(/^L\d/.test(id))return "linux";if(/^M\d/.test(id))return "mcu";if(/^D\d/.test(id))return "design";return "signals";}
 var ALL=[];TRACK_IDS.forEach(function(t){TRACKS[t].nav.forEach(function(p){p.items.forEach(function(i){ALL.push(i);});});});
 var CHAPTERS=ALL.filter(function(i){return isCh(i[0]);});
 function chOf(t){var r=[];TRACKS[t].nav.forEach(function(p){p.items.forEach(function(i){if(isCh(i[0]))r.push(i);});});return r;}
@@ -104,6 +111,8 @@ var BADGES=[
  ["db","🗄","سيد البيانات","أنهِ مسار قواعد البيانات و API",function(s){return trackDone(s,"db");}],
  ["sec","🛡","حارس الشبكة","أنهِ مسار الأمن السيبراني",function(s){return trackDone(s,"sec");}],
  ["ai","🤖","مدرّب النماذج","أنهِ مسار الذكاء الاصطناعي",function(s){return trackDone(s,"ai");}],
+ ["web","🧩","مطوّر Full-Stack","أنهِ مسار تطوير الويب",function(s){return trackDone(s,"web");}],
+ ["ide","🧪","يشغّل ما يكتب","أنجز كل مهام 5 مختبرات مشاريع في مسار الويب",function(s){return (s.ideAll||0)>=5;}],
  ["audit","🔍","المدقق","أكمل ست حالات في غرفة التدقيق الأمني",function(s){return cnt(s.audit||{})>=6;}],
  ["exam1","📝","الممتحَن","انجح في أول اختبار نهائي",function(s){return Object.keys(s.exams||{}).some(function(k){return s.exams[k]>=70;});}],
  ["exam4","🎓","حامل الشهادات","انجح في أربعة اختبارات نهائية",function(s){return Object.keys(s.exams||{}).filter(function(k){return s.exams[k]>=70;}).length>=4;}],
