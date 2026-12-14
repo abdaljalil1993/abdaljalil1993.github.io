@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html dir="ltr" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Deployment: Docker, PM2, Nginx and CI/CD — Web Development | The Academy</title><meta name="description" content="Code that doesn&#x27;t run on a server hasn&#x27;t shipped yet. This chapter takes your project from your machine to a real Linux server (see the Linux track for detail"><link rel="canonical" href="https://abdaljalil1993.github.io/academy/en/web/26-deploy.html"><link rel="alternate" hreflang="ar" href="https://abdaljalil1993.github.io/academy/web/26-deploy.html"><link rel="alternate" hreflang="en" href="https://abdaljalil1993.github.io/academy/en/web/26-deploy.html"><link rel="alternate" hreflang="x-default" href="https://abdaljalil1993.github.io/academy/web/26-deploy.html"><meta property="og:type" content="article"><meta property="og:site_name" content="The Academy"><meta property="og:title" content="Deployment: Docker, PM2, Nginx and CI/CD — Web Development | The Academy"><meta property="og:description" content="Code that doesn&#x27;t run on a server hasn&#x27;t shipped yet. This chapter takes your project from your machine to a real Linux server (see the Linux track for detail"><meta property="og:url" content="https://abdaljalil1993.github.io/academy/en/web/26-deploy.html"><meta property="og:image" content="https://abdaljalil1993.github.io/academy/assets/og/web.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="ar_AR"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://abdaljalil1993.github.io/academy/assets/og/web.png"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Deployment: Docker, PM2, Nginx and CI/CD", "description": "Code that doesn't run on a server hasn't shipped yet. This chapter takes your project from your machine to a real Linux server (see the Linux track for detail", "inLanguage": "en", "url": "https://abdaljalil1993.github.io/academy/en/web/26-deploy.html", "isAccessibleForFree": true, "learningResourceType": "interactive lesson", "educationalLevel": "beginner to advanced", "isPartOf": {"@type": "Course", "name": "Web Development", "url": "https://abdaljalil1993.github.io/academy/en/web/index.html"}, "author": {"@type": "Person", "name": "Fadi Abdaljalil", "url": "https://abdaljalil1993.github.io/"}, "image": "https://abdaljalil1993.github.io/academy/assets/og/web.png"}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "The Academy", "item": "https://abdaljalil1993.github.io/academy/en/"}, {"@type": "ListItem", "position": 2, "name": "Web Development", "item": "https://abdaljalil1993.github.io/academy/en/web/index.html"}, {"@type": "ListItem", "position": 3, "name": "Deployment: Docker, PM2, Nginx and CI/CD", "item": "https://abdaljalil1993.github.io/academy/en/web/26-deploy.html"}]}</script><meta name="alt-lang" content="../../web/26-deploy.html"><meta content="Fadi Abdaljalil" name="author"/><meta content="#0b0f14" name="theme-color"/><link href="../assets/css/site.css" rel="stylesheet"/></head><body data-page="W26" data-root="../" data-track="web"><main><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">The Academy</a> › <a href="../web/index.html">Web Development</a></nav><p class="kicker">Chapter 26 · Frameworks, real time and quality</p><h1>Deployment: Docker, PM2, Nginx and CI/CD</h1><p class="lead">Code that doesn't run on a server hasn't shipped yet. This chapter takes your project from your machine to a real Linux server (see the Linux track for details).</p><div class="box tldr"><h4>In one minute</h4><ul><li>Build TypeScript into JavaScript (tsc) and run it in production with node, with NODE_ENV=production and secrets from the environment.</li><li>A multi-stage Docker build: a full build image, and a small runtime image with production packages only and a non-root user.</li><li>Nginx in front: HTTPS, compression, the frontend's static files, and proxying /api to Node. PM2, systemd or Docker restart it when it crashes.</li></ul></div><h2>Environments</h2><div class="tablewrap"><table class="t"><thead><tr><th>Environment</th><th>Purpose</th><th>Database</th><th>Records</th></tr></thead><tbody><tr><td>development</td><td>Your machine</td><td>Local/Docker</td><td>Readable, colored</td></tr><tr><td>test</td><td>Tests and CI</td><td>Temporary, wiped</td><td>Silent</td></tr><tr><td>staging</td><td>A copy identical to production, for trials</td><td>A copy of production without sensitive data</td><td>JSON</td></tr><tr><td>production</td><td>The users</td><td>Protected, with backups</td><td>JSON to a central system</td></tr></tbody></table></div><h2>A multi-stage Dockerfile</h2><div data-lab="deploylab"></div><div class="missions" data-lab="deploylab"><script type="application/json">[{"t": "Complete the Dockerfile", "c": "s.n>=s.total"}, {"t": "Almost without mistakes", "c": "s.n>=s.total&&s.errs<=3"}]</script></div><div class="code"># docker-compose.yml: API + PostgreSQL + Redis together
+services:
+  api:
+    build: .
+    env_file: .env.production
+    depends_on: [db, redis]
+    restart: unless-stopped
+  db:
+    image: postgres:17
+    environment: { POSTGRES_PASSWORD: ${DB_PASSWORD}, POSTGRES_DB: app }
+    volumes: [pgdata:/var/lib/postgresql/data]
+  redis:
+    image: redis:7-alpine
+volumes: { pgdata: {} }</div><h2>Nginx: the frontend and the API from one domain</h2><div class="code">server {
+  listen 443 ssl http2;
+  server_name app.example.com;
+  ssl_certificate     /etc/letsencrypt/live/app.example.com/fullchain.pem;
+  ssl_certificate_key /etc/letsencrypt/live/app.example.com/privkey.pem;
+
+  root /var/www/app/dist;                 # the vite build output
+  location / { try_files $uri /index.html; }   # Vue Router history mode
+
+  location /api/ {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+  }
+  location /socket.io/ {                  # WebSocket
+    proxy_pass http://127.0.0.1:3000;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+  }
+}</div><p>Behind a reverse proxy, enable <code>app.set('trust proxy', 1)</code> so Express sees the user's real address and the HTTPS protocol.</p><h2>PM2 without Docker</h2><div class="code">npm ci &amp;&amp; npm run build
+npm i -g pm2
+pm2 start dist/server.js --name api -i max   # one instance per core (cluster)
+pm2 save &amp;&amp; pm2 startup                     # comes back after a server reboot
+pm2 logs api · pm2 reload api (zero downtime)</div><h2>CI/CD</h2><div class="code"># .github/workflows/deploy.yml
+on: { push: { branches: [main] } }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci &amp;&amp; npx tsc --noEmit &amp;&amp; npx vitest run
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - run: docker build -t registry.example.com/api:${{ github.sha }} . &amp;&amp; docker push ...
+      - run: ssh deploy@server 'cd /srv/api &amp;&amp; docker compose pull &amp;&amp; docker compose up -d &amp;&amp; docker compose exec api npx prisma migrate deploy'</div><div class="box idea"><h4>Health and monitoring</h4><ul><li><code>GET /health</code> (alive?) and <code>/ready</code> (database connected?) for the load balancer and Docker.</li><li>Graceful shutdown: on SIGTERM, stop accepting new requests, finish the current ones, close the pool.</li><li>JSON logs + a request id, and metrics (response time, errors).</li><li>An alert when 5xx errors rise.</li></ul></div><div class="box mistake"><h4>Common mistake</h4><p>Running tsx or nodemon in production, or running the container as root with the .env file inside the image.</p></div><div class="box learn"><h4>Summary</h4><ul><li>Build, then run with node in production.</li><li>A small non-root image, with secrets from the environment.</li><li>Nginx in front of Node, and CI tests before deployment.</li></ul></div><div class="quiz"><script type="application/json">[{"q": "Why do we copy package.json and install packages before copying the code in a Dockerfile?", "o": ["Smaller size", "The install layer is cached, so it isn't redone with every code change", "Safer", "Required"], "a": 1, "e": ""}, {"q": "With Vue Router in history mode, why <code>try_files $uri /index.html</code>?", "o": ["For caching", "So Nginx returns the app for any path and the router handles it instead of a 404", "For security", "For HTTPS"], "a": 1, "e": ""}, {"q": "Behind Nginx, what makes req.ip correct in Express?", "o": ["app.set('trust proxy', 1)", "helmet", "cors", "Nothing"], "a": 0, "e": ""}]</script></div></main><script src="../assets/js/core.js"></script><script src="../assets/js/labs-basics.js"></script><script src="../assets/js/labs-rf.js"></script><script src="../assets/js/labs-mod.js"></script><script src="../assets/js/labs-coding.js"></script><script src="../assets/js/labs-atlas.js"></script><script src="../assets/js/labs-ext.js"></script><script src="../assets/js/labs-more.js"></script><script src="../assets/js/labs-hw.js"></script><script src="../assets/js/labs-linux.js"></script><script src="../assets/js/labs-shell.js"></script><script src="../assets/js/labs-mcu.js"></script><script src="../assets/js/labs-parts.js"></script><script src="../assets/js/labs-circuit.js"></script><script src="../assets/js/labs-design.js"></script><script src="../assets/js/labs-net.js"></script><script src="../assets/js/labs-netsim.js"></script><script src="../assets/js/labs-mcu2.js"></script><script src="../assets/js/labs-design2.js"></script><script src="../assets/js/labs-net2.js"></script><script src="../assets/js/labs-sig2.js"></script><script src="../assets/js/labs-db.js"></script><script src="../assets/js/labs-sec.js"></script><script src="../assets/js/labs-ai.js"></script><script src="../assets/js/labs-plat.js"></script><script src="../assets/js/labs-web.js"></script><script src="../assets/js/labs-web-ide.js"></script><script src="../assets/js/labs-web2.js"></script><script src="../assets/js/labs-web-presets.js"></script><script src="../assets/js/lang.js"></script></body></html>

@@ -56,12 +56,19 @@ var TRACKS={
  ai:{name:"Artificial Intelligence",ic:"🤖",home:"ai/index.html",desc:"Machine learning with labs where models train before your eyes: regression, trees, neural networks, vision, language models, and RAG",nav:[
   {part:"AI: Fundamentals",items:[["I01","ai/01-what.html","What is machine learning?"],["I02","ai/02-regression.html","Regression and gradient descent"],["I03","ai/03-knn.html","Nearest-neighbor classification"],["I04","ai/04-tree.html","Decision trees"],["I05","ai/05-metrics.html","Evaluating a model"],["I06","ai/06-overfit.html","Overfitting"]]},
   {part:"AI: Deep learning",items:[["I07","ai/07-nn.html","Neural networks"],["I08","ai/08-kmeans.html","Unsupervised clustering"],["I09","ai/09-cnn.html","Computer vision and convolution"],["I10","ai/10-llm.html","Large language models"],["I11","ai/11-rag.html","RAG: an assistant built on your documents"]]},
-  {part:"AI: Capstone project",items:[["I12","ai/12-project.html","From data to a model"]]}]}
+  {part:"AI: Capstone project",items:[["I12","ai/12-project.html","From data to a model"]]}]},
+ web:{name:"Web Development",ic:"🧩",home:"web/index.html",desc:"Backend with Node.js and TypeScript, frontend with Vue: real projects you write and run inside the browser, from the first route to a complete Full-Stack application",nav:[
+  {part:"The web: fundamentals and TypeScript",items:[["W01","web/01-how.html","How does the web work?"],["W02","web/02-ts-basics.html","TypeScript: types and interfaces"],["W03","web/03-ts-advanced.html","Advanced TypeScript: generics and utilities"],["W04","web/04-node.html","Node.js: the event loop, async and npm"],["W05","web/05-requirements.html","Requirements analysis and project planning"]]},
+  {part:"The backend: Express and APIs",items:[["W06","web/06-structure.html","The right Backend project structure"],["W07","web/07-express.html","Your first API with Express"],["W08","web/08-middleware.html","Middleware and error handling"],["W09","web/09-database.html","Connecting to the database"],["W10","web/10-validation.html","Input validation with Zod"],["W11","web/11-rest.html","Professional REST design"],["W12","web/12-orm.html","ORM: Prisma, TypeORM and Drizzle"],["W13","web/13-migrations.html","Migrations, seeds and transactions"]]},
+  {part:"Identity and security",items:[["W14","web/14-auth.html","Authentication: passwords and sessions"],["W15","web/15-jwt.html","JWT and the refresh token"],["W16","web/16-cookies-cors.html","Cookies, CORS and CSRF"],["W17","web/17-authorization.html","Authorization: roles and ownership"],["W18","web/18-api-security.html","Hardening the API"]]},
+  {part:"Frameworks, real time and quality",items:[["W19","web/19-websocket.html","WebSocket and Socket.IO"],["W20","web/20-fastify.html","Fastify"],["W21","web/21-nestjs.html","NestJS"],["W22","web/22-solid.html","SOLID and dependency injection"],["W23","web/23-testing.html","Automated testing"],["W24","web/24-cache.html","Caching and queues"],["W25","web/25-docs.html","Documenting the API: OpenAPI"],["W26","web/26-deploy.html","Deployment: Docker, PM2, Nginx and CI/CD"]]},
+  {part:"The frontend: Vue.js",items:[["W27","web/27-vue-basics.html","Vue: reactivity and templates"],["W28","web/28-components.html","Components: props, events and slots"],["W29","web/29-composition.html","The Composition API and composables"],["W30","web/30-pinia.html","State management with Pinia"],["W31","web/31-router.html","Vue Router and guards"],["W32","web/32-api-client.html","Calling the API from the frontend"],["W33","web/33-frontend-structure.html","The frontend project structure"]]},
+  {part:"Capstone project",items:[["W34","web/34-capstone.html","A Full-Stack maintenance ticket system"]]}]}
 };
-var TRACK_IDS=["signals","net","linux","mcu","design","db","sec","ai"];
+var TRACK_IDS=["signals","net","linux","mcu","design","db","sec","ai","web"];
 var NAV=TRACKS.signals.nav;
-function isCh(id){return /^[LMDNBSI]?\d+$/.test(id||"");}
-function trackOf(id){if(/^B\d/.test(id))return "db";if(/^S\d/.test(id))return "sec";if(/^I\d/.test(id))return "ai";if(/^N\d/.test(id))return "net";if(/^L\d/.test(id))return "linux";if(/^M\d/.test(id))return "mcu";if(/^D\d/.test(id))return "design";return "signals";}
+function isCh(id){return /^[LMDNBSIW]?\d+$/.test(id||"");}
+function trackOf(id){if(/^W\d/.test(id))return "web";if(/^B\d/.test(id))return "db";if(/^S\d/.test(id))return "sec";if(/^I\d/.test(id))return "ai";if(/^N\d/.test(id))return "net";if(/^L\d/.test(id))return "linux";if(/^M\d/.test(id))return "mcu";if(/^D\d/.test(id))return "design";return "signals";}
 var ALL=[];TRACK_IDS.forEach(function(t){TRACKS[t].nav.forEach(function(p){p.items.forEach(function(i){ALL.push(i);});});});
 var CHAPTERS=ALL.filter(function(i){return isCh(i[0]);});
 function chOf(t){var r=[];TRACKS[t].nav.forEach(function(p){p.items.forEach(function(i){if(isCh(i[0]))r.push(i);});});return r;}
@@ -104,6 +111,8 @@ var BADGES=[
  ["db","🗄","Data master","Finish the Databases &amp; API track",function(s){return trackDone(s,"db");}],
  ["sec","🛡","Network guardian","Finish the cybersecurity track",function(s){return trackDone(s,"sec");}],
  ["ai","🤖","Model trainer","Finish the AI track",function(s){return trackDone(s,"ai");}],
+ ["web","🧩","Full-Stack developer","Finish the Web Development track",function(s){return trackDone(s,"web");}],
+ ["ide","🧪","Runs what they write","Complete every task in 5 project labs in the Web track",function(s){return (s.ideAll||0)>=5;}],
  ["audit","🔍","The auditor","Complete six cases in the security Audit Room",function(s){return cnt(s.audit||{})>=6;}],
  ["exam1","📝","Examinee","Pass your first final exam",function(s){return Object.keys(s.exams||{}).some(function(k){return s.exams[k]>=70;});}],
  ["exam4","🎓","Certificate holder","Pass four final exams",function(s){return Object.keys(s.exams||{}).filter(function(k){return s.exams[k]>=70;}).length>=4;}],

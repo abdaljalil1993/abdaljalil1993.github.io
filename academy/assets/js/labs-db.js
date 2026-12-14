@@ -30,6 +30,7 @@ var SEED=[
 U.sqlSeed=SEED;
 
 function newDb(SQL){var db=new SQL.Database();db.run(SEED);return db;}
+U.newDb=newDb;
 function renderRes(res){if(!res.length)return '<p class="note">✓ نُفّذ الأمر. (لا نتائج لعرضها)</p>';
  return res.map(function(r){var h='<div class="tablewrap sqlres"><table class="t" dir="ltr"><thead><tr>'+r.columns.map(function(c){return '<th>'+esc(c)+'</th>';}).join("")+'</tr></thead><tbody>';
   r.values.slice(0,200).forEach(function(v){h+='<tr>'+v.map(function(x){return '<td'+(x===null?' class="null"':'')+'>'+esc(x)+'</td>';}).join("")+'</tr>';});
