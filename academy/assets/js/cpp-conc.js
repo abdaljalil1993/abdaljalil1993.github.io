@@ -11,7 +11,7 @@ var INC = function (v) { return [["r = " + v + ";", "load", v], ["r = r + 1;", "
 var LOCKED = function (v) { return [["m.lock();", "lock", "m"]].concat(INC(v), [["m.unlock();", "unlock", "m"]]); };
 var SC = {
   race: {
-    title: "سباق البيانات: counter++ من خيطين",
+    title: "سباق البيانات: <code>counter++</code> من خيطين",
     note: "<code>counter++</code> ليست خطوة واحدة: المعالج يقرأ القيمة إلى مسجّل، يزيدها، ثم يكتبها. اختر أنت أي خيط يتقدم. هل تستطيع أن تجعل النتيجة 3 بدل 4؟",
     src: "int counter = 0;\n\nvoid work() {\n    for (int i = 0; i < 2; i++)\n        counter++;          // = load, add, store\n}\n\nint main() {\n    std::thread t1(work), t2(work);\n    t1.join(); t2.join();\n    std::cout << counter;   // 4? not always!\n}",
     vars: { counter: 0 }, expect: ["counter", 4],
