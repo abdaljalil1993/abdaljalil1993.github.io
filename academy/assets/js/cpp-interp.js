@@ -13,7 +13,7 @@ var MSG = {
   leak: "⚠ تسرب ذاكرة: كتل على الكومة لم تُحرر: ", newb: "حجز على الكومة: ", del: "تحرير الذاكرة: ", call: "استدعاء ", ret: "عودة من ",
   ctor: "الباني ", dtor: "الهادم ", nonVirtDtor: "⚠ الهادم ليس virtual: هادم الصنف المشتق لم يُستدعَ!", realloc: "vector امتلأ: حجز سعة جديدة ونقل العناصر، والعناوين القديمة صارت معلّقة",
   noInput: "⚠ لا يوجد إدخال كافٍ في صندوق stdin", noMethod: "لا يوجد عضو ", inCls: " في ", args: "عدد وسائط غير مناسب لـ ", exit: "انتهى البرنامج بالرمز ",
-  outOfRange: "vector::at خارج المدى (البرنامج ينهار)", strIdx: "فهرس خارج حدود النص"
+  outOfRange: "vector::at خارج المدى (البرنامج ينهار)", strIdx: "فهرس خارج حدود النص", moved: "نقل (move): انتقلت الملكية بلا نسخ ← ", movedFrom: "المصدر صار فارغاً بعد النقل: ", mv: " (نقل)"
 };
 
 /* ------------------------------------------------------------------ lexer */
@@ -49,7 +49,7 @@ function lex(src) {
 }
 
 /* ------------------------------------------------------------------ types */
-var PRIMS = { "int": [4, 4], "short": [2, 2], "long": [8, 8], "long long": [8, 8], "char": [1, 1], "bool": [1, 1], "float": [4, 4], "double": [8, 8], "void": [1, 1],
+var PRIMS = { "uint8_t": [1, 1], "int8_t": [1, 1], "uint16_t": [2, 2], "int16_t": [2, 2], "uint32_t": [4, 4], "int32_t": [4, 4], "uint64_t": [8, 8], "int64_t": [8, 8], "int": [4, 4], "short": [2, 2], "long": [8, 8], "long long": [8, 8], "char": [1, 1], "bool": [1, 1], "float": [4, 4], "double": [8, 8], "void": [1, 1],
   "unsigned int": [4, 4], "unsigned char": [1, 1], "unsigned short": [2, 2], "unsigned long": [8, 8], "size_t": [8, 8], "string": [32, 8], "long double": [8, 8] };
 function P(n) { return { k: "prim", n: n }; }
 function PTR(t) { return { k: "ptr", to: t }; }
@@ -67,7 +67,7 @@ PP.next = function () { return this.t[this.p++]; };
 PP.accept = function (v) { if (this.is(v)) { return this.next(); } return null; };
 PP.expect = function (v) { var x = this.peek(); if (!this.is(v)) throw CErr(MSG.expected + "'" + v + "'" + MSG.got + "'" + x.v + "'", x.line); return this.next(); };
 PP.ident = function () { var x = this.peek(); if (x.k !== "id") throw CErr(MSG.expected + "identifier" + MSG.got + "'" + x.v + "'", x.line); return this.next().v; };
-var TYKW = { "int": 1, "char": 1, "bool": 1, "float": 1, "double": 1, "void": 1, "long": 1, "short": 1, "unsigned": 1, "signed": 1, "auto": 1, "string": 1, "vector": 1, "size_t": 1, "const": 1, "struct": 1, "static": 1, "constexpr": 1, "unique_ptr": 0 };
+var TYKW = { "uint8_t": 1, "int8_t": 1, "uint16_t": 1, "int16_t": 1, "uint32_t": 1, "int32_t": 1, "uint64_t": 1, "int64_t": 1, "int": 1, "char": 1, "bool": 1, "float": 1, "double": 1, "void": 1, "long": 1, "short": 1, "unsigned": 1, "signed": 1, "auto": 1, "string": 1, "vector": 1, "size_t": 1, "const": 1, "struct": 1, "static": 1, "constexpr": 1, "unique_ptr": 0 };
 PP.isTypeAt = function (o) {
   o = o || 0; var x = this.peek(o);
   if (x.k !== "id") return false;
@@ -97,7 +97,7 @@ PP.baseType = function () {
   while (this.accept("const")) { }
   return t;
 };
-PP.ptrs = function (t) { while (this.is("*")) { this.next(); t = PTR(t); this.accept("const"); } if (this.accept("&")) t = { k: "ref", to: t }; else if (this.is("&&")) throw CErr(MSG.unsupported + "&&" + MSG.tryReal, this.peek().line); return t; };
+PP.ptrs = function (t) { while (this.is("*")) { this.next(); t = PTR(t); this.accept("const"); } if (this.accept("&")) t = { k: "ref", to: t }; else if (this.accept("&&")) t = { k: "ref", to: t, rv: true }; return t; };
 PP.fullType = function () { return this.ptrs(this.baseType()); };
 
 PP.program = function () {
@@ -180,7 +180,7 @@ PP.outMethod = function (prog, rt) {
   var nm = this.ident(); f = this.funcRest(nm, rt, line); f.cls = cls;
   prog.methodsOut.push({ cls: cls, kind: (rt ? "method" : "ctor"), f: f });
 };
-PP.cexpr = function () { var e = this.ternary(); if (e.k !== "num") throw CErr(MSG.unsupported + "non-constant array size" + MSG.tryReal, e.line); return e.v; };
+PP.cexpr = function () { var e = this.ternary(); if (e.k === "id" && this.consts && this.consts[e.name] != null) return this.consts[e.name]; if (e.k !== "num") throw CErr(MSG.unsupported + "non-constant array size" + MSG.tryReal, e.line); return e.v; };
 PP.braceList = function () { var line = this.expect("{").line, items = []; while (!this.is("}")) { items.push(this.is("{") ? this.braceList() : this.assign()); if (!this.accept(",")) break; } this.expect("}"); return { k: "list", items: items, line: line }; };
 PP.declRest = function (bt, line) {
   var decls = [];
@@ -190,6 +190,7 @@ PP.declRest = function (bt, line) {
     if (dims.length) d.t = arrT(t, dims);
     if (this.accept("=")) d.init = this.is("{") ? this.braceList() : this.assign();
     else if (this.is("{")) d.init = this.braceList();
+    if (d.init && d.init.k === "num" && t.k === "prim") { this.consts = this.consts || {}; this.consts[nm] = d.init.v; }
     else if (this.is("(")) { this.next(); var args = []; while (!this.is(")")) { args.push(this.assign()); if (!this.accept(",")) break; } this.expect(")"); d.ctorArgs = args; }
     decls.push(d);
   } while (this.accept(","));
@@ -218,7 +219,7 @@ PP.stmt = function () {
   if (this.accept("continue")) { this.expect(";"); return { k: "continue", line: line }; }
   if (this.accept("return")) { var re = this.is(";") ? null : (this.is("{") ? this.braceList() : this.expr()); this.expect(";"); return { k: "return", e: re, line: line }; }
   if (this.is("try") || this.is("throw") || this.is("goto")) throw CErr(MSG.unsupported + x.v + MSG.tryReal, line);
-  if (this.isTypeAt() && !(this.peek().v === "std" && /^(cout|cin|cerr|endl|swap|max|min|sort|getline|to_string|abs|sqrt|pow)$/.test(this.peek(2).v))) { var bt0 = this.baseType(), st0 = this._stat, dd = this.declRest(bt0, line); dd.stat = st0; return dd; }
+  if (this.isTypeAt() && !(this.peek().v === "std" && /^(cout|cin|cerr|endl|swap|move|max|min|sort|getline|to_string|abs|sqrt|pow)$/.test(this.peek(2).v))) { var bt0 = this.baseType(), st0 = this._stat, dd = this.declRest(bt0, line); dd.stat = st0; return dd; }
   var e = this.expr(); this.expect(";"); return { k: "expr", e: e, line: line };
 };
 PP.condOrDecl = function () { return this.expr(); };
@@ -362,7 +363,7 @@ IP.conv = function (val, t, line) {
     if (t.n === "bool") return !!v;
     if (isFloat(t)) return t.n === "float" ? Math.fround(v) : Number(v);
     v = Math.trunc(Number(v)); if (!isFinite(v)) v = -2147483648;
-    switch (t.n) { case "int": return v | 0; case "unsigned int": return v >>> 0; case "char": return (v << 24) >> 24; case "unsigned char": return v & 255; case "short": return (v << 16) >> 16; case "unsigned short": return v & 65535; default: return v; }
+    switch (t.n) { case "int": case "int32_t": return v | 0; case "unsigned int": case "uint32_t": return v >>> 0; case "uint8_t": return v & 255; case "int8_t": return (v << 24) >> 24; case "uint16_t": return v & 65535; case "int16_t": return (v << 16) >> 16; case "char": return (v << 24) >> 24; case "unsigned char": return v & 255; case "short": return (v << 16) >> 16; case "unsigned short": return v & 65535; default: return v; }
   }
   if (t.k === "ptr") { if (ft && ft.k === "strlit") return this.litAddr(v); return typeof v === "number" ? v : 0; }
   return v;
@@ -493,6 +494,11 @@ IP.ctorPrologue = function (f, a, line) {
 };
 IP.construct = function (cn, a, args, line, quietBase) {
   var c = this.cls(cn), ct = this.pickFn(c.ctors, args, line, true);
+  if (args.length === 1 && args[0].t && args[0].t.k === "cls" && args[0].t.n === cn && args[0].a != null && args[0].xv) {
+    var self0 = this, mc = (c.ctors || []).filter(function (f) { return self0.isMoveCtor(f, cn) && f.body; })[0];
+    if (mc) { this.ev(MSG.ctor + cn + MSG.mv, "ctor"); this.callFn(mc, args, a, line, cn); return; }
+    ct = this.findCopyCtor(cn);
+  }
   if (args.length === 1 && args[0].t && args[0].t.k === "cls" && args[0].a != null && (!ct || this.isCopyCtor(ct, cn))) {
     if (ct && ct.body) { this.ev(MSG.ctor + cn + " (نسخ)", "ctor"); this.callFn(ct, args, a, line, cn); return; }
     this.copyMembers(cn, a, args[0].a, line); return;
@@ -506,7 +512,8 @@ IP.construct = function (cn, a, args, line, quietBase) {
   this.ev(MSG.ctor + cn + "()", "ctor");
   this.callFn(ct, args, a, line, cn);
 };
-IP.isCopyCtor = function (f, cn) { return f.params.length === 1 && f.params[0].t.k === "ref" && f.params[0].t.to.k === "cls" && f.params[0].t.to.n === cn; };
+IP.isMoveCtor = function (f, cn) { return f.params.length === 1 && f.params[0].t.k === "ref" && f.params[0].t.rv && f.params[0].t.to.k === "cls" && f.params[0].t.to.n === cn; };
+IP.isCopyCtor = function (f, cn) { return f.params.length === 1 && f.params[0].t.k === "ref" && !f.params[0].t.rv && f.params[0].t.to.k === "cls" && f.params[0].t.to.n === cn; };
 IP.findCopyCtor = function (cn) { var c = this.cls(cn), self = this; return (c.ctors || []).filter(function (f) { return self.isCopyCtor(f, cn) && f.body; })[0] || null; };
 IP.copyMembers = function (cn, dst, src, line) {
   var self = this, L = this.layout(cn);
@@ -537,7 +544,7 @@ IP.pickFn = function (list, args, line, allowNone) {
     if (!f.body && !f.isCtor && !f.pure) return;
     var req = f.params.filter(function (p) { return !p.def; }).length;
     if (args.length < req || args.length > f.params.length) return;
-    var s = 1, bad = false; args.forEach(function (a, i) { var pt = f.params[i].t; if (pt.k === "ref") pt = pt.to; var m = self.match(a.t, pt); if (m < 0) bad = true; s += m; });
+    var s = 1, bad = false; args.forEach(function (a, i) { var pt = f.params[i].t; if (pt.k === "ref" && pt.rv) { if (a.lv && !a.xv) bad = true; else s += 1; } else if (pt.k === "ref" && a.xv) s -= 0.5; if (pt.k === "ref") pt = pt.to; var m = self.match(a.t, pt); if (m < 0) bad = true; s += m; });
     if (bad) return;
     if (s > bs) { bs = s; best = f; }
   });
@@ -678,6 +685,7 @@ IP.initVar = function (v, val, line) {
   if (val == null) return;
   if (val.t.k === "list") { if (!val.items.length) { this.zero(t, v.a); return; } val = val.items[0]; }
   this.store(v.a, t, this.rv(val, line), line);
+  if (val.xv && isStr(t) && val.a != null && val.a !== v.a) { this.cells.get(val.a).v = ""; this.ev(MSG.moved + "string", "new"); }
 };
 IP.zero = function (t, a) { var self = this; this.leaves(t, a, function (ad, lt) { var c = self.cells.get(ad); if (c) { c.v = isStr(lt) ? "" : (lt.n === "bool" ? false : 0); c.init = true; } }); };
 IP.evalList = function (l, t) { var self = this; var et = t && t.k === "arr" ? t.to : (t && t.k === "vec" ? t.to : null); return { t: { k: "list" }, items: l.items.map(function (x) { return x.k === "list" ? self.evalList(x, et) : self.eval(x, et); }) }; };
@@ -699,6 +707,12 @@ IP.vecFree = function (a, line, quiet) {
   if (h && h.live) { var es = this.sizeOf(h.t), sz = this.cells.get(a + 8).v; if (h.t.k === "cls") for (var i = 0; i < sz; i++) this.destroy(h.t.n, d + i * es, line); if (h.t.k === "vec") for (var i2 = 0; i2 < sz; i2++) this.vecFree(d + i2 * es, line, true); h.live = false; this.kill({ k: "arr", to: h.t, n: h.n }, d); if (!quiet) this.ev(MSG.del + hex(d), "del"); }
 };
 IP.vecAssign = function (dst, t, src, line) {
+  if (src.xv && src.a !== dst) {
+    var Cs = this.cells, d0 = Cs.get(src.a).v;
+    this.vecFree(dst, line, true);
+    [0, 8, 16].forEach(function (k) { Cs.get(dst + k).v = Cs.get(src.a + k).v; Cs.get(src.a + k).v = 0; });
+    this.ev(MSG.moved + "vector @ " + hex(d0), "new"); this.ev(MSG.movedFrom + "size=0 data=nullptr", "warn"); return;
+  }
   var sa = src.a, sd = this.cells.get(sa).v, sn = this.cells.get(sa + 8).v, es = this.sizeOf(t.to), self = this;
   this.vecFree(dst, line, true);
   if (!sn) { this.cells.get(dst).v = 0; this.cells.get(dst + 8).v = 0; this.cells.get(dst + 16).v = 0; return; }
@@ -852,7 +866,9 @@ IP.evalAssign = function (e) {
     if (l.t.k === "cls") { if (r.t.k === "list") { var tmp = this.heapTemp(l.t); this.construct(l.t.n, tmp, r.items, line); r = { t: l.t, a: tmp }; } this.copyMembers(l.t.n, l.a, r.a, line); return l; }
     var rv = this.rv(r, line);
     if (l.t.k === "ptr" && rv.t.k === "ptr" && rv.v && !this.cells.get(rv.v)) { }
-    this.store(l.a, l.t, rv, line); return l;
+    this.store(l.a, l.t, rv, line);
+    if (r.xv && isStr(l.t) && r.a != null && r.a !== l.a) { this.cells.get(r.a).v = ""; this.ev(MSG.moved + "string", "new"); }
+    return l;
   }
   var op = e.op.slice(0, -1), cur = this.rv(l, line), res;
   if (isStr(l.t) && op === "+") res = { t: l.t, v: cur.v + this.conv(this.rv(r), P("string"), line) };
@@ -908,7 +924,7 @@ IP.evalUn = function (e) {
 };
 
 /* ---- calls ---- */
-var BUILTIN = { max: 1, min: 1, abs: 1, fabs: 1, sqrt: 1, pow: 1, swap: 1, printf: 1, puts: 1, getline: 1, to_string: 1, strlen: 1, rand: 1, srand: 1, exit: 1, floor: 1, ceil: 1, round: 1, stoi: 1, toupper: 1, tolower: 1, isdigit: 1, isalpha: 1, time: 1, sin: 1, cos: 1 };
+var BUILTIN = { move: 1, max: 1, min: 1, abs: 1, fabs: 1, sqrt: 1, pow: 1, swap: 1, printf: 1, puts: 1, getline: 1, to_string: 1, strlen: 1, rand: 1, srand: 1, exit: 1, floor: 1, ceil: 1, round: 1, stoi: 1, toupper: 1, tolower: 1, isdigit: 1, isalpha: 1, time: 1, sin: 1, cos: 1 };
 IP.evalCall = function (e) {
   var line = e.line, self = this, f = e.f;
   if (f.k === "id" && !this.lookup(f.name)) {
@@ -960,6 +976,7 @@ IP.builtin = function (n, argExprs, line) {
     case "abs": case "fabs": { var v = R(0); return { t: v.t, v: Math.abs(v.v) }; }
     case "sqrt": case "floor": case "ceil": case "round": case "sin": case "cos": return { t: P("double"), v: Math[n](R(0).v) };
     case "pow": return { t: P("double"), v: Math.pow(R(0).v, R(1).v) };
+    case "move": { var m0 = a[0]; if (!m0.lv) return m0; return { t: m0.t, a: m0.a, lv: true, xv: true }; }
     case "swap": { var p = R(0), q = R(1); this.store(a[0].a, a[0].t, q, line); this.store(a[1].a, a[1].t, p, line); return null; }
     case "to_string": { var tv = R(0); return { t: P("string"), v: isFloat(tv.t) ? tv.v.toFixed(6) : String(tv.v) }; }
     case "stoi": return { t: P("int"), v: parseInt(R(0).v, 10) | 0 };

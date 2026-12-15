@@ -1,5 +1,6 @@
 (function(){
 "use strict";
+var SW_SRC=(document.currentScript||{}).src||"";
 var TRACKS={
  signals:{name:"الإشارات والاتصالات",ic:"📡",home:"signals.html",desc:"من الموجة حتى تمييز الإشارة على الشلال وبناء محطة استقبال",nav:[
  {part:"القسم الأول: الأساسيات",items:[["01","chapters/01-wave.html","الإشارة والموجة"],["02","chapters/02-decibel.html","الديسيبل"],["03","chapters/03-fourier.html","الزمن والتردد: فورييه"],["04","chapters/04-spectrum.html","قراءة الطيف والشلال"],["05","chapters/05-noise.html","الضجيج ونسبة الإشارة للضجيج"],["06","chapters/06-sampling.html","أخذ العينات والانطواء"],["07","chapters/07-iq.html","التمثيل العقدي"],["08","chapters/08-mixing.html","الخلط وتحويل التردد"],["09","chapters/09-filters.html","الفلاتر"]]},
@@ -70,7 +71,9 @@ var TRACKS={
   {part:"الأساسيات",items:[["C01","cpp/01-how.html","كيف يصبح الكود برنامجاً: g++ و clang"],["C02","cpp/02-first.html","أول برنامج: main و cout و cin"],["C03","cpp/03-variables.html","المتغيرات والأنواع والذاكرة"],["C04","cpp/04-operators.html","العمليات والتحويل بين الأنواع"],["C05","cpp/05-conditions.html","الشروط: if و switch"],["C06","cpp/06-loops.html","الحلقات: for و while و do-while"]]},
   {part:"الدوال والذاكرة",items:[["C07","cpp/07-functions.html","الدوال والمكدس"],["C08","cpp/08-recursion.html","العودية: إطار فوق إطار"],["C09","cpp/09-arrays.html","المصفوفات: ذاكرة متجاورة"],["C10","cpp/10-strings.html","النصوص: char[] و std::string"],["C11","cpp/11-pointers.html","المؤشرات: عناوين الذاكرة"],["C12","cpp/12-references.html","المراجع و const والتمرير للدوال"],["C13","cpp/13-heap.html","الذاكرة الديناميكية: new و delete"],["C14","cpp/14-vector.html","std::vector: مصفوفة تنمو"]]},
   {part:"الأنواع والكائنات",items:[["C15","cpp/15-struct.html","struct وتخطيطه في الذاكرة"],["C16","cpp/16-classes.html","الأصناف: التغليف والبانيات والهادمات"],["C17","cpp/17-raii.html","RAII والمؤشرات الذكية"],["C18","cpp/18-inheritance.html","الوراثة"],["C19","cpp/19-virtual.html","الدوال الافتراضية وتعدد الأشكال"],["C20","cpp/20-templates-stl.html","القوالب والمكتبة القياسية STL"]]},
-  {part:"بناء المشاريع",items:[["C21","cpp/21-multi-file.html","فصل الملفات: ‎.h‎ و ‎.cpp‎"],["C22","cpp/22-cmake.html","CMake: نظام البناء"],["C23","cpp/23-libraries.html","المكتبات والربط و namespace"],["C24","cpp/24-debugging.html","التنقيح: GDB والتحذيرات"],["C25","cpp/25-capstone.html","المشروع الختامي: نظام إدارة الأجهزة"]]}]}
+  {part:"بناء المشاريع",items:[["C21","cpp/21-multi-file.html","فصل الملفات: ‎.h‎ و ‎.cpp‎"],["C22","cpp/22-cmake.html","CMake: نظام البناء"],["C23","cpp/23-libraries.html","المكتبات والربط و namespace"],["C24","cpp/24-debugging.html","التنقيح: GDB والتحذيرات"],["C25","cpp/25-capstone.html","المشروع الختامي: نظام إدارة الأجهزة"]]},
+  {part:"C++ الحديثة والتزامن",items:[["C26","cpp/26-move.html","دلالات النقل: std::move وبانيات النقل"],["C27","cpp/27-threads.html","الخيوط: std::thread وسباق البيانات"],["C28","cpp/28-mutex-atomic.html","mutex و lock_guard و atomic"],["C29","cpp/29-deadlock-cv.html","الجمود و condition_variable"]]},
+  {part:"C++ على المتحكمات",items:[["C30","cpp/30-mcu-cpp.html","C++ على Arduino و ESP32: السجلات والبتات"],["C31","cpp/31-mcu-memory.html","الذاكرة على المتحكم: Flash و SRAM وبلا كومة"],["C32","cpp/32-mcu-drivers.html","أصناف للعتاد: تعريفات بلا تكلفة"]]}]}
 };
 var TRACK_IDS=["signals","net","linux","mcu","design","db","sec","ai","web","cpp"];
 var NAV=TRACKS.signals.nav;
@@ -195,7 +198,7 @@ function shell(){
  var FLAT=[];if(T&&page!=="J")T.nav.forEach(function(p){p.items.forEach(function(i){FLAT.push(i);});});
  var idx=-1;FLAT.forEach(function(i,k){if(i[0]===page)idx=k;});
  if(idx>=0){var pn=document.createElement("div");pn.className="pn";var s="";if(idx>0){var p=FLAT[idx-1];s+='<a href="'+root+p[1]+'"><small>السابق</small>'+p[2]+'</a>';}else s+="<span></span>";if(idx<FLAT.length-1){var n=FLAT[idx+1];s+='<a href="'+root+n[1]+'"><small>التالي</small>'+n[2]+'</a>';}pn.innerHTML=s;main.appendChild(pn);}
- var f=document.createElement("footer");f.className="foot";f.textContent="الأكاديمية — منصة تعلم تفاعلية. تعمل بالكامل بدون اتصال بالإنترنت. تقدّمك محفوظ على هذا المتصفح.";main.appendChild(f);
+ var f=document.createElement("footer");f.className="foot";f.textContent="الأكاديمية — منصة تعلم تفاعلية. تعمل بالكامل بدون اتصال بالإنترنت. تقدّمك محفوظ على هذا المتصفح.";main.appendChild(f);offlineUI(f);
  addEventListener("scroll",function(){var d=document.documentElement,p=d.scrollTop/(d.scrollHeight-d.clientHeight||1);pb.firstChild.style.width=(p*100)+"%";},{passive:true});
  refreshTop();}
 
@@ -266,6 +269,41 @@ function quiz(el){var data;try{data=JSON.parse(el.querySelector("script").textCo
    if(ans===data.length){var pc=Math.round(right/data.length*100);sc.textContent="نتيجتك: "+right+" من "+data.length+" ("+pc+"%)"+(pc>=70?" — ممتاز!":" — راجع الفصل وجرّب مرة ثانية (أعد تحميل الصفحة)");
     if(page){var best=S.quiz[page]||0;if(right>best){S.quiz[page]=right;save();addXP((right-best)*10,"إجابات صحيحة");}if(pc===100&&!S.perfect){S.perfect=page;save();checkBadges();}if(pc>=70)markDone(page);}}};});
   b.appendChild(ex);});el.appendChild(sc);}
+
+/* ---------- offline (service worker) ---------- */
+var OFF=(function(){
+ if(!SW_SRC||!("serviceWorker" in navigator)||!/^https?:$/.test(location.protocol))return null;
+ var base=SW_SRC.replace(/(en\/)?assets\/js\/core\.js.*$/,"");
+ navigator.serviceWorker.register(base+"sw.js").catch(function(){});
+ return {base:base,lang:/\/en\/assets\/js\/core\.js/.test(SW_SRC)?"en":"ar"};
+})();
+function offlineUI(f){
+ if(!OFF)return;
+ var w=document.createElement("div");w.className="offl";var st=store("sa-offline");
+ w.innerHTML='<button class="btn" type="button">⬇ نزّل الأكاديمية للعمل بدون إنترنت</button><span class="offl-st">'+(st?"✓ محمّلة على هذا الجهاز":"")+'</span><div class="offl-p" hidden></div>';
+ f.appendChild(w);var p=w.querySelector(".offl-p"),btn=w.querySelector("button");
+ btn.onclick=function(){
+  p.hidden=false;p.innerHTML='<div class="cap">⏳ …</div>';
+  fetch(OFF.base+"offline.json",{cache:"no-cache"}).then(function(r){return r.json();}).then(function(M){
+   var h='<div class="cap">الصفحات والدروس والمختبرات: <b>'+M[OFF.lang+"_mb"]+' MB</b></div>';
+   if(M.clang)h+='<label><input type="checkbox" data-v="clang" checked> مترجم C++ الحقيقي clang ('+M.clang_mb+' MB)</label>';
+   if(M.pyodide)h+='<label><input type="checkbox" data-v="pyodide" checked> بايثون Pyodide ('+M.pyodide_mb+' MB)</label>';
+   h+='<button class="btn" type="button">ابدأ التنزيل</button><div class="offl-bar"><i></i></div><div class="cap offl-msg"></div>';
+   p.innerHTML=h;
+   p.querySelector("button").onclick=function(){
+    var go=this;go.disabled=true;
+    var list=M[OFF.lang].slice();p.querySelectorAll("input[data-v]").forEach(function(c){if(c.checked)list=list.concat(M[c.dataset.v]);});
+    list=list.map(function(x){return OFF.base+x;});
+    navigator.serviceWorker.ready.then(function(reg){
+     var ch=new MessageChannel(),bar=p.querySelector(".offl-bar i"),msg=p.querySelector(".offl-msg");
+     ch.port1.onmessage=function(e){var d=e.data;bar.style.width=Math.round((d.done+d.fail)/d.total*100)+"%";msg.textContent=(d.done+d.fail)+" / "+d.total;
+      if(d.end){go.disabled=false;if(!d.fail){store("sa-offline",M.v);w.querySelector(".offl-st").textContent="✓ محمّلة على هذا الجهاز";msg.textContent="✓ تم. الأكاديمية تعمل الآن بدون إنترنت على هذا المتصفح.";}else msg.textContent="⚠ فشل تنزيل "+d.fail+" ملفاً. أعد المحاولة بعد التأكد من الاتصال.";}};
+     reg.active.postMessage({type:"cacheAll",list:list},[ch.port2]);
+    });
+   };
+  }).catch(function(){p.innerHTML='<div class="cap">⚠ تعذّر الوصول للخادم.</div>';});
+ };
+}
 
 window.U=U;window.LABS=window.LABS||{};
 document.addEventListener("DOMContentLoaded",function(){
