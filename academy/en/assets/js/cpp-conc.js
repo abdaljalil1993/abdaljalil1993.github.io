@@ -11,7 +11,7 @@ var INC = function (v) { return [["r = " + v + ";", "load", v], ["r = r + 1;", "
 var LOCKED = function (v) { return [["m.lock();", "lock", "m"]].concat(INC(v), [["m.unlock();", "unlock", "m"]]); };
 var SC = {
   race: {
-    title: "A data race: counter++ from two threads",
+    title: "A data race: <code>counter++</code> from two threads",
     note: "<code>counter++</code> isn't a single step: the CPU reads the value into a register, increments it, then writes it back. You choose which thread moves forward. Can you make the result 3 instead of 4?",
     src: "int counter = 0;\n\nvoid work() {\n    for (int i = 0; i < 2; i++)\n        counter++;          // = load, add, store\n}\n\nint main() {\n    std::thread t1(work), t2(work);\n    t1.join(); t2.join();\n    std::cout << counter;   // 4? not always!\n}",
     vars: { counter: 0 }, expect: ["counter", 4],
