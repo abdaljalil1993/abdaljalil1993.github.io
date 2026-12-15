@@ -1,5 +1,6 @@
 (function(){
 "use strict";
+var SW_SRC=(document.currentScript||{}).src||"";
 var TRACKS={
  signals:{name:"Signals &amp; Communications",ic:"📡",home:"signals.html",desc:"From the wave to identifying signals on the waterfall and building a receiving station",nav:[
  {part:"Part 1: Fundamentals",items:[["01","chapters/01-wave.html","Signals and waves"],["02","chapters/02-decibel.html","The decibel"],["03","chapters/03-fourier.html","Time and frequency: Fourier"],["04","chapters/04-spectrum.html","Reading the spectrum and the waterfall"],["05","chapters/05-noise.html","Noise and the signal-to-noise ratio"],["06","chapters/06-sampling.html","Sampling and aliasing"],["07","chapters/07-iq.html","Complex representation"],["08","chapters/08-mixing.html","Mixing and frequency conversion"],["09","chapters/09-filters.html","Filters"]]},
@@ -70,7 +71,9 @@ var TRACKS={
   {part:"The basics",items:[["C01","cpp/01-how.html","How code becomes a program: g++ and clang"],["C02","cpp/02-first.html","Your first program: main, cout and cin"],["C03","cpp/03-variables.html","Variables, types and memory"],["C04","cpp/04-operators.html","Operators and type conversion"],["C05","cpp/05-conditions.html","Conditions: if and switch"],["C06","cpp/06-loops.html","Loops: for, while and do-while"]]},
   {part:"Functions and memory",items:[["C07","cpp/07-functions.html","Functions and the stack"],["C08","cpp/08-recursion.html","Recursion: a frame on top of a frame"],["C09","cpp/09-arrays.html","Arrays: contiguous memory"],["C10","cpp/10-strings.html","Strings: char[] and std::string"],["C11","cpp/11-pointers.html","Pointers: memory addresses"],["C12","cpp/12-references.html","References, const and passing to functions"],["C13","cpp/13-heap.html","Dynamic memory: new and delete"],["C14","cpp/14-vector.html","std::vector: an array that grows"]]},
   {part:"Types and objects",items:[["C15","cpp/15-struct.html","struct and its layout in memory"],["C16","cpp/16-classes.html","Classes: encapsulation, constructors and destructors"],["C17","cpp/17-raii.html","RAII and smart pointers"],["C18","cpp/18-inheritance.html","Inheritance"],["C19","cpp/19-virtual.html","Virtual functions and polymorphism"],["C20","cpp/20-templates-stl.html","Templates and the standard library (STL)"]]},
-  {part:"Building projects",items:[["C21","cpp/21-multi-file.html","Splitting files: .h and .cpp"],["C22","cpp/22-cmake.html","CMake: the build system"],["C23","cpp/23-libraries.html","Libraries, linking and namespaces"],["C24","cpp/24-debugging.html","Debugging: GDB and warnings"],["C25","cpp/25-capstone.html","The final project: a device management system"]]}]}
+  {part:"Building projects",items:[["C21","cpp/21-multi-file.html","Splitting files: .h and .cpp"],["C22","cpp/22-cmake.html","CMake: the build system"],["C23","cpp/23-libraries.html","Libraries, linking and namespaces"],["C24","cpp/24-debugging.html","Debugging: GDB and warnings"],["C25","cpp/25-capstone.html","The final project: a device management system"]]},
+  {part:"Modern C++ and concurrency",items:[["C26","cpp/26-move.html","Move semantics: std::move and move constructors"],["C27","cpp/27-threads.html","Threads: std::thread and data races"],["C28","cpp/28-mutex-atomic.html","mutex, lock_guard and atomic"],["C29","cpp/29-deadlock-cv.html","Deadlock and condition_variable"]]},
+  {part:"C++ on microcontrollers",items:[["C30","cpp/30-mcu-cpp.html","C++ on Arduino and ESP32: registers and bits"],["C31","cpp/31-mcu-memory.html","Memory on a microcontroller: Flash, SRAM and no heap"],["C32","cpp/32-mcu-drivers.html","Classes for hardware: zero-cost drivers"]]}]}
 };
 var TRACK_IDS=["signals","net","linux","mcu","design","db","sec","ai","web","cpp"];
 var NAV=TRACKS.signals.nav;
@@ -195,7 +198,7 @@ function shell(){
  var FLAT=[];if(T&&page!=="J")T.nav.forEach(function(p){p.items.forEach(function(i){FLAT.push(i);});});
  var idx=-1;FLAT.forEach(function(i,k){if(i[0]===page)idx=k;});
  if(idx>=0){var pn=document.createElement("div");pn.className="pn";var s="";if(idx>0){var p=FLAT[idx-1];s+='<a href="'+root+p[1]+'"><small>Previous</small>'+p[2]+'</a>';}else s+="<span></span>";if(idx<FLAT.length-1){var n=FLAT[idx+1];s+='<a href="'+root+n[1]+'"><small>Next</small>'+n[2]+'</a>';}pn.innerHTML=s;main.appendChild(pn);}
- var f=document.createElement("footer");f.className="foot";f.textContent="The Academy — an interactive learning platform. Works fully offline. Your progress is saved in this browser.";main.appendChild(f);
+ var f=document.createElement("footer");f.className="foot";f.textContent="The Academy — an interactive learning platform. Works fully offline. Your progress is saved in this browser.";main.appendChild(f);offlineUI(f);
  addEventListener("scroll",function(){var d=document.documentElement,p=d.scrollTop/(d.scrollHeight-d.clientHeight||1);pb.firstChild.style.width=(p*100)+"%";},{passive:true});
  refreshTop();}
 
@@ -266,6 +269,41 @@ function quiz(el){var data;try{data=JSON.parse(el.querySelector("script").textCo
    if(ans===data.length){var pc=Math.round(right/data.length*100);sc.textContent="Your score:"+right+" of"+data.length+" ("+pc+"%)"+(pc>=70?" — excellent!":" — review the chapter and try again (reload the page)");
     if(page){var best=S.quiz[page]||0;if(right>best){S.quiz[page]=right;save();addXP((right-best)*10,"correct answers");}if(pc===100&&!S.perfect){S.perfect=page;save();checkBadges();}if(pc>=70)markDone(page);}}};});
   b.appendChild(ex);});el.appendChild(sc);}
+
+/* ---------- offline (service worker) ---------- */
+var OFF=(function(){
+ if(!SW_SRC||!("serviceWorker" in navigator)||!/^https?:$/.test(location.protocol))return null;
+ var base=SW_SRC.replace(/(en\/)?assets\/js\/core\.js.*$/,"");
+ navigator.serviceWorker.register(base+"sw.js").catch(function(){});
+ return {base:base,lang:/\/en\/assets\/js\/core\.js/.test(SW_SRC)?"en":"ar"};
+})();
+function offlineUI(f){
+ if(!OFF)return;
+ var w=document.createElement("div");w.className="offl";var st=store("sa-offline");
+ w.innerHTML='<button class="btn" type="button">⬇ Download the Academy to use offline</button><span class="offl-st">'+(st?"✓ Saved on this device":"")+'</span><div class="offl-p" hidden></div>';
+ f.appendChild(w);var p=w.querySelector(".offl-p"),btn=w.querySelector("button");
+ btn.onclick=function(){
+  p.hidden=false;p.innerHTML='<div class="cap">⏳ …</div>';
+  fetch(OFF.base+"offline.json",{cache:"no-cache"}).then(function(r){return r.json();}).then(function(M){
+   var h='<div class="cap">Pages, lessons and labs: <b>'+M[OFF.lang+"_mb"]+' MB</b></div>';
+   if(M.clang)h+='<label><input type="checkbox" data-v="clang" checked> The real C++ compiler, clang ('+M.clang_mb+' MB)</label>';
+   if(M.pyodide)h+='<label><input type="checkbox" data-v="pyodide" checked> Python, Pyodide ('+M.pyodide_mb+' MB)</label>';
+   h+='<button class="btn" type="button">Start download</button><div class="offl-bar"><i></i></div><div class="cap offl-msg"></div>';
+   p.innerHTML=h;
+   p.querySelector("button").onclick=function(){
+    var go=this;go.disabled=true;
+    var list=M[OFF.lang].slice();p.querySelectorAll("input[data-v]").forEach(function(c){if(c.checked)list=list.concat(M[c.dataset.v]);});
+    list=list.map(function(x){return OFF.base+x;});
+    navigator.serviceWorker.ready.then(function(reg){
+     var ch=new MessageChannel(),bar=p.querySelector(".offl-bar i"),msg=p.querySelector(".offl-msg");
+     ch.port1.onmessage=function(e){var d=e.data;bar.style.width=Math.round((d.done+d.fail)/d.total*100)+"%";msg.textContent=(d.done+d.fail)+" / "+d.total;
+      if(d.end){go.disabled=false;if(!d.fail){store("sa-offline",M.v);w.querySelector(".offl-st").textContent="✓ Saved on this device";msg.textContent="✓ Done. The Academy now works offline in this browser.";}else msg.textContent="⚠ Failed to download "+d.fail+" files. Try again once you're connected.";}};
+     reg.active.postMessage({type:"cacheAll",list:list},[ch.port2]);
+    });
+   };
+  }).catch(function(){p.innerHTML='<div class="cap">⚠ Couldn\'t reach the server.</div>';});
+ };
+}
 
 window.U=U;window.LABS=window.LABS||{};
 document.addEventListener("DOMContentLoaded",function(){
