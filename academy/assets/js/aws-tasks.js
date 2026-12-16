@@ -194,6 +194,27 @@ AWS.TASKS = {
 };
 
 AWS.ARCH = {
+  endpoint: {
+    title: "صمّم: خوادم خاصة تصل إلى S3 بلا إنترنت",
+    brief: "خوادم معالجة في شبكات خاصة تقرأ وتكتب تيرابايتات في S3 يومياً. الشركة تريد ألا تمر البيانات عبر الإنترنت، وألا تدفع رسوم معالجة NAT Gateway على كل جيجابايت.",
+    palette: ["igw", "nat", "ec2", "vpce", "s3", "alb"],
+    checks: [["الخوادم في الشبكات الخاصة", function (G) { return G.has("ec2", "priv") && !G.has("ec2", "pub"); }], ["Gateway endpoint لـ S3 داخل الـ VPC", function (G) { return G.has("vpce", "vpc") || G.has("vpce", "priv"); }], ["EC2 ← VPC endpoint ← S3", function (G) { return G.link("ec2", "vpce") && G.link("vpce", "s3"); }], ["لا مسار EC2 ← NAT إلى S3", function (G) { return !G.link("ec2", "nat") && !G.link("nat", "s3"); }]],
+    done: "Gateway endpoint لـ S3 و DynamoDB مجاني، والحركة تبقى داخل شبكة AWS."
+  },
+  readscale: {
+    title: "صمّم: قاعدة بيانات تتحمل قراءات كثيرة جداً",
+    brief: "متجر إلكتروني: 95% من الطلبات قراءة للمنتجات، والقاعدة الأساسية وصلت 90% CPU. يجب أن تصمد القاعدة أمام تعطل منطقة توفر، وأن تُخفف القراءات عنها.",
+    palette: ["alb", "ec2", "cache", "rds", "rdss", "rdsr", "ddb"],
+    checks: [["ElastiCache أمام القاعدة للقراءات المتكررة", function (G) { return G.has("cache", "priv") && G.link("ec2", "cache"); }], ["Read replica واحدة على الأقل تستقبل قراءات EC2", function (G) { return G.has("rdsr", "priv") && G.link("ec2", "rdsr"); }], ["Multi-AZ: أساسية و standby في منطقتي توفر", function (G) { return (G.has("rds", "priv-a") && G.has("rdss", "priv-b")) || (G.has("rds", "priv-b") && G.has("rdss", "priv-a")); }], ["الكتابات إلى الأساسية", function (G) { return G.link("ec2", "rds"); }]],
+    done: "Standby للتوفر (لا يستقبل قراءات)، و Read replicas للأداء، والكاش يمتص القراءات الساخنة."
+  },
+  hybrid: {
+    title: "صمّم: ربط عدة VPC ومركز البيانات المحلي",
+    brief: "الشركة لديها 3 VPC (إنتاج، تطوير، خدمات مشتركة) ومركز بيانات في دمشق. الكل يجب أن يتصل ببعضه بطريقة تتوسع لعشرات الـ VPC لاحقاً، مع اتصال خاص ثابت بالمركز.",
+    palette: ["onprem", "vpn", "tgw", "ec2", "igw", "nat"],
+    checks: [["مركز البيانات ← VPN أو Direct Connect", function (G) { return G.has("onprem") && G.link("onprem", "vpn"); }], ["Transit Gateway في المنتصف (Hub-and-spoke)", function (G) { return G.has("tgw") && G.link("vpn", "tgw"); }], ["Transit Gateway ← 3 شبكات (خوادم في 3 مواقع)", function (G) { return G.out("tgw", "ec2") >= 3; }]],
+    done: "Transit Gateway يحل مشكلة peering الكامل (n² اتصال) ويربط الـ VPN مرة واحدة للجميع."
+  },
   static: {
     title: "صمّم: موقع ثابت عالمي سريع وآمن",
     brief: "موقع شركة (HTML و CSS وصور) للزوار من كل العالم، بأقل تكلفة وبلا خوادم، عبر HTTPS ونطاق مخصّص.",

@@ -367,7 +367,7 @@ L.iamlab = function (host) {
 var COMP = {
   users: ["👥", "المستخدمون", "edge"], r53: ["🧭", "Route 53", "edge"], cf: ["🌐", "CloudFront", "edge"], waf: ["🧱", "AWS WAF", "edge"],
   igw: ["🚪", "Internet Gateway", "vpc"], alb: ["⚖", "ALB", "pub"], nat: ["↗", "NAT Gateway", "pub"], ec2: ["🖥", "EC2", "any"], asg: ["📈", "Auto Scaling", "any"], rds: ["🗄", "RDS", "priv"], rdss: ["🗄", "RDS standby", "priv"], cache: ["⚡", "ElastiCache", "priv"],
-  s3: ["🪣", "S3", "reg"], sns: ["📣", "SNS", "reg"], sqs: ["📨", "SQS", "reg"], lambda: ["λ", "Lambda", "reg"], apigw: ["🔌", "API Gateway", "reg"], ddb: ["🧮", "DynamoDB", "reg"], eb: ["⚡", "EventBridge", "reg"], cw: ["📊", "CloudWatch", "reg"]
+  s3: ["🪣", "S3", "reg"], sns: ["📣", "SNS", "reg"], sqs: ["📨", "SQS", "reg"], lambda: ["λ", "Lambda", "reg"], apigw: ["🔌", "API Gateway", "reg"], ddb: ["🧮", "DynamoDB", "reg"], eb: ["⚡", "EventBridge", "reg"], cw: ["📊", "CloudWatch", "reg"], vpce: ["🔌", "VPC endpoint", "any"], rdsr: ["🗄", "RDS read replica", "priv"], aurora: ["🗄", "Aurora", "priv"], tgw: ["🔀", "Transit Gateway", "vpc"], vpn: ["🔐", "VPN / Direct Connect", "edge"], onprem: ["🏢", "مركز البيانات المحلي", "edge"], kms: ["🗝", "KMS", "reg"], sm: ["🔒", "Secrets Manager", "reg"], ga: ["🛰", "Global Accelerator", "edge"], s3b: ["🪣", "S3 (منطقة ثانية)", "reg"]
 };
 var ZONES = [["edge", "🌍 الإنترنت والحافة Edge / Global"], ["reg", "☁ خدمات إقليمية Regional (خارج الـ VPC)"], ["vpc", "🏠 VPC"], ["pub-a", "Public subnet · AZ a"], ["pub-b", "Public subnet · AZ b"], ["priv-a", "Private subnet · AZ a"], ["priv-b", "Private subnet · AZ b"]];
 L.archlab = function (host) {

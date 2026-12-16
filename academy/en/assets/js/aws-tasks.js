@@ -194,6 +194,27 @@ AWS.TASKS = {
 };
 
 AWS.ARCH = {
+  endpoint: {
+    title: "Design: private servers reach S3 without the internet",
+    brief: "Processing servers in private subnets read and write terabytes to S3 every day. The company wants the data never to cross the internet, and not to pay NAT Gateway processing charges on every gigabyte.",
+    palette: ["igw", "nat", "ec2", "vpce", "s3", "alb"],
+    checks: [["Servers in the private subnets", function (G) { return G.has("ec2", "priv") && !G.has("ec2", "pub"); }], ["A Gateway endpoint for S3 inside the VPC", function (G) { return G.has("vpce", "vpc") || G.has("vpce", "priv"); }], ["EC2 ← VPC endpoint ← S3", function (G) { return G.link("ec2", "vpce") && G.link("vpce", "s3"); }], ["No EC2 → NAT path to S3", function (G) { return !G.link("ec2", "nat") && !G.link("nat", "s3"); }]],
+    done: "Gateway endpoints for S3 and DynamoDB are free, and traffic stays inside the AWS network."
+  },
+  readscale: {
+    title: "Design: a database that withstands very heavy reads",
+    brief: "An online shop: 95% of requests are product reads, and the primary database is at 90% CPU. The database must survive an Availability Zone failure, and reads must be taken off it.",
+    palette: ["alb", "ec2", "cache", "rds", "rdss", "rdsr", "ddb"],
+    checks: [["ElastiCache in front of the database for repeated reads", function (G) { return G.has("cache", "priv") && G.link("ec2", "cache"); }], ["At least one Read replica serving EC2 reads", function (G) { return G.has("rdsr", "priv") && G.link("ec2", "rdsr"); }], ["Multi-AZ: a primary and a standby in two Availability Zones", function (G) { return (G.has("rds", "priv-a") && G.has("rdss", "priv-b")) || (G.has("rds", "priv-b") && G.has("rdss", "priv-a")); }], ["Writes go to the primary", function (G) { return G.link("ec2", "rds"); }]],
+    done: "The Standby is for availability (it serves no reads), Read replicas for performance, and the cache absorbs hot reads."
+  },
+  hybrid: {
+    title: "Design: connect several VPCs and the on-premises data center",
+    brief: "The company has 3 VPCs (production, development, shared services) and a data center in Damascus. Everything must connect to everything in a way that scales to dozens of VPCs later, with a consistent private connection to the data center.",
+    palette: ["onprem", "vpn", "tgw", "ec2", "igw", "nat"],
+    checks: [["Data center → VPN or Direct Connect", function (G) { return G.has("onprem") && G.link("onprem", "vpn"); }], ["A Transit Gateway in the middle (Hub-and-spoke)", function (G) { return G.has("tgw") && G.link("vpn", "tgw"); }], ["Transit Gateway → 3 networks (servers in 3 places)", function (G) { return G.out("tgw", "ec2") >= 3; }]],
+    done: "Transit Gateway solves the full-peering problem (n² connections) and attaches the VPN once for everyone."
+  },
   static: {
     title: "Design: a fast, secure global static website",
     brief: "A company website (HTML, CSS and images) for visitors from all over the world, at the lowest cost and with no servers, over HTTPS and a custom domain.",
