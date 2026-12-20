@@ -12,11 +12,11 @@
 }
 
 // في أي مكان (خدمة، متحكم):
-<bdi>throw new HttpError</bdi>(404, '<bdi>Device not found</bdi>', '<bdi>NOT</bdi>_<bdi>FOUND</bdi>');
+<bdi>throw new HttpError</bdi>(404, '<bdi>Device not found</bdi>', '<bdi>NOT_FOUND</bdi>');
 
 // في الآخر تماماً:
 <bdi>app.use</bdi>((<bdi>req, res</bdi>) =&gt; <bdi>res.status</bdi>(404).<bdi>json</bdi>({ <bdi>error</bdi>: '<bdi>Route not found</bdi>' }));
-<bdi>app.use</bdi>((<bdi>err: unknown, req: Request, res: Response</bdi>, _<bdi>next: NextFunction</bdi>) =&gt; {
+<bdi>app.use</bdi>((<bdi>err: unknown, req: Request, res: Response, _next: NextFunction</bdi>) =&gt; {
   <bdi>if</bdi> (<bdi>err instanceof HttpError</bdi>) <bdi>return res.status</bdi>(<bdi>err.status</bdi>).<bdi>json</bdi>({ <bdi>error: err.message, code: err.code</bdi> });
   <bdi>logger.error</bdi>(<bdi>err</bdi>);                                   // سجّل التفاصيل للمطور
   <bdi>res.status</bdi>(500).<bdi>json</bdi>({ <bdi>error</bdi>: '<bdi>Internal Server Error</bdi>' }); // ولا تكشفها للمستخدم

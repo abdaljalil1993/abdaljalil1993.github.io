@@ -1,0 +1,89 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>المدخلات والنماذج والتحقق — تطبيقات الموبايل بـ Flutter | الأكاديمية</title><link rel="alternate" hreflang="ar" href="https://abdaljalil1993.github.io/academy/flutter/15-forms.html"><link rel="alternate" hreflang="en" href="https://abdaljalil1993.github.io/academy/en/flutter/15-forms.html"><link rel="alternate" hreflang="x-default" href="https://abdaljalil1993.github.io/academy/flutter/15-forms.html"><meta name="alt-lang" content="../en/flutter/15-forms.html"><meta name="description" content="النماذج هي المكان الذي يعطيك فيه المستخدم بياناته، وهي أكثر مكان يُحبطه حين تكون سيئة: رسالة خطأ بعد الضغط على حفظ، ولوحة مفاتيح نصية لحقل رقمي، وزر يُضغط مرت"><link rel="canonical" href="https://abdaljalil1993.github.io/academy/flutter/15-forms.html"><meta property="og:type" content="article"><meta property="og:site_name" content="الأكاديمية"><meta property="og:title" content="المدخلات والنماذج والتحقق — تطبيقات الموبايل بـ Flutter | الأكاديمية"><meta property="og:description" content="النماذج هي المكان الذي يعطيك فيه المستخدم بياناته، وهي أكثر مكان يُحبطه حين تكون سيئة: رسالة خطأ بعد الضغط على حفظ، ولوحة مفاتيح نصية لحقل رقمي، وزر يُضغط مرت"><meta property="og:url" content="https://abdaljalil1993.github.io/academy/flutter/15-forms.html"><meta property="og:image" content="https://abdaljalil1993.github.io/academy/assets/og/flutter.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="ar_AR"><meta property="og:locale:alternate" content="en_US"><meta name="author" content="Fadi Abdaljalil"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://abdaljalil1993.github.io/academy/assets/og/flutter.png"><meta name="theme-color" content="#0b0f14"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "المدخلات والنماذج والتحقق", "description": "النماذج هي المكان الذي يعطيك فيه المستخدم بياناته، وهي أكثر مكان يُحبطه حين تكون سيئة: رسالة خطأ بعد الضغط على حفظ، ولوحة مفاتيح نصية لحقل رقمي، وزر يُضغط مرت", "inLanguage": "ar", "url": "https://abdaljalil1993.github.io/academy/flutter/15-forms.html", "isAccessibleForFree": true, "learningResourceType": "interactive lesson", "educationalLevel": "beginner to advanced", "isPartOf": {"@type": "Course", "name": "تطبيقات الموبايل بـ Flutter", "url": "https://abdaljalil1993.github.io/academy/flutter/index.html"}, "author": {"@type": "Person", "name": "Fadi Abdaljalil"}, "image": "https://abdaljalil1993.github.io/academy/assets/og/flutter.png"}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "الأكاديمية", "item": "https://abdaljalil1993.github.io/academy/"}, {"@type": "ListItem", "position": 2, "name": "تطبيقات الموبايل بـ Flutter", "item": "https://abdaljalil1993.github.io/academy/flutter/index.html"}, {"@type": "ListItem", "position": 3, "name": "المدخلات والنماذج والتحقق", "item": "https://abdaljalil1993.github.io/academy/flutter/15-forms.html"}]}</script><link rel="stylesheet" href="../assets/css/site.css"></head><body data-root="../" data-page="F15" data-track="flutter"><main><nav class="crumbs" aria-label="مسار التنقل"><a href="../index.html">الأكاديمية</a> › <a href="../flutter/index.html">تطبيقات الموبايل بـ Flutter</a></nav><p class="kicker">الفصل 15 · بناء الواجهات</p><h1>المدخلات والنماذج والتحقق</h1><p class="lead">النماذج هي المكان الذي يعطيك فيه المستخدم بياناته، وهي أكثر مكان يُحبطه حين تكون سيئة: رسالة خطأ بعد الضغط على حفظ، ولوحة مفاتيح نصية لحقل رقمي، وزر يُضغط مرتين فيُحفظ الجهاز مرتين. في هذا الفصل نبني نموذجاً احترافياً من الأساس إلى التفاصيل.</p><div class="box tldr"><h4>بدقيقة واحدة</h4><ul><li><bdi>TextFormField</bdi> داخل <bdi>Form</bdi> مع <bdi>GlobalKey</bdi><FormState>: تستدعي <bdi>validate</bdi>() فتُعرض رسائل كل الحقول دفعة واحدة.</li><li>كل حقل له متحكم يُتخلص منه، ولوحة مفاتيح مناسبة <bdi>keyboardType</bdi>، وإجراء <bdi>textInputAction</bdi> للانتقال إلى الحقل التالي.</li><li>أثناء الحفظ عطّل الزر بـ <bdi>onPressed: null</bdi> وأظهر مؤشراً، وعالج الخطأ برسالة، وافحص <bdi>mounted</bdi> بعد الانتظار.</li></ul></div><h2>ما الذي يجعل النموذج جيداً؟</h2><ul><li><b>يخبرك بالخطأ في الوقت المناسب:</b> لا يصرخ بالأحمر قبل أن تكتب شيئاً، ولا ينتظر حتى تضغط حفظ ليخبرك بعشرة أخطاء.</li><li><b>يسهّل الإدخال:</b> لوحة أرقام للأرقام، وزر «التالي» ينقلك إلى الحقل التالي، وزر «تم» في الحقل الأخير يرسل النموذج.</li><li><b>يمنع الأخطاء قبل وقوعها:</b> حقل المنفذ لا يقبل حروفاً أصلاً.</li><li><b>يتعامل مع الانتظار والفشل:</b> مؤشر أثناء الحفظ، وزر معطل، ورسالة واضحة إن فشل الاتصال.</li></ul><h2><bdi>TextField</bdi> أم <bdi>TextFormField</bdi>؟</h2><p><bdi>TextField</bdi> حقل نص بسيط. أما <bdi>TextFormField</bdi> فهو <bdi>TextField</bdi> مع قدرة على المشاركة في نموذج <bdi>Form</bdi>: له دالة <bdi>validator</bdi> تعيد رسالة الخطأ أو <bdi>null</bdi> إن كانت القيمة صحيحة. حين تستدعي <code>validate()</code> على النموذج، يتحقق من كل حقوله ويعرض رسائلها معاً، ويعيد <bdi>true</bdi> فقط إن كانت كلها صحيحة.</p><h2>جرّب نموذجاً حياً</h2><p>قارن وضعي التحقق: الأول لا يُظهر الأخطاء إلا بعد الضغط على حفظ، والثاني يتحقق من كل حقل بعد أن يبدأ المستخدم الكتابة فيه:</p><div data-lab="fl_form"></div><div class="missions" data-lab="fl_form"><script type="application/json">[{"t": "احفظ نموذجاً صالحاً", "c": "s.saved"}, {"t": "شاهد منع الحفظ مع بيانات خاطئة", "c": "s.blocked"}]</script></div><h2>النموذج كاملاً بالكود</h2><p class="codecap">تحتاج: <bdi>import</bdi> '<bdi>package:flutter/services.dart</bdi>'; لـ <bdi>FilteringTextInputFormatter</bdi></p><div class="code cp" data-lang="dart" dir="ltr"><code><span class="k">class</span> <span class="t">AddDeviceForm</span> <span class="k">extends</span> <span class="t">StatefulWidget</span> {
+  <span class="k">const</span> <span class="t">AddDeviceForm</span>({<span class="k">super</span>.key, <span class="k">required</span> <span class="k">this</span>.onSave});
+
+  <span class="k">final</span> <span class="t">Future</span>&lt;<span class="k">void</span>&gt; <span class="k">Function</span>(<span class="t">String</span> name, <span class="t">String</span> ip, int port) onSave;
+
+  <span class="sc">@override</span>
+  <span class="t">State</span>&lt;<span class="t">AddDeviceForm</span>&gt; createState() =&gt; _AddDeviceFormState();
+}
+
+<span class="k">class</span> _AddDeviceFormState <span class="k">extends</span> <span class="t">State</span>&lt;<span class="t">AddDeviceForm</span>&gt; {
+  <span class="k">final</span> _formKey = <span class="t">GlobalKey</span>&lt;<span class="t">FormState</span>&gt;();
+  <span class="k">final</span> _name = <span class="t">TextEditingController</span>();
+  <span class="k">final</span> _ip = <span class="t">TextEditingController</span>();
+  <span class="k">final</span> _port = <span class="t">TextEditingController</span>(text: <span class="s">'50051'</span>);
+  <span class="k">var</span> _saving = <span class="k">false</span>;
+
+  <span class="k">static</span> <span class="k">final</span> _ipPattern = <span class="t">RegExp</span>(<span class="s">r'^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$'</span>);
+
+  <span class="sc">@override</span>
+  <span class="k">void</span> dispose() {
+    _name.dispose();
+    _ip.dispose();
+    _port.dispose();
+    <span class="k">super</span>.dispose();
+  }
+
+  <span class="t">Future</span>&lt;<span class="k">void</span>&gt; _submit() <span class="k">async</span> {
+    <span class="k">if</span> (!_formKey.currentState!.validate()) <span class="k">return</span>;     <span class="c">// shows the errors</span>
+    setState(() =&gt; _saving = <span class="k">true</span>);
+    <span class="k">try</span> {
+      <span class="k">await</span> widget.onSave(_name.text.trim(), _ip.text.trim(), int.parse(_port.text));
+      <span class="k">if</span> (!mounted) <span class="k">return</span>;
+      <span class="t">Navigator</span>.<span class="k">of</span>(context).pop();
+    } <span class="k">catch</span> (e) {
+      <span class="k">if</span> (!mounted) <span class="k">return</span>;
+      <span class="t">ScaffoldMessenger</span>.<span class="k">of</span>(context).showSnackBar(<span class="t">SnackBar</span>(content: <span class="t">Text</span>(<span class="s">'Save failed: $e'</span>)));
+    } <span class="k">finally</span> {
+      <span class="k">if</span> (mounted) setState(() =&gt; _saving = <span class="k">false</span>);
+    }
+  }
+
+  <span class="sc">@override</span>
+  <span class="t">Widget</span> build(<span class="t">BuildContext</span> context) {
+    <span class="k">return</span> <span class="t">Form</span>(
+      key: _formKey,
+      autovalidateMode: <span class="t">AutovalidateMode</span>.onUserInteraction,
+      child: <span class="t">Column</span>(
+        spacing: <span class="n">16</span>,
+        children: [
+          <span class="t">TextFormField</span>(
+            controller: _name,
+            decoration: <span class="k">const</span> <span class="t">InputDecoration</span>(labelText: <span class="s">'Device name'</span>, border: <span class="t">OutlineInputBorder</span>()),
+            textInputAction: <span class="t">TextInputAction</span>.next,
+            validator: (v) =&gt; (v == <span class="k">null</span> || v.trim().length &lt; <span class="n">3</span>) ? <span class="s">'At least 3 characters'</span> : <span class="k">null</span>,
+          ),
+          <span class="t">TextFormField</span>(
+            controller: _ip,
+            decoration: <span class="k">const</span> <span class="t">InputDecoration</span>(labelText: <span class="s">'IP address'</span>, border: <span class="t">OutlineInputBorder</span>()),
+            keyboardType: <span class="t">TextInputType</span>.number,
+            textInputAction: <span class="t">TextInputAction</span>.next,
+            validator: (v) {
+              <span class="k">final</span> m = _ipPattern.firstMatch(v?.trim() ?? <span class="s">''</span>);
+              <span class="k">if</span> (m == <span class="k">null</span>) <span class="k">return</span> <span class="s">'Example: 192.168.1.20'</span>;
+              <span class="k">final</span> ok = [<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>, <span class="n">4</span>].every((g) =&gt; int.parse(m.group(g)!) &lt;= <span class="n">255</span>);
+              <span class="k">return</span> ok ? <span class="k">null</span> : <span class="s">'Each part must be 0–255'</span>;
+            },
+          ),
+          <span class="t">TextFormField</span>(
+            controller: _port,
+            decoration: <span class="k">const</span> <span class="t">InputDecoration</span>(labelText: <span class="s">'Port'</span>, border: <span class="t">OutlineInputBorder</span>()),
+            keyboardType: <span class="t">TextInputType</span>.number,
+            inputFormatters: [<span class="t">FilteringTextInputFormatter</span>.digitsOnly],
+            onFieldSubmitted: (_) =&gt; _submit(),
+            validator: (v) {
+              <span class="k">final</span> n = int.tryParse(v ?? <span class="s">''</span>);
+              <span class="k">return</span> (n == <span class="k">null</span> || n &lt; <span class="n">1</span> || n &gt; <span class="n">65535</span>) ? <span class="s">'1 to 65535'</span> : <span class="k">null</span>;
+            },
+          ),
+          <span class="t">FilledButton</span>(
+            onPressed: _saving ? <span class="k">null</span> : _submit,               <span class="c">// null = disabled</span>
+            child: _saving
+                ? <span class="k">const</span> <span class="t">SizedBox</span>.square(dimension: <span class="n">20</span>, child: <span class="t">CircularProgressIndicator</span>(strokeWidth: <span class="n">2</span>))
+                : <span class="k">const</span> <span class="t">Text</span>(<span class="s">'Save'</span>),
+          ),
+        ],
+      ),
+    );
+  }
+}</code></div><div class="lx"><h4>شرح الكود سطراً سطراً</h4><dl><dt dir="ltr"><code>GlobalKey&lt;FormState&gt;()</code></dt><dd>مفتاح يتيح لك الوصول إلى حالة النموذج من خارجه لتستدعي <bdi>validate</bdi>(). يُنشأ مرة واحدة كحقل.</dd><dt dir="ltr"><code>_name.dispose(); ...</code></dt><dd>كل متحكم يُتخلص منه في <bdi>dispose</bdi>.</dd><dt dir="ltr"><code>_formKey.currentState!.validate()</code></dt><dd>يشغّل <bdi>validator</bdi> لكل حقل. إن أعاد أي منها رسالة تُعرض تحته ويعيد <bdi>false</bdi>.</dd><dt dir="ltr"><code>autovalidateMode: AutovalidateMode.onUserInteraction</code></dt><dd>لا يُظهر الخطأ إلا بعد أن يتفاعل المستخدم مع الحقل. أفضل تجربة غالباً.</dd><dt dir="ltr"><code>textInputAction: TextInputAction.next</code></dt><dd>زر «التالي» في لوحة المفاتيح ينقل التركيز إلى الحقل التالي تلقائياً.</dd><dt dir="ltr"><code>keyboardType: TextInputType.number</code></dt><dd>لوحة مفاتيح الأرقام على الهاتف.</dd><dt dir="ltr"><code>FilteringTextInputFormatter.digitsOnly</code></dt><dd>يمنع كتابة أي شيء غير الأرقام في الحقل أصلاً. منع الخطأ أفضل من الإبلاغ عنه.</dd><dt dir="ltr"><code>onPressed: _saving ? null : _submit</code></dt><dd>تمرير <bdi>null</bdi> يعطل الزر ويغير شكله تلقائياً، فلا يمكن الضغط مرتين.</dd><dt dir="ltr"><code>finally { if (mounted) setState(...) }</code></dt><dd>يعيد الزر إلى حالته سواء نجح الحفظ أو فشل.</dd></dl></div><h2>عناصر إدخال أخرى</h2><div class="tablewrap"><table class="t"><thead><tr><th>الحاجة</th><th>الـ <bdi>Widget</bdi></th></tr></thead><tbody><tr><td>اختيار من قائمة</td><td><bdi>DropdownMenu</bdi> (تصميم <bdi>Material 3</bdi>)</td></tr><tr><td>تشغيل وإيقاف</td><td><bdi>Switch</bdi>، و <bdi>SwitchListTile</bdi> مع عنوان</td></tr><tr><td>اختيار متعدد</td><td><bdi>Checkbox</bdi> أو <bdi>FilterChip</bdi></td></tr><tr><td>خيار واحد من خيارات قليلة ظاهرة</td><td><bdi>SegmentedButton</bdi></td></tr><tr><td>تاريخ</td><td><bdi>showDatePicker</bdi></td></tr><tr><td>وقت</td><td><bdi>showTimePicker</bdi></td></tr><tr><td>قيمة ضمن مدى</td><td><bdi>Slider</bdi></td></tr></tbody></table></div><h2>لوحة المفاتيح والتركيز</h2><p>حين تظهر لوحة المفاتيح، يقلص <bdi>Scaffold</bdi> مساحة المحتوى تلقائياً. إن كان النموذج طويلاً فلفّه بـ <bdi>SingleChildScrollView</bdi> حتى يستطيع المستخدم الوصول إلى الحقول المخفية. ولإخفاء لوحة المفاتيح عند الضغط خارج الحقول استعمل <code>FocusScope.of(context).unfocus()</code>.</p><div class="box warn"><h4>⚠ أخطاء شائعة وكيف تتجنبها</h4><div class="pf"><b>زر فعال أثناء الحفظ</b><p>عطّله بـ <bdi>onPressed: null</bdi> وأظهر مؤشراً.</p></div><div class="pf"><b>التحقق عند الحفظ فقط في نموذج طويل</b><p>المستخدم يكتشف الأخطاء كلها في النهاية. <bdi>onUserInteraction</bdi> يخبره بكل حقل في وقته.</p></div><div class="pf"><b>لوحة مفاتيح خاطئة</b><p>حدد <bdi>keyboardType</bdi> لكل حقل: <bdi>number</bdi> و <bdi>emailAddress</bdi> و <bdi>phone</bdi> و <bdi>url</bdi>.</p></div><div class="pf"><b>متحكمات بلا <bdi>dispose</bdi></b><p>كل <bdi>TextEditingController</bdi> يُتخلص منه.</p></div><div class="pf"><b>استعمال <bdi>context</bdi> بعد الحفظ دون فحص</b><p>افحص <bdi>mounted</bdi> قبل <bdi>Navigator</bdi> أو <bdi>ScaffoldMessenger</bdi>.</p></div></div><div class="box learn"><h4>الخلاصة</h4><ul><li><bdi>Form</bdi> مع <bdi>GlobalKey</bdi> و <bdi>TextFormField</bdi> و <bdi>validator</bdi> و <bdi>validate</bdi>().</li><li><bdi>onUserInteraction</bdi> للتحقق في الوقت المناسب.</li><li><bdi>keyboardType</bdi> و <bdi>textInputAction</bdi> و <bdi>inputFormatters</bdi> لإدخال سهل وآمن.</li><li>عطّل الزر أثناء الحفظ، وعالج الفشل، وافحص <bdi>mounted</bdi>.</li></ul></div><div class="quiz"><script type="application/json">[{"q": "ماذا تعيد دالة <bdi>validator</bdi> حين تكون القيمة صحيحة؟", "o": ["<bdi>true</bdi>", "<bdi>null</bdi>", "سلسلة فارغة", "الخطأ"], "a": 1, "e": ""}, {"q": "كيف تمنع الضغط على حفظ مرتين أثناء الإرسال؟", "o": ["رسالة تطلب الانتظار", "تمرير <bdi>onPressed: null</bdi> أثناء الحفظ", "حذف الزر", "استعمال <bdi>Timer</bdi>"], "a": 1, "e": ""}, {"q": "أي أداة تمنع كتابة الحروف في حقل المنفذ؟", "o": ["<bdi>validator</bdi>", "<bdi>FilteringTextInputFormatter.digitsOnly</bdi>", "<bdi>obscureText</bdi>", "<bdi>maxLines</bdi>"], "a": 1, "e": "منع الإدخال الخاطئ أفضل من الإبلاغ عنه."}, {"q": "أي وضع تحقق يُظهر الخطأ بعد تفاعل المستخدم مع الحقل؟", "o": ["<bdi>AutovalidateMode.disabled</bdi>", "<bdi>AutovalidateMode.onUserInteraction</bdi>", "<bdi>AutovalidateMode.always</bdi>", "لا يوجد"], "a": 1, "e": ""}]</script></div></main><script src="../assets/js/core.js"></script><script src="../assets/js/flutter-labs.js"></script><script src="../assets/js/lang.js"></script></body></html>

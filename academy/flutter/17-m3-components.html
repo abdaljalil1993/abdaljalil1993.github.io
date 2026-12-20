@@ -1,0 +1,105 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مكونات Material 3 وبناء شاشة مرتبة — تطبيقات الموبايل بـ Flutter | الأكاديمية</title><link rel="alternate" hreflang="ar" href="https://abdaljalil1993.github.io/academy/flutter/17-m3-components.html"><link rel="alternate" hreflang="en" href="https://abdaljalil1993.github.io/academy/en/flutter/17-m3-components.html"><link rel="alternate" hreflang="x-default" href="https://abdaljalil1993.github.io/academy/flutter/17-m3-components.html"><meta name="alt-lang" content="../en/flutter/17-m3-components.html"><meta name="description" content="لديك ثيم جميل، فكيف تبني شاشة مرتبة؟ في هذا الفصل نتعرف على مكونات Material 3 ووظيفة كل منها، ونتعلم قواعد بسيطة تصنع الفرق: مقياس المسافات، ومساحة اللمس، وتس"><link rel="canonical" href="https://abdaljalil1993.github.io/academy/flutter/17-m3-components.html"><meta property="og:type" content="article"><meta property="og:site_name" content="الأكاديمية"><meta property="og:title" content="مكونات Material 3 وبناء شاشة مرتبة — تطبيقات الموبايل بـ Flutter | الأكاديمية"><meta property="og:description" content="لديك ثيم جميل، فكيف تبني شاشة مرتبة؟ في هذا الفصل نتعرف على مكونات Material 3 ووظيفة كل منها، ونتعلم قواعد بسيطة تصنع الفرق: مقياس المسافات، ومساحة اللمس، وتس"><meta property="og:url" content="https://abdaljalil1993.github.io/academy/flutter/17-m3-components.html"><meta property="og:image" content="https://abdaljalil1993.github.io/academy/assets/og/flutter.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="ar_AR"><meta property="og:locale:alternate" content="en_US"><meta name="author" content="Fadi Abdaljalil"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://abdaljalil1993.github.io/academy/assets/og/flutter.png"><meta name="theme-color" content="#0b0f14"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "مكونات Material 3 وبناء شاشة مرتبة", "description": "لديك ثيم جميل، فكيف تبني شاشة مرتبة؟ في هذا الفصل نتعرف على مكونات Material 3 ووظيفة كل منها، ونتعلم قواعد بسيطة تصنع الفرق: مقياس المسافات، ومساحة اللمس، وتس", "inLanguage": "ar", "url": "https://abdaljalil1993.github.io/academy/flutter/17-m3-components.html", "isAccessibleForFree": true, "learningResourceType": "interactive lesson", "educationalLevel": "beginner to advanced", "isPartOf": {"@type": "Course", "name": "تطبيقات الموبايل بـ Flutter", "url": "https://abdaljalil1993.github.io/academy/flutter/index.html"}, "author": {"@type": "Person", "name": "Fadi Abdaljalil"}, "image": "https://abdaljalil1993.github.io/academy/assets/og/flutter.png"}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "الأكاديمية", "item": "https://abdaljalil1993.github.io/academy/"}, {"@type": "ListItem", "position": 2, "name": "تطبيقات الموبايل بـ Flutter", "item": "https://abdaljalil1993.github.io/academy/flutter/index.html"}, {"@type": "ListItem", "position": 3, "name": "مكونات Material 3 وبناء شاشة مرتبة", "item": "https://abdaljalil1993.github.io/academy/flutter/17-m3-components.html"}]}</script><link rel="stylesheet" href="../assets/css/site.css"></head><body data-root="../" data-page="F17" data-track="flutter"><main><nav class="crumbs" aria-label="مسار التنقل"><a href="../index.html">الأكاديمية</a> › <a href="../flutter/index.html">تطبيقات الموبايل بـ Flutter</a></nav><p class="kicker">الفصل 17 · بناء الواجهات</p><h1>مكونات <bdi>Material 3</bdi> وبناء شاشة مرتبة</h1><p class="lead">لديك ثيم جميل، فكيف تبني شاشة مرتبة؟ في هذا الفصل نتعرف على مكونات <bdi>Material 3</bdi> ووظيفة كل منها، ونتعلم قواعد بسيطة تصنع الفرق: مقياس المسافات، ومساحة اللمس، وتسلسل أهمية الأزرار، والحالة الفارغة. ثم نبني شاشة أجهزة كاملة.</p><div class="box tldr"><h4>بدقيقة واحدة</h4><ul><li>لكل مكون وظيفة: <bdi>FilledButton</bdi> للإجراء الأهم، و <bdi>FAB</bdi> لإجراء الشاشة الرئيسي، و <bdi>SnackBar</bdi> لرسالة عابرة، و <bdi>AlertDialog</bdi> لقرار مهم، و <bdi>NavigationBar</bdi> للأقسام الرئيسية.</li><li>استعمل مسافات من مقياس 4 و 8 (8، 12، 16، 24)، ومساحة لمس لا تقل عن 48 في 48 لكل عنصر قابل للضغط.</li><li>كل شاشة بيانات لها ثلاث حالات على الأقل غير الحالة المثالية: تحميل، وفارغة، وخطأ. صمّمها كلها.</li></ul></div><h2>المكونات ليست زينة</h2><p><bdi>Material 3</bdi> ليس مجموعة أزرار جميلة فحسب، بل لغة يفهمها المستخدم دون أن يدري. حين يرى زراً عائماً يعرف أنه الإجراء الرئيسي، وحين تظهر نافذة حوار يعرف أن عليه قراراً، وحين يظهر شريط في الأسفل ثم يختفي يعرف أنها معلومة لا تحتاج تصرفاً. استعمال المكون الخطأ يكسر هذه اللغة، حتى لو بدا جميلاً.</p><h2>خريطة المكونات</h2><div class="tablewrap"><table class="t"><thead><tr><th>الفئة</th><th>المكونات</th><th>متى</th></tr></thead><tbody><tr><td>الإجراءات</td><td><bdi>FilledButton</bdi> و <bdi>FilledButton.tonal</bdi> و <bdi>OutlinedButton</bdi> و <bdi>TextButton</bdi> و <bdi>IconButton</bdi> و <bdi>FloatingActionButton</bdi></td><td>من الأهم إلى الأقل أهمية بهذا الترتيب تقريباً</td></tr><tr><td>التواصل</td><td><bdi>SnackBar</bdi> و <bdi>AlertDialog</bdi> و <bdi>Badge</bdi> و <bdi>LinearProgressIndicator</bdi> و <bdi>CircularProgressIndicator</bdi></td><td>رسالة عابرة، وقرار، وعدد، وتقدم</td></tr><tr><td>الاحتواء</td><td><bdi>Card</bdi> و <bdi>ListTile</bdi> و <bdi>BottomSheet</bdi> و <bdi>Divider</bdi></td><td>تجميع المحتوى المترابط</td></tr><tr><td>التنقل</td><td><bdi>NavigationBar</bdi> و <bdi>NavigationRail</bdi> و <bdi>NavigationDrawer</bdi> و <bdi>TabBar</bdi> و <bdi>AppBar</bdi></td><td>التنقل بين الأقسام والشاشات</td></tr><tr><td>الاختيار</td><td><bdi>Checkbox</bdi> و <bdi>Switch</bdi> و <bdi>Radio</bdi> و <bdi>FilterChip</bdi> و <bdi>ChoiceChip</bdi> و <bdi>SegmentedButton</bdi> و <bdi>Slider</bdi></td><td>اختيار قيم وخيارات</td></tr><tr><td>الإدخال</td><td><bdi>TextField</bdi> و <bdi>DropdownMenu</bdi> و <bdi>SearchBar</bdi> و <bdi>SearchAnchor</bdi> و <bdi>DatePicker</bdi></td><td>إدخال النص والقيم</td></tr></tbody></table></div><h2>اختر المكوّن المناسب</h2><div data-lab="fl_pick"></div><div class="missions" data-lab="fl_pick"><script type="application/json">[{"t": "اختر المكوّن الصحيح لثمانية مواقف", "c": "s.n>=8"}]</script></div><h2>أربع قواعد تصنع شاشة مرتبة</h2><h3>1. مقياس المسافات</h3><p>لا تختر المسافات عشوائياً: 7 هنا و 13 هناك. استعمل مقياساً من مضاعفات 4: المسافة 4 بين العناصر المتلاصقة جداً، و 8 بين العناصر المرتبطة، و 16 حشوة البطاقات وحواف الشاشة، و 24 بين الأقسام. العين تلتقط هذا الإيقاع حتى لو لم يلاحظه المستخدم بوعي.</p><h3>2. مساحة اللمس</h3><p>الإصبع ليس مؤشر فأرة. كل عنصر قابل للضغط يحتاج مساحة 48 في 48 على الأقل، حتى لو كانت الأيقونة نفسها 24. مكونات <bdi>Material</bdi> تضمن ذلك تلقائياً، لكن انتبه حين تصنع عناصر خاصة بـ <bdi>GestureDetector</bdi> أو <bdi>InkWell</bdi>.</p><h3>3. تسلسل أهمية الأزرار</h3><p>في كل منطقة زر ممتلئ واحد على الأكثر للإجراء الرئيسي. «حفظ» ممتلئ، و«إلغاء» نصي. «إضافة جهاز» زر عائم، وخيارات الجهاز في قائمة. هذا التسلسل يوجه عين المستخدم إلى ما يجب فعله.</p><h3>4. الحالات غير المثالية</h3><p>المصمم المبتدئ يصمم الشاشة وهي مليئة ببيانات مثالية. المحترف يصمم أولاً: ماذا يرى المستخدم أثناء التحميل؟ وحين لا توجد بيانات؟ وحين يفشل الاتصال؟ وحين يكون اسم الجهاز طويلاً جداً؟ الحالة الفارغة الجيدة تشرح السبب وتقترح الخطوة التالية، لا مجرد «لا توجد بيانات».</p><h2>شاشة الأجهزة كاملة</h2><div class="code cp" data-lang="dart" dir="ltr"><code><span class="k">class</span> <span class="t">DevicesScreen</span> <span class="k">extends</span> <span class="t">StatefulWidget</span> {
+  <span class="k">const</span> <span class="t">DevicesScreen</span>({<span class="k">super</span>.key, <span class="k">required</span> <span class="k">this</span>.devices});
+  <span class="k">final</span> <span class="t">List</span>&lt;<span class="t">Device</span>&gt; devices;
+
+  <span class="sc">@override</span>
+  <span class="t">State</span>&lt;<span class="t">DevicesScreen</span>&gt; createState() =&gt; _DevicesScreenState();
+}
+
+<span class="k">enum</span> <span class="t">DeviceFilter</span> { online, offline }
+
+<span class="k">class</span> _DevicesScreenState <span class="k">extends</span> <span class="t">State</span>&lt;<span class="t">DevicesScreen</span>&gt; {
+  <span class="k">final</span> _filters = &lt;<span class="t">DeviceFilter</span>&gt;{};
+
+  <span class="t">List</span>&lt;<span class="t">Device</span>&gt; <span class="k">get</span> _visible =&gt; widget.devices.where((d) {
+        <span class="k">if</span> (_filters.isEmpty) <span class="k">return</span> <span class="k">true</span>;
+        <span class="k">return</span> (_filters.contains(<span class="t">DeviceFilter</span>.online) &amp;&amp; d.online) ||
+            (_filters.contains(<span class="t">DeviceFilter</span>.offline) &amp;&amp; !d.online);
+      }).toList();
+
+  <span class="sc">@override</span>
+  <span class="t">Widget</span> build(<span class="t">BuildContext</span> context) {
+    <span class="k">final</span> visible = _visible;
+    <span class="k">return</span> <span class="t">Scaffold</span>(
+      appBar: <span class="t">AppBar</span>(
+        title: <span class="k">const</span> <span class="t">Text</span>(<span class="s">'Devices'</span>),
+        actions: [<span class="t">IconButton</span>(icon: <span class="k">const</span> <span class="t">Icon</span>(<span class="t">Icons</span>.search), onPressed: () {}, tooltip: <span class="s">'Search'</span>)],
+      ),
+      body: <span class="t">Column</span>(
+        children: [
+          <span class="t">Padding</span>(
+            padding: <span class="k">const</span> <span class="t">EdgeInsets</span>.symmetric(horizontal: <span class="n">16</span>, vertical: <span class="n">8</span>),
+            child: <span class="t">Wrap</span>(
+              spacing: <span class="n">8</span>,
+              children: [
+                <span class="k">for</span> (<span class="k">final</span> f <span class="k">in</span> <span class="t">DeviceFilter</span>.values)
+                  <span class="t">FilterChip</span>(
+                    label: <span class="t">Text</span>(f == <span class="t">DeviceFilter</span>.online ? <span class="s">'Online'</span> : <span class="s">'Offline'</span>),
+                    selected: _filters.contains(f),
+                    onSelected: (<span class="k">on</span>) =&gt; setState(() =&gt; <span class="k">on</span> ? _filters.add(f) : _filters.remove(f)),
+                  ),
+              ],
+            ),
+          ),
+          <span class="t">Expanded</span>(
+            child: visible.isEmpty
+                ? <span class="k">const</span> _EmptyState()
+                : <span class="t">ListView</span>.separated(
+                    padding: <span class="k">const</span> <span class="t">EdgeInsets</span>.fromLTRB(<span class="n">16</span>, <span class="n">8</span>, <span class="n">16</span>, <span class="n">96</span>),   <span class="c">// room for the FAB</span>
+                    itemCount: visible.length,
+                    separatorBuilder: (context, i) =&gt; <span class="k">const</span> <span class="t">SizedBox</span>(height: <span class="n">8</span>),
+                    itemBuilder: (context, i) =&gt; <span class="t">DeviceCard</span>(
+                      key: <span class="t">ValueKey</span>(visible[i].id),
+                      name: visible[i].name,
+                      temp: <span class="n">41.5</span>,
+                      online: visible[i].online,
+                    ),
+                  ),
+          ),
+        ],
+      ),
+      floatingActionButton: <span class="t">FloatingActionButton</span>.extended(
+        onPressed: () {},
+        icon: <span class="k">const</span> <span class="t">Icon</span>(<span class="t">Icons</span>.add),
+        label: <span class="k">const</span> <span class="t">Text</span>(<span class="s">'Add device'</span>),
+      ),
+    );
+  }
+}
+
+<span class="k">class</span> _EmptyState <span class="k">extends</span> <span class="t">StatelessWidget</span> {
+  <span class="k">const</span> _EmptyState();
+
+  <span class="sc">@override</span>
+  <span class="t">Widget</span> build(<span class="t">BuildContext</span> context) {
+    <span class="k">final</span> t = <span class="t">Theme</span>.<span class="k">of</span>(context).textTheme;
+    <span class="k">return</span> <span class="t">Center</span>(
+      child: <span class="t">Column</span>(
+        mainAxisSize: <span class="t">MainAxisSize</span>.min,
+        spacing: <span class="n">8</span>,
+        children: [
+          <span class="t">Icon</span>(<span class="t">Icons</span>.router_outlined, size: <span class="n">64</span>, color: <span class="t">Theme</span>.<span class="k">of</span>(context).colorScheme.outline),
+          <span class="t">Text</span>(<span class="s">'No devices match'</span>, style: t.titleMedium),
+          <span class="t">Text</span>(<span class="s">'Change the filters or add a new device.'</span>, style: t.bodyMedium),
+        ],
+      ),
+    );
+  }
+}</code></div><div class="lx"><h4>شرح الكود سطراً سطراً</h4><dl><dt dir="ltr"><code>enum DeviceFilter { online, offline }</code></dt><dd>خيارات التصفية كتعداد بدل نصوص، فلا تخطئ في كتابتها.</dd><dt dir="ltr"><code>final _filters = &lt;DeviceFilter&gt;{};</code></dt><dd><bdi>Set</bdi> للخيارات المختارة: يمكن اختيار أكثر من خيار، ولا يتكرر خيار.</dd><dt dir="ltr"><code>Wrap(spacing: 8, children: [...])</code></dt><dd>الرقائق تنتقل إلى سطر جديد إن لم تتسع الشاشة.</dd><dt dir="ltr"><code>FilterChip(selected: ..., onSelected: ...)</code></dt><dd>رقاقة تصفية تُظهر حالتها: محددة أو لا.</dd><dt dir="ltr"><code>visible.isEmpty ? const _EmptyState() : ...</code></dt><dd>الحالة الفارغة جزء من التصميم، لا فكرة لاحقة.</dd><dt dir="ltr"><code>EdgeInsets.fromLTRB(16, 8, 16, 96)</code></dt><dd>حشوة سفلية كبيرة حتى لا يغطي الزر العائم آخر بطاقة.</dd><dt dir="ltr"><code>FloatingActionButton.extended</code></dt><dd>زر عائم بأيقونة ونص، أوضح من الأيقونة وحدها للإجراء الرئيسي.</dd><dt dir="ltr"><code>tooltip: 'Search'</code></dt><dd>كل زر بأيقونة فقط يحتاج تلميحاً: يظهر عند الضغط المطول، ويقرؤه قارئ الشاشة للمكفوفين.</dd></dl></div><h2>الرسائل والنوافذ</h2><div class="code cp" data-lang="dart" dir="ltr"><code><span class="c">// a transient message, optionally with an undo action</span>
+<span class="t">ScaffoldMessenger</span>.<span class="k">of</span>(context).showSnackBar(
+  <span class="t">SnackBar</span>(content: <span class="k">const</span> <span class="t">Text</span>(<span class="s">'Device removed'</span>), action: <span class="t">SnackBarAction</span>(label: <span class="s">'Undo'</span>, onPressed: restore)),
+);
+
+<span class="c">// a decision that cannot be undone</span>
+<span class="k">final</span> ok = <span class="k">await</span> showDialog&lt;bool&gt;(
+  context: context,
+  builder: (context) =&gt; <span class="t">AlertDialog</span>(
+    title: <span class="k">const</span> <span class="t">Text</span>(<span class="s">'Delete device?'</span>),
+    content: <span class="k">const</span> <span class="t">Text</span>(<span class="s">'Its readings history will be deleted too.'</span>),
+    actions: [
+      <span class="t">TextButton</span>(onPressed: () =&gt; <span class="t">Navigator</span>.pop(context, <span class="k">false</span>), child: <span class="k">const</span> <span class="t">Text</span>(<span class="s">'Cancel'</span>)),
+      <span class="t">FilledButton</span>(onPressed: () =&gt; <span class="t">Navigator</span>.pop(context, <span class="k">true</span>), child: <span class="k">const</span> <span class="t">Text</span>(<span class="s">'Delete'</span>)),
+    ],
+  ),
+);
+<span class="k">if</span> (ok == <span class="k">true</span>) { <span class="c">/* delete */</span> }</code></div><div class="box warn"><h4>⚠ أخطاء شائعة وكيف تتجنبها</h4><div class="pf"><b>عدة أزرار ممتلئة متجاورة</b><p>زر ممتلئ واحد للإجراء الرئيسي، والباقي أهدأ.</p></div><div class="pf"><b>نافذة حوار لرسالة نجاح</b><p>المقاطعة للقرارات فقط. الرسالة العابرة مكانها <bdi>SnackBar</bdi>.</p></div><div class="pf"><b>أيقونة بلا تلميح</b><p>أضف <bdi>tooltip</bdi> لكل <bdi>IconButton</bdi>: للفهم وللمكفوفين.</p></div><div class="pf"><b>غياب الحالة الفارغة والخطأ</b><p>صمّم التحميل والفراغ والخطأ قبل الحالة المثالية.</p></div><div class="pf"><b>مسافات عشوائية</b><p>استعمل مقياس 4 و 8 و 16 و 24.</p></div></div><div class="box learn"><h4>الخلاصة</h4><ul><li>لكل مكون وظيفة في لغة يفهمها المستخدم.</li><li>مسافات من مضاعفات 4، ومساحة لمس 48.</li><li>زر ممتلئ واحد للإجراء الرئيسي.</li><li>صمّم حالات التحميل والفراغ والخطأ.</li></ul></div><div class="quiz"><script type="application/json">[{"q": "رسالة «تم الحفظ» بعد حفظ الإعدادات تكون بـ:", "o": ["<bdi>AlertDialog</bdi>", "<bdi>SnackBar</bdi>", "صفحة جديدة", "<bdi>BottomSheet</bdi>"], "a": 1, "e": ""}, {"q": "ما أقل مساحة لمس موصى بها لعنصر قابل للضغط؟", "o": ["24 × 24", "48 × 48", "16 × 16", "100 × 100"], "a": 1, "e": ""}, {"q": "نافذة فيها «حفظ» و«إلغاء». كيف تصمم الزرين؟", "o": ["كلاهما <bdi>FilledButton</bdi>", "<bdi>FilledButton</bdi> للحفظ و <bdi>TextButton</bdi> للإلغاء", "كلاهما <bdi>TextButton</bdi>", "لون مختلف لكل منهما"], "a": 1, "e": ""}, {"q": "ماذا تضيف لكل <bdi>IconButton</bdi> بلا نص؟", "o": ["لون أحمر", "<bdi>tooltip</bdi>", "حدود", "ظل"], "a": 1, "e": ""}]</script></div></main><script src="../assets/js/core.js"></script><script src="../assets/js/flutter-labs.js"></script><script src="../assets/js/lang.js"></script></body></html>
