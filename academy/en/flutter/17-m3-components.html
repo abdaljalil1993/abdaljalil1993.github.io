@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html dir="ltr" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Material 3 components and building a tidy screen — Mobile apps with Flutter | The Academy</title><meta name="description" content="You have a beautiful theme; how do you build a tidy screen? In this chapter we meet the Material 3 components and what each is for, and learn simple rules tha"><link rel="canonical" href="https://abdaljalil1993.github.io/academy/en/flutter/17-m3-components.html"><link rel="alternate" hreflang="ar" href="https://abdaljalil1993.github.io/academy/flutter/17-m3-components.html"><link rel="alternate" hreflang="en" href="https://abdaljalil1993.github.io/academy/en/flutter/17-m3-components.html"><link rel="alternate" hreflang="x-default" href="https://abdaljalil1993.github.io/academy/flutter/17-m3-components.html"><meta property="og:type" content="article"><meta property="og:site_name" content="The Academy"><meta property="og:title" content="Material 3 components and building a tidy screen — Mobile apps with Flutter | The Academy"><meta property="og:description" content="You have a beautiful theme; how do you build a tidy screen? In this chapter we meet the Material 3 components and what each is for, and learn simple rules tha"><meta property="og:url" content="https://abdaljalil1993.github.io/academy/en/flutter/17-m3-components.html"><meta property="og:image" content="https://abdaljalil1993.github.io/academy/assets/og/flutter.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="ar_AR"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://abdaljalil1993.github.io/academy/assets/og/flutter.png"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Material 3 components and building a tidy screen", "description": "You have a beautiful theme; how do you build a tidy screen? In this chapter we meet the Material 3 components and what each is for, and learn simple rules tha", "inLanguage": "en", "url": "https://abdaljalil1993.github.io/academy/en/flutter/17-m3-components.html", "isAccessibleForFree": true, "learningResourceType": "interactive lesson", "educationalLevel": "beginner to advanced", "isPartOf": {"@type": "Course", "name": "Mobile apps with Flutter", "url": "https://abdaljalil1993.github.io/academy/en/flutter/index.html"}, "author": {"@type": "Person", "name": "Fadi Abdaljalil", "url": "https://abdaljalil1993.github.io/"}, "image": "https://abdaljalil1993.github.io/academy/assets/og/flutter.png"}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "The Academy", "item": "https://abdaljalil1993.github.io/academy/en/"}, {"@type": "ListItem", "position": 2, "name": "Mobile apps with Flutter", "item": "https://abdaljalil1993.github.io/academy/en/flutter/index.html"}, {"@type": "ListItem", "position": 3, "name": "Material 3 components and building a tidy screen", "item": "https://abdaljalil1993.github.io/academy/en/flutter/17-m3-components.html"}]}</script><meta name="alt-lang" content="../../flutter/17-m3-components.html"><meta content="Fadi Abdaljalil" name="author"/><meta content="#0b0f14" name="theme-color"/><link href="../assets/css/site.css" rel="stylesheet"/></head><body data-page="F17" data-root="../" data-track="flutter"><main><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">The Academy</a> › <a href="../flutter/index.html">Mobile apps with Flutter</a></nav><p class="kicker">Chapter 17 · Building interfaces</p><h1>Material 3 components and building a tidy screen</h1><p class="lead">You have a beautiful theme; how do you build a tidy screen? In this chapter we meet the Material 3 components and what each is for, and learn simple rules that make the difference: a spacing scale, touch area, button hierarchy, and the empty state. Then we build a complete devices screen.</p><div class="box tldr"><h4>In one minute</h4><ul><li>Each component has a job: FilledButton for the most important action, FAB for the screen's main action, SnackBar for a passing message, AlertDialog for an important decision, and NavigationBar for the main sections.</li><li>Use spacing from a scale of 4 and 8 (8, 12, 16, 24), and a touch area of at least 48 by 48 for every tappable element.</li><li>Every data screen has at least three states besides the ideal one: loading, empty and error. Design them all.</li></ul></div><h2>Components are not decoration</h2><p>Material 3 is not just a set of pretty buttons but a language the user understands without realising it. When they see a floating button they know it is the main action; when a dialog appears they know a decision is needed; and when a bar appears at the bottom and then disappears they know it is information that needs no action. Using the wrong component breaks this language, even if it looks nice.</p><h2>Map of the components</h2><div class="tablewrap"><table class="t"><thead><tr><th>Class</th><th>Components</th><th>When</th></tr></thead><tbody><tr><td>Actions</td><td>FilledButton, FilledButton.tonal, OutlinedButton, TextButton, IconButton and FloatingActionButton</td><td>Roughly from most to least important, in this order</td></tr><tr><td>Communication</td><td>SnackBar, AlertDialog, Badge, LinearProgressIndicator and CircularProgressIndicator</td><td>A passing message, a decision, a count, and progress</td></tr><tr><td>Containment</td><td>Card, ListTile, BottomSheet and Divider</td><td>Grouping related content</td></tr><tr><td>Navigation</td><td>NavigationBar, NavigationRail, NavigationDrawer, TabBar and AppBar</td><td>Moving between sections and screens</td></tr><tr><td>Selection</td><td>Checkbox, Switch, Radio, FilterChip, ChoiceChip, SegmentedButton and Slider</td><td>Choosing values and options</td></tr><tr><td>Input</td><td>TextField, DropdownMenu, SearchBar, SearchAnchor and DatePicker</td><td>Entering text and values</td></tr></tbody></table></div><h2>Choose the right component</h2><div data-lab="fl_pick"></div><div class="missions" data-lab="fl_pick"><script type="application/json">[{"t": "Choose the right component for eight situations", "c": "s.n>=8"}]</script></div><h2>Four rules that make a tidy screen</h2><h3>1. The spacing scale</h3><p>Do not pick spacing at random: 7 here and 13 there. Use a scale of multiples of 4: 4 between very tightly grouped elements, 8 between related elements, 16 for card padding and screen edges, and 24 between sections. The eye picks up this rhythm even if the user does not consciously notice it.</p><h3>2. The touch area</h3><p>A finger is not a mouse pointer. Every tappable element needs an area of at least 48 by 48, even if the icon itself is 24. Material components guarantee this automatically, but be careful when you make your own elements with GestureDetector or InkWell.</p><h3>3. Button hierarchy</h3><p>In each area, at most one filled button for the main action. "Save" is filled, and "Cancel" is a text button. "Add device" is a floating button, and the device's options are in a menu. This hierarchy guides the user's eye to what needs doing.</p><h3>4. Non-ideal states</h3><p>A beginner designs the screen full of ideal data. A professional first designs: what does the user see while loading? When there is no data? When the connection fails? When a device name is very long? A good empty state explains why and suggests the next step, not just "no data".</p><h2>The complete devices screen</h2><div class="code cp" data-lang="dart" dir="ltr"><code><span class="k">class</span> <span class="t">DevicesScreen</span> <span class="k">extends</span> <span class="t">StatefulWidget</span> {
+  <span class="k">const</span> <span class="t">DevicesScreen</span>({<span class="k">super</span>.key, <span class="k">required</span> <span class="k">this</span>.devices});
+  <span class="k">final</span> <span class="t">List</span>&lt;<span class="t">Device</span>&gt; devices;
+
+  <span class="sc">@override</span>
+<span class="t">State</span>&lt;<span class="t">DevicesScreen</span>&gt; createState() =&gt; _DevicesScreenState();
+}
+
+<span class="k">enum</span> <span class="t">DeviceFilter</span> { online, offline }
+
+<span class="k">class</span> _DevicesScreenState <span class="k">extends</span> <span class="t">State</span>&lt;<span class="t">DevicesScreen</span>&gt; {
+  <span class="k">final</span> _filters = &lt;<span class="t">DeviceFilter</span>&gt;{};
+
+  <span class="t">List</span>&lt;<span class="t">Device</span>&gt; <span class="k">get</span> _visible =&gt; widget.devices.where((d) {
+        <span class="k">if</span> (_filters.isEmpty) <span class="k">return</span> <span class="k">true</span>;
+        <span class="k">return</span> (_filters.contains(<span class="t">DeviceFilter</span>.online) &amp;&amp; d.online) ||
+            (_filters.contains(<span class="t">DeviceFilter</span>.offline) &amp;&amp; !d.online);
+      }).toList();
+
+  <span class="sc">@override</span>
+<span class="t">Widget</span> build(<span class="t">BuildContext</span> context) {
+    <span class="k">final</span> visible = _visible;
+    <span class="k">return</span> <span class="t">Scaffold</span>(
+      appBar: <span class="t">AppBar</span>(
+        title: <span class="k">const</span> <span class="t">Text</span>(<span class="s">'Devices'</span>),
+        actions: [<span class="t">IconButton</span>(icon: <span class="k">const</span> <span class="t">Icon</span>(<span class="t">Icons</span>.search), onPressed: () {}, tooltip: <span class="s">'Search'</span>)],
+      ),
+      body: <span class="t">Column</span>(
+        children: [
+          <span class="t">Padding</span>(
+            padding: <span class="k">const</span> <span class="t">EdgeInsets</span>.symmetric(horizontal: <span class="n">16</span>, vertical: <span class="n">8</span>),
+            child: <span class="t">Wrap</span>(
+              spacing: <span class="n">8</span>,
+              children: [
+                <span class="k">for</span> (<span class="k">final</span> f <span class="k">in</span> <span class="t">DeviceFilter</span>.values)
+                  <span class="t">FilterChip</span>(
+                    label: <span class="t">Text</span>(f == <span class="t">DeviceFilter</span>.online ? <span class="s">'Online'</span> : <span class="s">'Offline'</span>),
+                    selected: _filters.contains(f),
+                    onSelected: (<span class="k">on</span>) =&gt; setState(() =&gt; <span class="k">on</span> ? _filters.add(f) : _filters.remove(f)),
+                  ),
+              ],
+            ),
+          ),
+          <span class="t">Expanded</span>(
+            child: visible.isEmpty
+                ? <span class="k">const</span> _EmptyState()
+                : <span class="t">ListView</span>.separated(
+                    padding: <span class="k">const</span> <span class="t">EdgeInsets</span>.fromLTRB(<span class="n">16</span>, <span class="n">8</span>, <span class="n">16</span>, <span class="n">96</span>),   <span class="c">// room for the FAB</span>
+                    itemCount: visible.length,
+                    separatorBuilder: (context, i) =&gt; <span class="k">const</span> <span class="t">SizedBox</span>(height: <span class="n">8</span>),
+                    itemBuilder: (context, i) =&gt; <span class="t">DeviceCard</span>(
+                      key: <span class="t">ValueKey</span>(visible[i].id),
+                      name: visible[i].name,
+                      temp: <span class="n">41.5</span>,
+                      online: visible[i].online,
+                    ),
+                  ),
+          ),
+        ],
+      ),
+      floatingActionButton: <span class="t">FloatingActionButton</span>.extended(
+        onPressed: () {},
+        icon: <span class="k">const</span> <span class="t">Icon</span>(<span class="t">Icons</span>.add),
+        label: <span class="k">const</span> <span class="t">Text</span>(<span class="s">'Add device'</span>),
+      ),
+    );
+  }
+}
+
+<span class="k">class</span> _EmptyState <span class="k">extends</span> <span class="t">StatelessWidget</span> {
+  <span class="k">const</span> _EmptyState();
+
+  <span class="sc">@override</span>
+<span class="t">Widget</span> build(<span class="t">BuildContext</span> context) {
+    <span class="k">final</span> t = <span class="t">Theme</span>.<span class="k">of</span>(context).textTheme;
+    <span class="k">return</span> <span class="t">Center</span>(
+      child: <span class="t">Column</span>(
+        mainAxisSize: <span class="t">MainAxisSize</span>.min,
+        spacing: <span class="n">8</span>,
+        children: [
+          <span class="t">Icon</span>(<span class="t">Icons</span>.router_outlined, size: <span class="n">64</span>, color: <span class="t">Theme</span>.<span class="k">of</span>(context).colorScheme.outline),
+          <span class="t">Text</span>(<span class="s">'No devices match'</span>, style: t.titleMedium),
+          <span class="t">Text</span>(<span class="s">'Change the filters or add a new device.'</span>, style: t.bodyMedium),
+        ],
+      ),
+    );
+  }
+}</code></div><div class="lx"><h4>The code, line by line</h4><dl><dt dir="ltr"><code>enum DeviceFilter { online, offline }</code></dt><dd>The filter options as an enum instead of strings, so you cannot misspell them.</dd><dt dir="ltr"><code>final _filters = &lt;DeviceFilter&gt;{};</code></dt><dd>A Set for the selected options: more than one can be selected, and none repeats.</dd><dt dir="ltr"><code>Wrap(spacing: 8, children: [...])</code></dt><dd>The chips wrap to a new line if the screen is not wide enough.</dd><dt dir="ltr"><code>FilterChip(selected: ..., onSelected: ...)</code></dt><dd>A filter chip that shows its state: selected or not.</dd><dt dir="ltr"><code>visible.isEmpty ? const _EmptyState() : ...</code></dt><dd>The empty state is part of the design, not an afterthought.</dd><dt dir="ltr"><code>EdgeInsets.fromLTRB(16, 8, 16, 96)</code></dt><dd>Large bottom padding so the floating button does not cover the last card.</dd><dt dir="ltr"><code>FloatingActionButton.extended</code></dt><dd>A floating button with an icon and a label, clearer than an icon alone for the main action.</dd><dt dir="ltr"><code>tooltip: 'Search'</code></dt><dd>Every icon-only button needs a tooltip: it appears on long press, and the screen reader reads it for blind users.</dd></dl></div><h2>Messages and dialogs</h2><div class="code cp" data-lang="dart" dir="ltr"><code><span class="c">// a transient message, optionally with an undo action</span>
+<span class="t">ScaffoldMessenger</span>.<span class="k">of</span>(context).showSnackBar(
+  <span class="t">SnackBar</span>(content: <span class="k">const</span> <span class="t">Text</span>(<span class="s">'Device removed'</span>), action: <span class="t">SnackBarAction</span>(label: <span class="s">'Undo'</span>, onPressed: restore)),
+);
+
+<span class="c">// a decision that cannot be undone</span>
+<span class="k">final</span> ok = <span class="k">await</span> showDialog&lt;bool&gt;(
+  context: context,
+  builder: (context) =&gt; <span class="t">AlertDialog</span>(
+    title: <span class="k">const</span> <span class="t">Text</span>(<span class="s">'Delete device?'</span>),
+    content: <span class="k">const</span> <span class="t">Text</span>(<span class="s">'Its readings history will be deleted too.'</span>),
+    actions: [
+      <span class="t">TextButton</span>(onPressed: () =&gt; <span class="t">Navigator</span>.pop(context, <span class="k">false</span>), child: <span class="k">const</span> <span class="t">Text</span>(<span class="s">'Cancel'</span>)),
+      <span class="t">FilledButton</span>(onPressed: () =&gt; <span class="t">Navigator</span>.pop(context, <span class="k">true</span>), child: <span class="k">const</span> <span class="t">Text</span>(<span class="s">'Delete'</span>)),
+    ],
+  ),
+);
+<span class="k">if</span> (ok == <span class="k">true</span>) { <span class="c">/* delete */</span> }</code></div><div class="box warn"><h4>⚠ Common mistakes and how to avoid them</h4><div class="pf"><b>Several filled buttons side by side</b><p>One filled button for the main action, and the rest calmer.</p></div><div class="pf"><b>A dialog for a success message</b><p>Interruptions are for decisions only. A passing message belongs in a SnackBar.</p></div><div class="pf"><b>An icon without a tooltip</b><p>Add a tooltip to every IconButton: for understanding and for blind users.</p></div><div class="pf"><b>No empty or error state</b><p>Design loading, empty and error before the ideal state.</p></div><div class="pf"><b>Random spacing</b><p>Use the 4, 8, 16 and 24 scale.</p></div></div><div class="box learn"><h4>Summary</h4><ul><li>Each component has a job in a language the user understands.</li><li>Spacing in multiples of 4, and a touch area of 48.</li><li>One filled button for the main action.</li><li>Design the loading, empty and error states.</li></ul></div><div class="quiz"><script type="application/json">[{"q": "A \"Saved\" message after saving settings should be a:", "o": ["AlertDialog", "SnackBar", "A new page", "BottomSheet"], "a": 1, "e": ""}, {"q": "What is the smallest recommended touch area for a tappable element?", "o": ["24 × 24", "48 × 48", "16 × 16", "100 × 100"], "a": 1, "e": ""}, {"q": "A dialog with \"Save\" and \"Cancel\". How do you design the two buttons?", "o": ["Both FilledButton", "FilledButton for save and TextButton for cancel", "Both TextButton", "A different color for each"], "a": 1, "e": ""}, {"q": "What do you add to every IconButton without text?", "o": ["A red color", "tooltip", "A border", "A shadow"], "a": 1, "e": ""}]</script></div></main><script src="../assets/js/core.js"></script><script src="../assets/js/flutter-labs.js"></script><script src="../assets/js/lang.js"></script></body></html>

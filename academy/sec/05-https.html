@@ -4,5 +4,5 @@
 <bdi>sudo certbot renew --dry-run</bdi>
 
 # افحص شهادة أي موقع من الطرفية:
-<bdi>openssl s</bdi>_<bdi>client -connect company.sy:443 -servername company.sy</bdi> &lt;<bdi>/dev/null 2</bdi>&gt;<bdi>/dev/null</bdi> \
+<bdi>openssl s_client -connect company.sy:443 -servername company.sy</bdi> &lt;<bdi>/dev/null 2</bdi>&gt;<bdi>/dev/null</bdi> \
   | <bdi>openssl x509 -noout -subject -issuer -dates</bdi></div><div class="box mistake"><h4>خطأ شائع</h4><p>نسيان تجديد الشهادة: الموقع يتوقف فجأة بتحذير أحمر. فعّل التجديد التلقائي (<bdi>certbot</bdi>) وراقب تاريخ الانتهاء.</p></div><div class="box learn"><h4>الخلاصة</h4><ul><li>الاسم، التاريخ، السلسلة.</li><li>القفل لا يعني الصدق.</li><li><bdi>Let</bdi>'<bdi>s Encrypt</bdi> مجاني وتلقائي.</li></ul></div><div class="quiz"><script type="application/json">[{"q": "شهادة صادرة لـ <bdi>www.other.com</bdi> على موقع <bdi>shop.example.com</bdi>:", "o": ["سليمة", "الاسم لا يطابق", "منتهية", "موقعة ذاتياً"], "a": 1, "e": ""}, {"q": "ظهور القفل بجانب <bdi>paypa1-secure.com</bdi> يعني:", "o": ["الموقع رسمي", "الاتصال مشفّر مع صاحب هذا الاسم، وقد يكون محتالاً", "تمت مراجعته من جوجل", "لا يوجد خطر"], "a": 1, "e": ""}]</script></div></main><script src="../assets/js/core.js"></script><script src="../assets/js/labs-sec.js"></script><script src="../assets/js/lang.js"></script></body></html>

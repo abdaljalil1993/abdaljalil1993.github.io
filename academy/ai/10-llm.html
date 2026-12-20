@@ -2,6 +2,6 @@
 <bdi>import anthropic</bdi>
 <bdi>client = anthropic.Anthropic</bdi>()          # المفتاح من متغير البيئة
 <bdi>r = client.messages.create</bdi>(
-    <bdi>model=</bdi>"<bdi>claude-sonnet-5-5</bdi>", <bdi>max</bdi>_<bdi>tokens=500, temperature=0.2</bdi>,
+    <bdi>model=</bdi>"<bdi>claude-sonnet-5-5</bdi>", <bdi>max_tokens=500, temperature=0.2</bdi>,
     <bdi>messages=</bdi>[{"<bdi>role</bdi>": "<bdi>user</bdi>", "<bdi>content</bdi>": "لخّص هذا السجل في 3 نقاط: ..."}])
 <bdi>print</bdi>(<bdi>r.content</bdi>[0].<bdi>text</bdi>)</div><div class="box mistake"><h4>خطأ شائع</h4><p>الوثوق بأرقام ومراجع يكتبها النموذج دون تحقق: قد «يهلوس» بثقة تامة لأنه يولّد ما يبدو محتملاً، لا ما هو صحيح بالضرورة.</p></div><div class="box learn"><h4>الخلاصة</h4><ul><li>توقّع الرمز التالي.</li><li>الرموز والسياق والحرارة.</li><li>تحقق دائماً.</li></ul></div><div class="quiz"><script type="application/json">[{"q": "رفع الحرارة إلى 2:", "o": ["إجابات أدق", "اختيارات أكثر عشوائية", "سياق أطول", "سرعة أكبر"], "a": 1, "e": ""}, {"q": "«الهلوسة» تعني:", "o": ["بطء النموذج", "ناتج يبدو مقنعاً لكنه خاطئ أو مختلق", "رفض السؤال", "تقطيع الرموز"], "a": 1, "e": ""}]</script></div></main><script src="../assets/js/core.js"></script><script src="../assets/js/labs-ai.js"></script><script src="../assets/js/lang.js"></script></body></html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dart: الكائنات والوراثة والـ Mixins والامتدادات — تطبيقات الموبايل بـ Flutter | الأكاديمية</title><link rel="alternate" hreflang="ar" href="https://abdaljalil1993.github.io/academy/flutter/07-dart-oop.html"><link rel="alternate" hreflang="en" href="https://abdaljalil1993.github.io/academy/en/flutter/07-dart-oop.html"><link rel="alternate" hreflang="x-default" href="https://abdaljalil1993.github.io/academy/flutter/07-dart-oop.html"><meta name="alt-lang" content="../en/flutter/07-dart-oop.html"><meta name="description" content="كل شاشة في Flutter صنف، وكل جهاز وقراءة ومستخدم في تطبيقك سيصبح صنفاً. في هذا الفصل نبني نماذج بيانات سليمة: مُنشئات واضحة، وحقول لا تتغير، ونسخ معدّلة بـ cop"><link rel="canonical" href="https://abdaljalil1993.github.io/academy/flutter/07-dart-oop.html"><meta property="og:type" content="article"><meta property="og:site_name" content="الأكاديمية"><meta property="og:title" content="Dart: الكائنات والوراثة والـ Mixins والامتدادات — تطبيقات الموبايل بـ Flutter | الأكاديمية"><meta property="og:description" content="كل شاشة في Flutter صنف، وكل جهاز وقراءة ومستخدم في تطبيقك سيصبح صنفاً. في هذا الفصل نبني نماذج بيانات سليمة: مُنشئات واضحة، وحقول لا تتغير، ونسخ معدّلة بـ cop"><meta property="og:url" content="https://abdaljalil1993.github.io/academy/flutter/07-dart-oop.html"><meta property="og:image" content="https://abdaljalil1993.github.io/academy/assets/og/flutter.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="ar_AR"><meta property="og:locale:alternate" content="en_US"><meta name="author" content="Fadi Abdaljalil"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://abdaljalil1993.github.io/academy/assets/og/flutter.png"><meta name="theme-color" content="#0b0f14"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Dart: الكائنات والوراثة والـ Mixins والامتدادات", "description": "كل شاشة في Flutter صنف، وكل جهاز وقراءة ومستخدم في تطبيقك سيصبح صنفاً. في هذا الفصل نبني نماذج بيانات سليمة: مُنشئات واضحة، وحقول لا تتغير، ونسخ معدّلة بـ cop", "inLanguage": "ar", "url": "https://abdaljalil1993.github.io/academy/flutter/07-dart-oop.html", "isAccessibleForFree": true, "learningResourceType": "interactive lesson", "educationalLevel": "beginner to advanced", "isPartOf": {"@type": "Course", "name": "تطبيقات الموبايل بـ Flutter", "url": "https://abdaljalil1993.github.io/academy/flutter/index.html"}, "author": {"@type": "Person", "name": "Fadi Abdaljalil"}, "image": "https://abdaljalil1993.github.io/academy/assets/og/flutter.png"}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "الأكاديمية", "item": "https://abdaljalil1993.github.io/academy/"}, {"@type": "ListItem", "position": 2, "name": "تطبيقات الموبايل بـ Flutter", "item": "https://abdaljalil1993.github.io/academy/flutter/index.html"}, {"@type": "ListItem", "position": 3, "name": "Dart: الكائنات والوراثة والـ Mixins والامتدادات", "item": "https://abdaljalil1993.github.io/academy/flutter/07-dart-oop.html"}]}</script><link rel="stylesheet" href="../assets/css/site.css"></head><body data-root="../" data-page="F07" data-track="flutter"><main><nav class="crumbs" aria-label="مسار التنقل"><a href="../index.html">الأكاديمية</a> › <a href="../flutter/index.html">تطبيقات الموبايل بـ Flutter</a></nav><p class="kicker">الفصل 7 · لغة <bdi>Dart</bdi></p><h1><bdi>Dart</bdi>: الكائنات والوراثة والـ <bdi>Mixins</bdi> والامتدادات</h1><p class="lead">كل شاشة في <bdi>Flutter</bdi> صنف، وكل جهاز وقراءة ومستخدم في تطبيقك سيصبح صنفاً. في هذا الفصل نبني نماذج بيانات سليمة: مُنشئات واضحة، وحقول لا تتغير، ونسخ معدّلة بـ <bdi>copyWith</bdi>، ومساواة صحيحة. ثم الوراثة والواجهات والـ <bdi>Mixins</bdi> والامتدادات، والمُنشئات الأساسية الجديدة في <bdi>Dart 3.13</bdi>.</p><div class="box tldr"><h4>بدقيقة واحدة</h4><ul><li>الصنف يجمع البيانات والسلوك. اجعل حقول النماذج <bdi>final</bdi>، وأنشئ نسخة معدّلة بـ <bdi>copyWith</bdi> بدل تعديل الكائن.</li><li>المُنشئ المسمى بـ <bdi>this.x</bdi>، والمُنشئ المسمى <bdi>Device.offline</bdi>، والمصنع <bdi>factory</bdi> لتحليل <bdi>JSON</bdi>. ومنذ <bdi>Dart 3.13</bdi> يمكن كتابة الحقول والمُنشئ في سطر واحد.</li><li><bdi>extends</bdi> للوراثة، و <bdi>implements</bdi> لتنفيذ واجهة، و <bdi>with</bdi> لخلط سلوك <bdi>Mixin</bdi>، و <bdi>extension</bdi> لإضافة دوال لنوع موجود.</li></ul></div><h2>لماذا نماذج البيانات أهم مما تظن؟</h2><p>في الأجزاء القادمة ستجلب أجهزة من الخادم، وتعرضها، وتعدّلها، وتخزنها. إن كان نموذج الجهاز مكتوباً بإهمال، بحقول تتغير من أي مكان ومساواة لا تعمل، فستواجه أخطاء غامضة: الشاشة لا تتحدث رغم تغير البيانات، أو تتحدث بلا داعٍ. أغلب مكتبات إدارة الحالة تفترض أن نماذجك لا تتغير <bdi>Immutable</bdi> وأن مساواتها صحيحة. لذلك نبني هنا نموذجاً احترافياً من البداية.</p><h2>نموذج كامل بالطريقة التقليدية</h2><p>هذه هي الطريقة التي ستراها في أغلب المشاريع والحزم اليوم. اقرأ النموذج ثم الشرح:</p><p class="codecap"><bdi>lib/models/device.dart</bdi></p><div class="code cp" data-lang="dart" dir="ltr"><code><span class="k">class</span> <span class="t">Device</span> {
+  <span class="c">// generative constructor with named parameters</span>
+  <span class="t">Device</span>({<span class="k">required</span> <span class="k">this</span>.id, <span class="k">this</span>.name = <span class="s">'Unnamed'</span>, <span class="k">this</span>.online = <span class="k">false</span>});
+
+  <span class="c">// named constructor</span>
+  <span class="t">Device</span>.offline(<span class="t">String</span> id) : <span class="k">this</span>(id: id, online: <span class="k">false</span>);
+
+  <span class="c">// factory constructor: may return a cached or parsed object</span>
+  <span class="k">factory</span> <span class="t">Device</span>.fromJson(<span class="t">Map</span>&lt;<span class="t">String</span>, <span class="t">Object</span>?&gt; json) {
+    <span class="k">return</span> <span class="t">Device</span>(
+      id: json[<span class="s">'id'</span>] <span class="k">as</span> <span class="t">String</span>,
+      name: json[<span class="s">'name'</span>] <span class="k">as</span> <span class="t">String</span>? ?? <span class="s">'Unnamed'</span>,
+      online: json[<span class="s">'online'</span>] <span class="k">as</span> bool? ?? <span class="k">false</span>,
+    );
+  }
+
+  <span class="k">final</span> <span class="t">String</span> id;
+  <span class="k">final</span> <span class="t">String</span> name;
+  <span class="k">final</span> bool online;
+
+  <span class="t">String</span> <span class="k">get</span> status =&gt; online ? <span class="s">'online'</span> : <span class="s">'offline'</span>;   <span class="c">// getter</span>
+
+  <span class="t">Device</span> copyWith({<span class="t">String</span>? name, bool? online}) =&gt; <span class="t">Device</span>(
+        id: id,
+        name: name ?? <span class="k">this</span>.name,
+        online: online ?? <span class="k">this</span>.online,
+      );
+
+  <span class="sc">@override</span>
+  bool <span class="k">operator</span> ==(<span class="t">Object</span> other) =&gt;
+      other <span class="k">is</span> <span class="t">Device</span> &amp;&amp; other.id == id &amp;&amp; other.name == name &amp;&amp; other.online == online;
+
+  <span class="sc">@override</span>
+  int <span class="k">get</span> hashCode =&gt; <span class="t">Object</span>.hash(id, name, online);
+
+  <span class="sc">@override</span>
+  <span class="t">String</span> toString() =&gt; <span class="s">'Device($id, $name, $status)'</span>;
+}</code></div><div class="lx"><h4>شرح الكود سطراً سطراً</h4><dl><dt dir="ltr"><code>Device({required this.id, ...})</code></dt><dd>مُنشئ بمعاملات مسماة. <bdi>this.id</bdi> تعني «أسند المعامل مباشرة إلى الحقل <bdi>id</bdi>» دون كتابة جسم للمُنشئ.</dd><dt dir="ltr"><code>Device.offline(String id) : this(...)</code></dt><dd>مُنشئ مسمى يعيد توجيه الاستدعاء إلى المُنشئ الرئيسي بقيم جاهزة. يجعل الاستعمال أوضح: <bdi>Device.offline</bdi>('<bdi>pi-07</bdi>').</dd><dt dir="ltr"><code>factory Device.fromJson(...)</code></dt><dd>المصنع لا ينشئ كائناً جديداً بالضرورة: قد يحلل بيانات أو يعيد كائناً مخزناً. مثالي لتحويل <bdi>JSON</bdi> إلى نموذج.</dd><dt dir="ltr"><code>json['name'] as String? ?? 'Unnamed'</code></dt><dd>نحوّل القيمة إلى <bdi>String</bdi>? لأنها قد تكون غائبة، ثم نضع قيمة بديلة.</dd><dt dir="ltr"><code>final String id;</code></dt><dd>كل الحقول <bdi>final</bdi>: الكائن لا يتغير بعد إنشائه. هذا يمنع تعديلاً خفياً من مكان بعيد.</dd><dt dir="ltr"><code>String get status =&gt; ...</code></dt><dd><bdi>getter</bdi>: خاصية تُحسب عند قراءتها، فلا تحتاج تخزينها.</dd><dt dir="ltr"><code>copyWith({...})</code></dt><dd>بدل تعديل الكائن، ننشئ نسخة جديدة نغيّر فيها ما نريد فقط. هذا هو أساس إدارة الحالة الحديثة.</dd><dt dir="ltr"><code>operator == و hashCode</code></dt><dd>نعرّف متى يكون جهازان «متساويين»: حين تتطابق قيمهما. بدونها يقارن <bdi>Dart</bdi> الهوية في الذاكرة فقط. ويجب دائماً تعريف <bdi>hashCode</bdi> متسقاً مع ==، و <bdi>Object.hash</bdi> تفعل ذلك بسهولة.</dd></dl></div><div class="box idea"><h4>🧰 لاحقاً: توليد هذا الكود آلياً</h4><p>كتابة <bdi>copyWith</bdi> و == و <bdi>hashCode</bdi> و <bdi>fromJson</bdi> لكل نموذج عمل ممل ومعرض للخطأ، خصوصاً عند إضافة حقل جديد ونسيانه في إحداها. في فصل الشبكة سنستعمل حزمة <bdi>freezed</bdi> التي تولّد كل ذلك من تعريف قصير. لكن افهم ما تولّده أولاً، وهذا ما فعلناه الآن.</p></div><h2>المُنشئات الأساسية: الأسلوب الجديد في <bdi>Dart 3.13</bdi></h2><p>منذ أغسطس 2026 أضافت <bdi>Dart 3.13</bdi> المُنشئات الأساسية <bdi>Primary constructors</bdi>: تكتب الحقول والمُنشئ معاً في رأس الصنف. كلمة <bdi>final</bdi> أو <bdi>var</bdi> أمام المعامل تعني «أنشئ حقلاً بهذا الاسم»، والمعامل بلا كلمة يبقى معاملاً عادياً لا حقلاً. وكلمة <bdi>const</bdi> بعد <bdi>class</bdi> تجعل المُنشئ ثابتاً:</p><div class="code cp" data-lang="dart" dir="ltr"><code><span class="c">// Dart 3.13+: the same idea in one line (fields + constructor)</span>
+<span class="k">class</span> <span class="k">const</span> <span class="t">Coordinates</span>(<span class="k">final</span> double lat, <span class="k">final</span> double lon);
+
+<span class="c">// with named parameters and a default value</span>
+<span class="k">class</span> <span class="k">const</span> <span class="t">Threshold</span>({<span class="k">required</span> <span class="k">final</span> double warn, <span class="k">final</span> double critical = <span class="n">90</span>});
+
+<span class="k">void</span> main() {
+  <span class="k">const</span> c = <span class="t">Coordinates</span>(<span class="n">35.52</span>, <span class="n">35.79</span>);
+  <span class="k">const</span> t = <span class="t">Threshold</span>(warn: <span class="n">70</span>);
+  print(<span class="s">'${c.lat}, ${c.lon} warn=${t.warn} critical=${t.critical}'</span>);
+}</code></div><p>متى تستعمله؟ إنه مثالي للأصناف الصغيرة التي تحمل بيانات. لكن انتبه لأمرين: يحتاج أن يكون قيد <bdi>Dart</bdi> في <bdi>pubspec.yaml</bdi> هو 3.13 أو أحدث، والكود الذي ستقرؤه في أغلب الحزم والدروس ما زال بالطريقة التقليدية. لذلك يجب أن تفهم الطريقتين. في هذا القسم سنكتب الـ <bdi>Widgets</bdi> بالطريقة التقليدية لأنها ما يولّده القالب وما ستجده في كل مكان، ونستعمل الجديدة حيث تختصر الكود فعلاً.</p><h2>الخصوصية في <bdi>Dart</bdi></h2><p>لا توجد في <bdi>Dart</bdi> كلمات <bdi>private</bdi> و <bdi>public</bdi>. أي اسم يبدأ بشرطة سفلية مثل <code>_count</code> خاص بالملف الذي عُرّف فيه، وأي اسم بدونها عام. وهذا يعني أن صنفين في الملف نفسه يرى كل منهما أعضاء الآخر الخاصة. لذلك عندما تريد إخفاء شيء فعلاً، ضعه في ملف مستقل.</p><h2>الوراثة والأصناف المجردة والـ <bdi>Mixins</bdi> والامتدادات</h2><div class="code cp" data-lang="dart" dir="ltr"><code><span class="k">abstract</span> <span class="k">class</span> <span class="t">Sensor</span> {
+  <span class="t">Sensor</span>(<span class="k">this</span>.id);
+  <span class="k">final</span> <span class="t">String</span> id;
+
+  double read();                       <span class="c">// no body: subclasses must implement it</span>
+
+  <span class="t">String</span> describe() =&gt; <span class="s">'$runtimeType $id = ${read()}'</span>;
+}
+
+<span class="k">class</span> <span class="t">TempSensor</span> <span class="k">extends</span> <span class="t">Sensor</span> {
+  <span class="t">TempSensor</span>(<span class="k">super</span>.id);                <span class="c">// super parameter</span>
+
+  <span class="sc">@override</span>
+  double read() =&gt; <span class="n">41.5</span>;
+}
+
+<span class="k">mixin</span> <span class="t">Retry</span> {
+  int maxAttempts = <span class="n">3</span>;
+  <span class="t">T</span> withRetry&lt;<span class="t">T</span>&gt;(<span class="t">T</span> <span class="k">Function</span>() action) {
+    <span class="k">for</span> (<span class="k">var</span> i = <span class="n">1</span>; ; i++) {
+      <span class="k">try</span> {
+        <span class="k">return</span> action();
+      } <span class="k">catch</span> (_) {
+        <span class="k">if</span> (i &gt;= maxAttempts) <span class="k">rethrow</span>;
+      }
+    }
+  }
+}
+
+<span class="k">class</span> <span class="t">NetworkSensor</span> <span class="k">extends</span> <span class="t">Sensor</span> <span class="k">with</span> <span class="t">Retry</span> {
+  <span class="t">NetworkSensor</span>(<span class="k">super</span>.id);
+
+  <span class="sc">@override</span>
+  double read() =&gt; withRetry(() =&gt; <span class="n">12.0</span>);
+}
+
+<span class="k">extension</span> <span class="t">TempFormat</span> <span class="k">on</span> double {
+  <span class="t">String</span> <span class="k">get</span> celsius =&gt; <span class="s">'${toStringAsFixed(1)} °C'</span>;
+}
+
+<span class="k">void</span> main() {
+  print(<span class="t">TempSensor</span>(<span class="s">'t1'</span>).describe());   <span class="c">// TempSensor t1 = 41.5</span>
+  print(<span class="n">41.456</span>.celsius);                <span class="c">// 41.5 °C</span>
+}</code></div><div class="lx"><h4>شرح الكود سطراً سطراً</h4><dl><dt dir="ltr"><code>abstract class Sensor</code></dt><dd>صنف مجرد لا يمكن إنشاء كائن منه مباشرة. يحدد ما يجب أن يملكه كل حساس.</dd><dt dir="ltr"><code>double read();</code></dt><dd>دالة بلا جسم: كل صنف يرث <bdi>Sensor</bdi> ملزم بتنفيذها، وإلا رفض المترجم.</dd><dt dir="ltr"><code>TempSensor(super.id)</code></dt><dd>معامل <bdi>super</bdi> يمرر <bdi>id</bdi> مباشرة إلى مُنشئ الأب دون كتابة قائمة تهيئة.</dd><dt dir="ltr"><code>@override</code></dt><dd>علامة تقول إن هذه الدالة تستبدل دالة الأب. ينبهك المحلل إن أخطأت في الاسم.</dd><dt dir="ltr"><code>mixin Retry</code></dt><dd>حزمة سلوك قابلة لإعادة الاستعمال. أي صنف يكتب <bdi>with Retry</bdi> يكتسب <bdi>withRetry</bdi> دون أن يرث منها.</dd><dt dir="ltr"><code>extension TempFormat on double</code></dt><dd>يضيف خاصية <bdi>celsius</bdi> إلى كل <bdi>double</bdi> في المشروع، دون تعديل النوع أو وراثته.</dd></dl></div><div class="tablewrap"><table class="t"><thead><tr><th>الكلمة</th><th>المعنى</th><th>متى</th></tr></thead><tbody><tr><td><bdi>extends</bdi></td><td>يرث كل شيء من صنف واحد</td><td>علاقة «هو نوع من»: حساس الحرارة هو حساس</td></tr><tr><td><bdi>implements</bdi></td><td>يلتزم بواجهة صنف وينفذ كل أعضائه بنفسه</td><td>عندما تريد استبدال التنفيذ، مثل مستودع حقيقي ومستودع وهمي للاختبار</td></tr><tr><td><bdi>with</bdi></td><td>يخلط سلوكاً من <bdi>Mixin</bdi> أو أكثر</td><td>سلوك مشترك بين أصناف لا تجمعها وراثة</td></tr><tr><td><bdi>extension</bdi></td><td>يضيف دوال لنوع موجود</td><td>تنسيق التواريخ والأرقام، واختصارات على <bdi>BuildContext</bdi></td></tr></tbody></table></div><p>وأضافت <bdi>Dart 3</bdi> مُعدِّلات تتحكم في كيفية استعمال صنفك من خارج ملفه: <code>interface class</code> يُنفَّذ ولا يُورَث، و <code>base class</code> يُورَث ولا يُنفَّذ، و <code>final class</code> لا هذا ولا ذاك، و <code>sealed class</code> لعائلة مغلقة من الأنواع، وهو موضوع الفصل القادم.</p><h2>التعدادات المحسّنة <bdi>Enums</bdi></h2><p>التعداد قائمة مغلقة من القيم، مثل مستويات خطورة الجهاز. وفي <bdi>Dart</bdi> يمكن أن يحمل حقولاً ودوالاً، فيجمع كل ما يخص المستوى في مكان واحد بدل أن تتوزع الألوان والنصوص على الشاشات:</p><div class="code cp" data-lang="dart" dir="ltr"><code><span class="k">enum</span> <span class="t">DeviceLevel</span> {
+  normal(color: 0xFF2E7D32, label: <span class="s">'Normal'</span>),
+  warning(color: 0xFFF9A825, label: <span class="s">'Warning'</span>),
+  critical(color: 0xFFC62828, label: <span class="s">'Critical'</span>);
+
+  <span class="k">const</span> <span class="t">DeviceLevel</span>({<span class="k">required</span> <span class="k">this</span>.color, <span class="k">required</span> <span class="k">this</span>.label});
+  <span class="k">final</span> int color;
+  <span class="k">final</span> <span class="t">String</span> label;
+
+  <span class="k">static</span> <span class="t">DeviceLevel</span> fromTemp(double t) =&gt;
+      t &gt;= <span class="n">80</span> ? critical : t &gt;= <span class="n">60</span> ? warning : normal;
+}</code></div><h2>اختبر فهمك</h2><div data-lab="fl_dartq_oop"></div><div class="missions" data-lab="fl_dartq_oop"><script type="application/json">[{"t": "أجب عن أسئلة التوقع الخمسة", "c": "s.n>=5"}]</script></div><div class="box warn"><h4>⚠ أخطاء شائعة وكيف تتجنبها</h4><div class="pf"><b>نماذج بحقول قابلة للتعديل</b><p>تعديل كائن تشاركه عدة شاشات يسبب أخطاء لا تظهر إلا أحياناً. اجعل الحقول <bdi>final</bdi> واستعمل <bdi>copyWith</bdi>.</p></div><div class="pf"><b>تعريف == دون <bdi>hashCode</bdi></b><p>تتصرف <bdi>Set</bdi> و <bdi>Map</bdi> بغرابة: كائنان «متساويان» يُخزنان مرتين. عرّفهما معاً دائماً.</p></div><div class="pf"><b>الظن أن _ خاصة بالصنف</b><p>هي خاصة بالملف. ضع ما تريد إخفاءه في ملف مستقل.</p></div><div class="pf"><b>وراثة عميقة لكل شيء</b><p>خمس طبقات من <bdi>extends</bdi> تجعل الكود هشاً. فضّل التركيب: صنف يحتوي صنفاً آخر، أو <bdi>Mixin</bdi> لسلوك مشترك.</p></div><div class="pf"><b>استعمال المُنشئ الأساسي في مشروع قديم</b><p>يحتاج قيد <bdi>sdk</bdi> يساوي 3.13 أو أحدث في <bdi>pubspec.yaml</bdi>، وإلا ظهر خطأ ترجمة.</p></div></div><div class="box learn"><h4>الخلاصة</h4><ul><li>حقول <bdi>final</bdi> و <bdi>copyWith</bdi> ومساواة == مع <bdi>hashCode</bdi>: نموذج سليم.</li><li>مُنشئ <bdi>this.x</bdi>، ومُنشئ مسمى، ومصنع <bdi>fromJson</bdi>. ومنذ 3.13 المُنشئ الأساسي <bdi>class P</bdi>(<bdi>final int x</bdi>).</li><li>_ خاصة بالملف لا بالصنف.</li><li><bdi>extends</bdi> و <bdi>implements</bdi> و <bdi>with</bdi> و <bdi>extension</bdi>، وتعدادات بحقول ودوال.</li></ul></div><div class="quiz"><script type="application/json">[{"q": "لماذا نعرّف <bdi>copyWith</bdi> في النموذج؟", "o": ["لتعديل الكائن نفسه بسرعة", "لإنشاء نسخة جديدة معدّلة مع بقاء الأصل دون تغيير", "لتحويله إلى <bdi>JSON</bdi>", "لحذف الكائن"], "a": 1, "e": ""}, {"q": "عرّفت == في صنف ولم تعرّف <bdi>hashCode</bdi>. ما المشكلة المتوقعة؟", "o": ["لا مشكلة", "سلوك خاطئ في <bdi>Set</bdi> و <bdi>Map</bdi> مع كائنات متساوية", "لن يُترجم الكود", "يبطئ التطبيق فقط"], "a": 1, "e": ""}, {"q": "ماذا تفعل <bdi>class const P</bdi>(<bdi>final int x, final int y</bdi>); في <bdi>Dart 3.13</bdi>؟", "o": ["خطأ ترجمة", "تعرّف حقلين <bdi>final</bdi> ومُنشئاً ثابتاً في سطر واحد", "تعرّف دالة", "تعرّف تعداداً"], "a": 1, "e": ""}, {"q": "أي كلمة تضيف دالة إلى نوع <bdi>double</bdi> دون تعديله؟", "o": ["<bdi>mixin</bdi>", "<bdi>extension</bdi>", "<bdi>implements</bdi>", "<bdi>abstract</bdi>"], "a": 1, "e": ""}]</script></div></main><script src="../assets/js/core.js"></script><script src="../assets/js/flutter-labs.js"></script><script src="../assets/js/lang.js"></script></body></html>

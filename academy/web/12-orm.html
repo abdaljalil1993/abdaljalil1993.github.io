@@ -6,7 +6,7 @@
   <bdi>id</bdi>      <bdi>Int</bdi>      @<bdi>id</bdi> @<bdi>default</bdi>(<bdi>autoincrement</bdi>())
   <bdi>name</bdi>    <bdi>String</bdi>
   <bdi>ip</bdi>      <bdi>String</bdi>?  @<bdi>unique</bdi>
-  <bdi>deptId</bdi>  <bdi>Int</bdi>?     @<bdi>map</bdi>("<bdi>dept</bdi>_<bdi>id</bdi>")
+  <bdi>deptId</bdi>  <bdi>Int</bdi>?     @<bdi>map</bdi>("<bdi>dept_id</bdi>")
   <bdi>dept</bdi>    <bdi>Department</bdi>? @<bdi>relation</bdi>(<bdi>fields</bdi>: [<bdi>deptId</bdi>], <bdi>references</bdi>: [<bdi>id</bdi>])
   <bdi>tickets Ticket</bdi>[]
   @@<bdi>map</bdi>("<bdi>devices</bdi>")
@@ -20,7 +20,7 @@
 <bdi>export class Device</bdi> {
   @<bdi>PrimaryGeneratedColumn</bdi>() <bdi>id</bdi>!: <bdi>number</bdi>;
   @<bdi>Column</bdi>() <bdi>name</bdi>!: <bdi>string</bdi>;
-  @<bdi>ManyToOne</bdi>(() =&gt; <bdi>Department, d =</bdi>&gt; <bdi>d.devices</bdi>) @<bdi>JoinColumn</bdi>({ <bdi>name</bdi>: '<bdi>dept</bdi>_<bdi>id</bdi>' }) <bdi>dept</bdi>!: <bdi>Department</bdi>;
+  @<bdi>ManyToOne</bdi>(() =&gt; <bdi>Department, d =</bdi>&gt; <bdi>d.devices</bdi>) @<bdi>JoinColumn</bdi>({ <bdi>name</bdi>: '<bdi>dept_id</bdi>' }) <bdi>dept</bdi>!: <bdi>Department</bdi>;
 }
 <bdi>const repo = dataSource.getRepository</bdi>(<bdi>Device</bdi>);
 <bdi>await repo.find</bdi>({ <bdi>where</bdi>: { <bdi>status</bdi>: '<bdi>offline</bdi>' }, <bdi>relations</bdi>: ['<bdi>dept</bdi>'] });

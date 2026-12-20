@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html dir="ltr" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Inputs, forms and validation — Mobile apps with Flutter | The Academy</title><meta name="description" content="Forms are where the user gives you their data, and they are the place that frustrates them most when done badly: an error message after pressing save, a text "><link rel="canonical" href="https://abdaljalil1993.github.io/academy/en/flutter/15-forms.html"><link rel="alternate" hreflang="ar" href="https://abdaljalil1993.github.io/academy/flutter/15-forms.html"><link rel="alternate" hreflang="en" href="https://abdaljalil1993.github.io/academy/en/flutter/15-forms.html"><link rel="alternate" hreflang="x-default" href="https://abdaljalil1993.github.io/academy/flutter/15-forms.html"><meta property="og:type" content="article"><meta property="og:site_name" content="The Academy"><meta property="og:title" content="Inputs, forms and validation — Mobile apps with Flutter | The Academy"><meta property="og:description" content="Forms are where the user gives you their data, and they are the place that frustrates them most when done badly: an error message after pressing save, a text "><meta property="og:url" content="https://abdaljalil1993.github.io/academy/en/flutter/15-forms.html"><meta property="og:image" content="https://abdaljalil1993.github.io/academy/assets/og/flutter.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="ar_AR"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://abdaljalil1993.github.io/academy/assets/og/flutter.png"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Inputs, forms and validation", "description": "Forms are where the user gives you their data, and they are the place that frustrates them most when done badly: an error message after pressing save, a text ", "inLanguage": "en", "url": "https://abdaljalil1993.github.io/academy/en/flutter/15-forms.html", "isAccessibleForFree": true, "learningResourceType": "interactive lesson", "educationalLevel": "beginner to advanced", "isPartOf": {"@type": "Course", "name": "Mobile apps with Flutter", "url": "https://abdaljalil1993.github.io/academy/en/flutter/index.html"}, "author": {"@type": "Person", "name": "Fadi Abdaljalil", "url": "https://abdaljalil1993.github.io/"}, "image": "https://abdaljalil1993.github.io/academy/assets/og/flutter.png"}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "The Academy", "item": "https://abdaljalil1993.github.io/academy/en/"}, {"@type": "ListItem", "position": 2, "name": "Mobile apps with Flutter", "item": "https://abdaljalil1993.github.io/academy/en/flutter/index.html"}, {"@type": "ListItem", "position": 3, "name": "Inputs, forms and validation", "item": "https://abdaljalil1993.github.io/academy/en/flutter/15-forms.html"}]}</script><meta name="alt-lang" content="../../flutter/15-forms.html"><meta content="Fadi Abdaljalil" name="author"/><meta content="#0b0f14" name="theme-color"/><link href="../assets/css/site.css" rel="stylesheet"/></head><body data-page="F15" data-root="../" data-track="flutter"><main><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">The Academy</a> › <a href="../flutter/index.html">Mobile apps with Flutter</a></nav><p class="kicker">Chapter 15 · Building interfaces</p><h1>Inputs, forms and validation</h1><p class="lead">Forms are where the user gives you their data, and they are the place that frustrates them most when done badly: an error message after pressing save, a text keyboard for a numeric field, a button pressed twice so the device is saved twice. In this chapter we build a professional form from the foundation to the details.</p><div class="box tldr"><h4>In one minute</h4><ul><li>TextFormField inside a Form with a GlobalKey<formstate>: you call validate() and the messages for all fields are shown at once.</formstate></li><li>Each field has a controller that is disposed of, a suitable keyboard with keyboardType, and a textInputAction to move to the next field.</li><li>While saving, disable the button with onPressed: null and show an indicator, handle errors with a message, and check mounted after waiting.</li></ul></div><h2>What makes a form good?</h2><ul><li><b>It tells you about errors at the right time:</b> it does not shout in red before you type anything, and it does not wait until you press save to tell you about ten errors.</li><li><b>It makes input easy:</b> a number pad for numbers, a "next" key that moves you to the next field, and a "done" key in the last field that submits the form.</li><li><b>It prevents errors before they happen:</b> the port field does not accept letters at all.</li><li><b>It handles waiting and failure:</b> an indicator while saving, a disabled button, and a clear message if the connection fails.</li></ul><h2>TextField or TextFormField?</h2><p>TextField is a simple text field. TextFormField is a TextField that can take part in a Form: it has a validator function that returns the error message, or null if the value is valid. When you call <code>validate()</code> on the form, it checks all its fields, shows their messages together, and returns true only if they are all valid.</p><h2>Try a live form</h2><p>Compare the two validation modes: the first shows errors only after pressing save, and the second validates each field once the user starts typing in it:</p><div data-lab="fl_form"></div><div class="missions" data-lab="fl_form"><script type="application/json">[{"t": "Save a valid form", "c": "s.saved"}, {"t": "See saving blocked with invalid data", "c": "s.blocked"}]</script></div><h2>The complete form in code</h2><p class="codecap">You need: import 'package:flutter/services.dart'; for FilteringTextInputFormatter</p><div class="code cp" data-lang="dart" dir="ltr"><code><span class="k">class</span> <span class="t">AddDeviceForm</span> <span class="k">extends</span> <span class="t">StatefulWidget</span> {
+  <span class="k">const</span> <span class="t">AddDeviceForm</span>({<span class="k">super</span>.key, <span class="k">required</span> <span class="k">this</span>.onSave});
+
+  <span class="k">final</span> <span class="t">Future</span>&lt;<span class="k">void</span>&gt; <span class="k">Function</span>(<span class="t">String</span> name, <span class="t">String</span> ip, int port) onSave;
+
+  <span class="sc">@override</span>
+<span class="t">State</span>&lt;<span class="t">AddDeviceForm</span>&gt; createState() =&gt; _AddDeviceFormState();
+}
+
+<span class="k">class</span> _AddDeviceFormState <span class="k">extends</span> <span class="t">State</span>&lt;<span class="t">AddDeviceForm</span>&gt; {
+  <span class="k">final</span> _formKey = <span class="t">GlobalKey</span>&lt;<span class="t">FormState</span>&gt;();
+  <span class="k">final</span> _name = <span class="t">TextEditingController</span>();
+  <span class="k">final</span> _ip = <span class="t">TextEditingController</span>();
+  <span class="k">final</span> _port = <span class="t">TextEditingController</span>(text: <span class="s">'50051'</span>);
+  <span class="k">var</span> _saving = <span class="k">false</span>;
+
+  <span class="k">static</span> <span class="k">final</span> _ipPattern = <span class="t">RegExp</span>(<span class="s">r'^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$'</span>);
+
+  <span class="sc">@override</span>
+<span class="k">void</span> dispose() {
+    _name.dispose();
+    _ip.dispose();
+    _port.dispose();
+    <span class="k">super</span>.dispose();
+  }
+
+  <span class="t">Future</span>&lt;<span class="k">void</span>&gt; _submit() <span class="k">async</span> {
+    <span class="k">if</span> (!_formKey.currentState!.validate()) <span class="k">return</span>;     <span class="c">// shows the errors</span>
+    setState(() =&gt; _saving = <span class="k">true</span>);
+    <span class="k">try</span> {
+      <span class="k">await</span> widget.onSave(_name.text.trim(), _ip.text.trim(), int.parse(_port.text));
+      <span class="k">if</span> (!mounted) <span class="k">return</span>;
+      <span class="t">Navigator</span>.<span class="k">of</span>(context).pop();
+    } <span class="k">catch</span> (e) {
+      <span class="k">if</span> (!mounted) <span class="k">return</span>;
+      <span class="t">ScaffoldMessenger</span>.<span class="k">of</span>(context).showSnackBar(<span class="t">SnackBar</span>(content: <span class="t">Text</span>(<span class="s">'Save failed: $e'</span>)));
+    } <span class="k">finally</span> {
+      <span class="k">if</span> (mounted) setState(() =&gt; _saving = <span class="k">false</span>);
+    }
+  }
+
+  <span class="sc">@override</span>
+<span class="t">Widget</span> build(<span class="t">BuildContext</span> context) {
+    <span class="k">return</span> <span class="t">Form</span>(
+      key: _formKey,
+      autovalidateMode: <span class="t">AutovalidateMode</span>.onUserInteraction,
+      child: <span class="t">Column</span>(
+        spacing: <span class="n">16</span>,
+        children: [
+          <span class="t">TextFormField</span>(
+            controller: _name,
+            decoration: <span class="k">const</span> <span class="t">InputDecoration</span>(labelText: <span class="s">'Device name'</span>, border: <span class="t">OutlineInputBorder</span>()),
+            textInputAction: <span class="t">TextInputAction</span>.next,
+            validator: (v) =&gt; (v == <span class="k">null</span> || v.trim().length &lt; <span class="n">3</span>) ? <span class="s">'At least 3 characters'</span> : <span class="k">null</span>,
+          ),
+          <span class="t">TextFormField</span>(
+            controller: _ip,
+            decoration: <span class="k">const</span> <span class="t">InputDecoration</span>(labelText: <span class="s">'IP address'</span>, border: <span class="t">OutlineInputBorder</span>()),
+            keyboardType: <span class="t">TextInputType</span>.number,
+            textInputAction: <span class="t">TextInputAction</span>.next,
+            validator: (v) {
+              <span class="k">final</span> m = _ipPattern.firstMatch(v?.trim() ?? <span class="s">''</span>);
+              <span class="k">if</span> (m == <span class="k">null</span>) <span class="k">return</span> <span class="s">'Example: 192.168.1.20'</span>;
+              <span class="k">final</span> ok = [<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>, <span class="n">4</span>].every((g) =&gt; int.parse(m.group(g)!) &lt;= <span class="n">255</span>);
+              <span class="k">return</span> ok ? <span class="k">null</span> : <span class="s">'Each part must be 0–255'</span>;
+            },
+          ),
+          <span class="t">TextFormField</span>(
+            controller: _port,
+            decoration: <span class="k">const</span> <span class="t">InputDecoration</span>(labelText: <span class="s">'Port'</span>, border: <span class="t">OutlineInputBorder</span>()),
+            keyboardType: <span class="t">TextInputType</span>.number,
+            inputFormatters: [<span class="t">FilteringTextInputFormatter</span>.digitsOnly],
+            onFieldSubmitted: (_) =&gt; _submit(),
+            validator: (v) {
+              <span class="k">final</span> n = int.tryParse(v ?? <span class="s">''</span>);
+              <span class="k">return</span> (n == <span class="k">null</span> || n &lt; <span class="n">1</span> || n &gt; <span class="n">65535</span>) ? <span class="s">'1 to 65535'</span> : <span class="k">null</span>;
+            },
+          ),
+          <span class="t">FilledButton</span>(
+            onPressed: _saving ? <span class="k">null</span> : _submit,               <span class="c">// null = disabled</span>
+            child: _saving
+                ? <span class="k">const</span> <span class="t">SizedBox</span>.square(dimension: <span class="n">20</span>, child: <span class="t">CircularProgressIndicator</span>(strokeWidth: <span class="n">2</span>))
+                : <span class="k">const</span> <span class="t">Text</span>(<span class="s">'Save'</span>),
+          ),
+        ],
+      ),
+    );
+  }
+}</code></div><div class="lx"><h4>The code, line by line</h4><dl><dt dir="ltr"><code>GlobalKey&lt;FormState&gt;()</code></dt><dd>A key that lets you reach the form's state from outside so you can call validate(). It is created once as a field.</dd><dt dir="ltr"><code>_name.dispose(); ...</code></dt><dd>Every controller is disposed of in dispose.</dd><dt dir="ltr"><code>_formKey.currentState!.validate()</code></dt><dd>Runs the validator for each field. If any returns a message, it is shown below the field and it returns false.</dd><dt dir="ltr"><code>autovalidateMode: AutovalidateMode.onUserInteraction</code></dt><dd>Shows the error only after the user has interacted with the field. Usually the best experience.</dd><dt dir="ltr"><code>textInputAction: TextInputAction.next</code></dt><dd>The "next" key on the keyboard moves focus to the next field automatically.</dd><dt dir="ltr"><code>keyboardType: TextInputType.number</code></dt><dd>The number keyboard on the phone.</dd><dt dir="ltr"><code>FilteringTextInputFormatter.digitsOnly</code></dt><dd>Prevents typing anything but digits into the field in the first place. Preventing an error is better than reporting it.</dd><dt dir="ltr"><code>onPressed: _saving ? null : _submit</code></dt><dd>Passing null disables the button and changes its look automatically, so it cannot be pressed twice.</dd><dt dir="ltr"><code>finally { if (mounted) setState(...) }</code></dt><dd>Returns the button to its normal state whether the save succeeded or failed.</dd></dl></div><h2>Other input elements</h2><div class="tablewrap"><table class="t"><thead><tr><th>Need</th><th>The widget</th></tr></thead><tbody><tr><td>Choosing from a list</td><td>DropdownMenu (Material 3 design)</td></tr><tr><td>On and off</td><td>Switch, and SwitchListTile with a title</td></tr><tr><td>Multiple choice</td><td>Checkbox or FilterChip</td></tr><tr><td>One option from a few visible options</td><td>SegmentedButton</td></tr><tr><td>Date</td><td>showDatePicker</td></tr><tr><td>Time</td><td>showTimePicker</td></tr><tr><td>A value within a range</td><td>Slider</td></tr></tbody></table></div><h2>The keyboard and focus</h2><p>When the keyboard appears, the Scaffold shrinks the content area automatically. If the form is long, wrap it in a SingleChildScrollView so the user can reach the hidden fields. To hide the keyboard when tapping outside the fields, use <code>FocusScope.of(context).unfocus()</code>.</p><div class="box warn"><h4>⚠ Common mistakes and how to avoid them</h4><div class="pf"><b>An active button while saving</b><p>Disable it with onPressed: null and show an indicator.</p></div><div class="pf"><b>Validating only on save in a long form</b><p>The user discovers all the errors at the end. onUserInteraction tells them about each field at the right time.</p></div><div class="pf"><b>The wrong keyboard</b><p>Set keyboardType for each field: number, emailAddress, phone and url.</p></div><div class="pf"><b>Controllers without dispose</b><p>Every TextEditingController is disposed of.</p></div><div class="pf"><b>Using context after saving without a check</b><p>Check mounted before Navigator or ScaffoldMessenger.</p></div></div><div class="box learn"><h4>Summary</h4><ul><li>Form with a GlobalKey, TextFormField, validator and validate().</li><li>onUserInteraction for validation at the right time.</li><li>keyboardType, textInputAction and inputFormatters for easy, safe input.</li><li>Disable the button while saving, handle failure, and check mounted.</li></ul></div><div class="quiz"><script type="application/json">[{"q": "What does the validator function return when the value is valid?", "o": ["true", "null", "An empty string", "Error"], "a": 1, "e": ""}, {"q": "How do you prevent save being pressed twice while submitting?", "o": ["A message asking the user to wait", "Passing onPressed: null while saving", "Removing the button", "Using a Timer"], "a": 1, "e": ""}, {"q": "Which tool prevents typing letters in the port field?", "o": ["validator", "FilteringTextInputFormatter.digitsOnly", "obscureText", "maxLines"], "a": 1, "e": "Preventing wrong input is better than reporting it."}, {"q": "Which validation mode shows the error after the user interacts with the field?", "o": ["AutovalidateMode.disabled", "AutovalidateMode.onUserInteraction", "AutovalidateMode.always", "None"], "a": 1, "e": ""}]</script></div></main><script src="../assets/js/core.js"></script><script src="../assets/js/flutter-labs.js"></script><script src="../assets/js/lang.js"></script></body></html>
