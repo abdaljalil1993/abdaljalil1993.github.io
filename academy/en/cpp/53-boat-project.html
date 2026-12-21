@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html dir="ltr" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Project: a complete autonomous boat — C++ Visualised | The Academy</title><meta name="description" content="Everything you have learned in one project: a boat that follows waypoints on its own and returns to the launch point when the mission ends, the battery runs l"><link rel="canonical" href="https://abdaljalil1993.github.io/academy/en/cpp/53-boat-project.html"><link rel="alternate" hreflang="ar" href="https://abdaljalil1993.github.io/academy/cpp/53-boat-project.html"><link rel="alternate" hreflang="en" href="https://abdaljalil1993.github.io/academy/en/cpp/53-boat-project.html"><link rel="alternate" hreflang="x-default" href="https://abdaljalil1993.github.io/academy/cpp/53-boat-project.html"><meta property="og:type" content="article"><meta property="og:site_name" content="The Academy"><meta property="og:title" content="Project: a complete autonomous boat — C++ Visualised | The Academy"><meta property="og:description" content="Everything you have learned in one project: a boat that follows waypoints on its own and returns to the launch point when the mission ends, the battery runs l"><meta property="og:url" content="https://abdaljalil1993.github.io/academy/en/cpp/53-boat-project.html"><meta property="og:image" content="https://abdaljalil1993.github.io/academy/assets/og/cpp.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="ar_AR"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://abdaljalil1993.github.io/academy/assets/og/cpp.png"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Project: a complete autonomous boat", "description": "Everything you have learned in one project: a boat that follows waypoints on its own and returns to the launch point when the mission ends, the battery runs l", "inLanguage": "en", "url": "https://abdaljalil1993.github.io/academy/en/cpp/53-boat-project.html", "isAccessibleForFree": true, "learningResourceType": "interactive lesson", "educationalLevel": "beginner to advanced", "isPartOf": {"@type": "Course", "name": "C++ Visualized", "url": "https://abdaljalil1993.github.io/academy/en/cpp/index.html"}, "author": {"@type": "Person", "name": "Fadi Abdaljalil", "url": "https://abdaljalil1993.github.io/"}, "image": "https://abdaljalil1993.github.io/academy/assets/og/cpp.png"}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "The Academy", "item": "https://abdaljalil1993.github.io/academy/en/"}, {"@type": "ListItem", "position": 2, "name": "C++ Visualized", "item": "https://abdaljalil1993.github.io/academy/en/cpp/index.html"}, {"@type": "ListItem", "position": 3, "name": "Project: a complete autonomous boat", "item": "https://abdaljalil1993.github.io/academy/en/cpp/53-boat-project.html"}]}</script><meta name="alt-lang" content="../../cpp/53-boat-project.html"><meta content="Fadi Abdaljalil" name="author"/><meta content="#0b0f14" name="theme-color"/><link href="../assets/css/site.css" rel="stylesheet"/></head><body data-page="C53" data-root="../" data-track="cpp"><main><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">The Academy</a> › <a href="../cpp/index.html">C++ Visualized</a></nav><p class="kicker">Chapter 53 · Autonomous vehicles: the uncrewed boat</p><h1>Project: a complete autonomous boat</h1><p class="lead">Everything you have learned in one project: a boat that follows waypoints on its own and returns to the launch point when the mission ends, the battery runs low or the link is lost. Here are the structure, the wiring, the complete code and the test plan.</p><div class="box tldr"><h4>In one minute</h4><ul><li>The structure is layered: sensors, then navigation, then control, then motors, with safety watching them all.</li><li>The loop every 50 ms: read the compass and battery, check safety, compute the heading to the target, mix, send to the two motors.</li><li>Test step by step: the bench without propellers, then a tub of water, then the shore on a rope, then a short mission.</li></ul></div><div class="box idea simple"><h4>💡 The idea, simply</h4><p>Think of a small ship's crew: a sailor reads the compass and GPS, the navigator works out the heading to the next point, the helmsman turns the heading into commands for the motors, and the safety officer watches the fuel and the link and orders a return when there is danger. The code follows the same split: one function per role.</p></div><h2>1. The structure</h2><div class="tablewrap"><table class="t"><thead><tr><th>Layer</th><th>Function in the code</th><th>Learned in</th></tr></thead><tbody><tr><td>Sensors</td><td><code>gps.encode</code>, <code>readCompass</code> and <code>readBattery</code></td><td>Chapters 44 and 48</td></tr><tr><td>Navigation</td><td><code>distM</code>, <code>bearingDeg</code> and the list of points</td><td>Chapters 51 and 52</td></tr><tr><td>Control</td><td><code>wrap180</code>, PID and <code>mix</code></td><td>Chapters 46 and 50</td></tr><tr><td>Motors</td><td><code>setMotors</code>: from −1..1 to 1100..1900 µs</td><td>Chapter 47</td></tr><tr><td>Security</td><td><code>safety</code>: battery, GPS and link</td><td>Chapter 48</td></tr><tr><td>Timing</td><td>A fixed loop every 50 ms</td><td>Chapter 43</td></tr><tr><td>Link</td><td>A web page on a Wi-Fi network created by the boat</td><td>This chapter</td></tr></tbody></table></div><h2>2. The state machine</h2><div class="tablewrap"><table class="t"><thead><tr><th>Case</th><th>Motors</th><th>Moves to</th></tr></thead><tbody><tr><td>DISARMED</td><td>Stopped</td><td>MISSION via the START button if GPS is good, points exist and the battery is sufficient</td></tr><tr><td>MISSION</td><td>Follow the points</td><td>RETURN after the last point, on a weak battery, or with no contact for 5 seconds</td></tr><tr><td>RETURN</td><td>Head for the launch point</td><td>HOLD on arrival</td></tr><tr><td>HOLD</td><td>Stopped</td><td>MISSION via the START button, or DISARMED via the STOP button</td></tr><tr><td>Any active state</td><td>—</td><td>HOLD immediately if GPS is lost or the battery is critical</td></tr></tbody></table></div><h2>3. Wiring</h2><div class="tablewrap"><table class="t"><thead><tr><th>From</th><th>To ESP32</th><th>Note</th></tr></thead><tbody><tr><td>GPS TX</td><td>GPIO16</td><td>GPS RX to GPIO17. Power 5 V or 3.3 V depending on the module</td></tr><tr><td>Compass SDA and SCL</td><td>GPIO21 and GPIO22</td><td>On a mast away from the motors</td></tr><tr><td>Left ESC signal</td><td>GPIO18</td><td>With the ground connected</td></tr><tr><td>Right ESC signal</td><td>GPIO19</td><td>With the ground connected</td></tr><tr><td>Battery voltage divider</td><td>GPIO34</td><td>100 kΩ from positive and 27 kΩ to ground</td></tr><tr><td>5 V BEC</td><td>5V or VIN pin</td><td>All grounds common</td></tr></tbody></table></div><h2>4. The complete code</h2><p>Install the three libraries from the Arduino Library Manager: TinyGPSPlus, QMC5883LCompass and ESP32Servo. Connect your phone to the <code>boat-esp32</code> network and open <code>192.168.4.1</code>.</p><div class="box warn"><h4>This code is a starting point</h4><p>It was written to be clear and complete, but it has not been tried on a real boat. Adjust the pins and values for your parts, and follow the test plan below step by step. And remember that Wi-Fi range is only tens of metres; for longer distances you need a telemetry radio.</p></div><div class="code" dir="ltr">// Autonomous boat — ESP32, two bidirectional ESCs, GPS, QMC5883L compass.
+// Libraries: TinyGPSPlus, QMC5883LCompass, ESP32Servo (Arduino Library Manager).
+// A starting point: test every part on the bench, without propellers, before the water.
+#include &lt;Arduino.h&gt;
+#include &lt;WiFi.h&gt;
+#include &lt;WebServer.h&gt;
+#include &lt;Wire.h&gt;
+#include &lt;TinyGPS++.h&gt;
+#include &lt;QMC5883LCompass.h&gt;
+#include &lt;ESP32Servo.h&gt;
+
+// ----------------------------------------------------------- settings
+constexpr int   PIN_GPS_RX = 16, PIN_GPS_TX = 17;   // GPS TX -&gt; 16, GPS RX &lt;- 17
+constexpr int   PIN_ESC_L = 18, PIN_ESC_R = 19;
+constexpr int   PIN_BAT = 34;                       // battery divider 100k / 27k
+constexpr float DECLINATION = 0.0f;                 // degrees, east positive: set yours
+constexpr float ACCEPT_M = 6.0f;                    // waypoint acceptance radius
+constexpr float KP = 0.02f, KD = 0.004f;            // heading controller
+constexpr float CELL_RTL = 3.5f, CELL_STOP = 3.3f;  // volts per cell, 3S pack
+constexpr uint32_t LINK_TIMEOUT_MS = 5000;          // no phone contact -&gt; go home
+constexpr uint32_t PERIOD_US = 50000;               // control loop: 20 Hz
+
+// ----------------------------------------------------------- types and maths
+struct Geo { double lat, lon; };
+enum class Mode { Disarmed, Mission, ReturnHome, Hold };
+const char* modeName(Mode m) {
+    switch (m) { case Mode::Mission: return "MISSION"; case Mode::ReturnHome: return "RETURN";
+                 case Mode::Hold: return "HOLD"; default: return "DISARMED"; }
+}
+float wrap180(float a) { a = fmodf(a + 180.0f, 360.0f); if (a &lt; 0) a += 360.0f; return a - 180.0f; }
+float wrap360(float a) { a = fmodf(a, 360.0f); return a &lt; 0 ? a + 360.0f : a; }
+
+void offsets(Geo a, Geo b, double&amp; n, double&amp; e) {
+    const double R = 6371000.0, D = PI / 180.0;
+    n = (b.lat - a.lat) * D * R;
+    e = (b.lon - a.lon) * D * R * cos((a.lat + b.lat) / 2 * D);
+}
+double distM(Geo a, Geo b) { double n, e; offsets(a, b, n, e); return sqrt(n * n + e * e); }
+float bearingDeg(Geo a, Geo b) { double n, e; offsets(a, b, n, e); return wrap360(atan2(e, n) * 180.0 / PI); }
+
+// ----------------------------------------------------------- state
+TinyGPSPlus gps;
+QMC5883LCompass compass;
+Servo escL, escR;
+WebServer web(80);
+
+Mode mode = Mode::Disarmed;
+Geo home{0, 0};
+bool homeSet = false;
+Geo wps[16];
+int wpCount = 0, wpIdx = 0;
+uint32_t lastContact = 0;
+float heading = 0, prevErr = 0, cellV = 4.2f;
+
+// ----------------------------------------------------------- motors
+void setMotors(float l, float r) {                  // -1..1, bidirectional ESCs: 1500 us = stop
+    escL.writeMicroseconds(1500 + (int)(constrain(l, -1.0f, 1.0f) * 400));
+    escR.writeMicroseconds(1500 + (int)(constrain(r, -1.0f, 1.0f) * 400));
+}
+void mix(float base, float turn, float&amp; l, float&amp; r) {
+    l = base + turn; r = base - turn;
+    float ex = max(l, r) - 1.0f;
+    if (ex &gt; 0) { l -= ex; r -= ex; }
+}
+
+// ----------------------------------------------------------- sensors
+bool gpsOk() { return gps.location.isValid() &amp;&amp; gps.location.age() &lt; 2000 &amp;&amp; gps.satellites.value() &gt;= 6; }
+Geo here() { return {gps.location.lat(), gps.location.lng()}; }
+void readCompass() { compass.read(); heading = wrap360(compass.getAzimuth() + DECLINATION); }
+void readBattery() {
+    float pack = analogReadMilliVolts(PIN_BAT) / 1000.0f * (100.0f + 27.0f) / 27.0f;
+    cellV = 0.9f * cellV + 0.1f * (pack / 3);       // smooth: the voltage dips under load
+}
+
+// ----------------------------------------------------------- web control (phone on the boat's Wi-Fi)
+const char PAGE[] PROGMEM = R"HTML(&lt;!doctype html&gt;&lt;meta name=viewport content="width=device-width"&gt;
+&lt;h3&gt;Boat&lt;/h3&gt;&lt;pre id=s&gt;...&lt;/pre&gt;
+&lt;p&gt;&lt;input id=la placeholder=lat&gt; &lt;input id=lo placeholder=lon&gt; &lt;button onclick="go('/wp?lat='+la.value+'&amp;lon='+lo.value)"&gt;Add waypoint&lt;/button&gt;
+&lt;p&gt;&lt;button onclick="go('/here')"&gt;Waypoint = my boat position&lt;/button&gt; &lt;button onclick="go('/clear')"&gt;Clear&lt;/button&gt;
+&lt;p&gt;&lt;button onclick="go('/start')"&gt;START&lt;/button&gt; &lt;button onclick="go('/home')"&gt;RETURN&lt;/button&gt; &lt;button onclick="go('/stop')"&gt;STOP&lt;/button&gt;
+&lt;script&gt;function go(u){fetch(u)}setInterval(()=&gt;fetch('/status').then(r=&gt;r.text()).then(t=&gt;s.textContent=t),1000)&lt;/script&gt;)HTML";
+
+void handleStatus() {                               // the page asks every second: this is our heartbeat
+    lastContact = millis();
+    char b[220];
+    snprintf(b, sizeof b, "mode=%s gps=%s sats=%d\nheading=%.0f cell=%.2fV\nwp=%d/%d",
+             modeName(mode), gpsOk() ? "ok" : "NO", (int)gps.satellites.value(), heading, cellV, wpIdx, wpCount);
+    web.send(200, "text/plain", b);
+}
+void setupWeb() {
+    WiFi.softAP("boat-esp32", "change-me-123");     // the phone joins this network, page at 192.168.4.1
+    web.on("/", [] { web.send_P(200, "text/html", PAGE); });
+    web.on("/status", handleStatus);
+    web.on("/wp", [] {
+        if (wpCount &lt; 16) wps[wpCount++] = {web.arg("lat").toDouble(), web.arg("lon").toDouble()};
+        web.send(200, "text/plain", "ok");
+    });
+    web.on("/here", [] { if (gpsOk() &amp;&amp; wpCount &lt; 16) wps[wpCount++] = here(); web.send(200, "text/plain", "ok"); });
+    web.on("/clear", [] { if (mode == Mode::Disarmed || mode == Mode::Hold) { wpCount = 0; wpIdx = 0; } web.send(200, "text/plain", "ok"); });
+    web.on("/start", [] {
+        bool ok = (mode == Mode::Disarmed || mode == Mode::Hold) &amp;&amp; gpsOk() &amp;&amp; wpCount &gt; 0 &amp;&amp; cellV &gt; CELL_RTL;
+        if (ok) { home = here(); homeSet = true; wpIdx = 0; prevErr = 0; lastContact = millis(); mode = Mode::Mission; }
+        web.send(200, "text/plain", ok ? "started" : "refused: check GPS, waypoints and battery");
+    });
+    web.on("/home", [] { if (homeSet &amp;&amp; mode != Mode::Disarmed) mode = Mode::ReturnHome; web.send(200, "text/plain", "ok"); });
+    web.on("/stop", [] { mode = Mode::Disarmed; setMotors(0, 0); web.send(200, "text/plain", "stopped"); });
+    web.begin();
+}
+
+// ----------------------------------------------------------- safety and control
+void safety() {
+    bool active = mode == Mode::Mission || mode == Mode::ReturnHome;
+    if (!active) return;
+    if (cellV &lt; CELL_STOP || !gpsOk()) { mode = Mode::Hold; return; }      // cannot navigate: stop
+    if (mode == Mode::Mission &amp;&amp; (cellV &lt; CELL_RTL || millis() - lastContact &gt; LINK_TIMEOUT_MS))
+        mode = Mode::ReturnHome;
+}
+
+void control() {
+    if (mode != Mode::Mission &amp;&amp; mode != Mode::ReturnHome) { setMotors(0, 0); return; }
+    Geo target = mode == Mode::Mission ? wps[wpIdx] : home;
+    double d = distM(here(), target);
+    if (d &lt; ACCEPT_M) {
+        if (mode == Mode::Mission &amp;&amp; ++wpIdx &lt; wpCount) return;            // next waypoint
+        mode = mode == Mode::Mission ? Mode::ReturnHome : Mode::Hold;      // last one done, or home reached
+        return;
+    }
+    float err = wrap180(bearingDeg(here(), target) - heading);
+    float dErr = (err - prevErr) / (PERIOD_US / 1e6f);
+    prevErr = err;
+    float turn = constrain(KP * err + KD * dErr, -1.0f, 1.0f);
+    float base = 0.8f;
+    if (d &lt; 15) base = 0.35f + 0.45f * d / 15;                             // slower near the target
+    if (fabsf(err) &gt; 60) base = 0.1f;                                      // big error: turn first
+    float l, r;
+    mix(base, turn, l, r);
+    setMotors(l, r);
+}
+
+// ----------------------------------------------------------- setup and the fixed-rate loop
+uint32_t nextUs;
+
+void setup() {
+    Serial.begin(115200);
+    Serial2.begin(9600, SERIAL_8N1, PIN_GPS_RX, PIN_GPS_TX);
+    Wire.begin();
+    compass.init();                                   // run the library's calibration sketch once and
+                                                      // paste its offsets here with compass.setCalibration...
+    escL.attach(PIN_ESC_L, 1100, 1900);
+    escR.attach(PIN_ESC_R, 1100, 1900);
+    setMotors(0, 0);
+    delay(3000);                                      // let the ESCs arm at neutral
+    setupWeb();
+    nextUs = micros() + PERIOD_US;
+}
+
+void loop() {
+    while (Serial2.available()) gps.encode(Serial2.read());
+    web.handleClient();
+
+    if ((int32_t)(micros() - nextUs) &lt; 0) return;    // not yet time for the next control cycle
+    nextUs += PERIOD_US;
+
+    readCompass();
+    readBattery();
+    safety();
+    control();
+}
+</div><h2>5. The test plan</h2><ol class="stp"><li><b>The bench without propellers</b><div>Check the GPS, compass and battery readings on the status page.</div></li><li><b>Motor direction</b><div>Request a positive turn temporarily in the code: the left motor should speed up. And check that positive thrust pushes forward.</div></li><li><b>Compass calibration</b><div>Run the library's calibration example, turn the boat in every direction, and copy the values.</div></li><li><b>Safety on the bench</b><div>Start a mission, then close the page: does the state switch to RETURN after 5 seconds?</div></li><li><b>A tub of water</b><div>Sealing, buoyancy and balance, and the motors running in water.</div></li><li><b>The shore with a rope</b><div>One nearby point, with the boat tied to a long light rope.</div></li><li><b>A short mission</b><div>Three points you can all see, in calm water, with you ready on the STOP button.</div></li></ol><h2>Lab: the full simulation</h2><div data-lab="vh_boatsim"></div><div class="missions" data-lab="vh_boatsim"><script type="application/json">[{"t": "Complete the whole mission without emergencies", "c": "s.full"}, {"t": "Cut the link and follow the return to the launch point", "c": "s.rtlLink&&s.home"}, {"t": "Drain the battery to trigger the return", "c": "s.rtlBat"}]</script></div><h2>Lab: write the boat's brain (real compiler)</h2><p>Here you write the guidance function itself, and test it on a simulated boat before putting it on the real one.</p><div data-lab="cppide" data-preset="vhboat"></div><h3>📖 Terms in this chapter</h3><div class="tablewrap"><table class="t"><thead><tr><th>Term</th><th>What it simply means</th></tr></thead><tbody><tr><td>PROGMEM</td><td>Storing constant text in program memory instead of RAM</td></tr><tr><td>Access point</td><td>A Wi-Fi network created by the ESP32 itself for the phone to join</td></tr><tr><td>HOLD</td><td>A safe stopped state after arriving or on a fault</td></tr></tbody></table></div><div class="box warn"><h4>⚠ Common mistakes and how to avoid them</h4><div class="pf"><b>Running the mission without calibrating the compass</b><p>The boat draws arcs and never arrives. Calibrate it first.</p></div><div class="pf"><b>A slow web.handleClient loop</b><p>Do not put long operations in the page handlers; the fixed loop is waiting.</p></div><div class="pf"><b>Relying on Wi-Fi over long distances</b><p>The boat will return when the link is lost, but for longer missions use a telemetry radio.</p></div></div><div class="box learn"><h4>Summary</h4><ul><li>Clear layers: sensor, navigation, control, motors, safety.</li><li>A state machine that protects the boat at every moment.</li><li>Test step by step, and without propellers first.</li></ul></div><div class="quiz"><script type="application/json">[{"q": "The boat is in MISSION and the link is lost for 5 seconds. The next state:", "o": ["DISARMED", "RETURN", "MISSION", "HOLD"], "a": 1, "e": ""}, {"q": "GPS is lost during the mission. The safe action in this code:", "o": ["Return", "HOLD and stop", "Carry on", "Restart"], "a": 1, "e": "It cannot return without knowing its position."}, {"q": "The first step in testing:", "o": ["A full mission", "The bench without propellers", "The shore", "The open sea"], "a": 1, "e": ""}]</script></div></main><script src="../assets/js/core.js"></script><script src="../assets/js/cpp-data.js"></script><script src="../assets/js/cpp-interp.js"></script><script src="../assets/js/cpp-viz.js"></script><script src="../assets/js/cpp-conc.js"></script><script src="../assets/js/cpp-vehicle.js"></script><script src="../assets/js/lang.js"></script></body></html>
