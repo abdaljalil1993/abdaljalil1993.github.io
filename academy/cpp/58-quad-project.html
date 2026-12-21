@@ -1,0 +1,111 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>المشروع: طائرة رباعية متوازنة — C++ مرئياً | الأكاديمية</title><link rel="alternate" hreflang="ar" href="https://abdaljalil1993.github.io/academy/cpp/58-quad-project.html"><link rel="alternate" hreflang="en" href="https://abdaljalil1993.github.io/academy/en/cpp/58-quad-project.html"><link rel="alternate" hreflang="x-default" href="https://abdaljalil1993.github.io/academy/cpp/58-quad-project.html"><meta name="alt-lang" content="../en/cpp/58-quad-project.html"><meta name="description" content="المشروع الختامي للمسار: طائرة رباعية متوازنة. طريقان صادقان: الأول تطير به فعلاً، بلوحة طيران جاهزة وكودك بـ C++ يقودها. والثاني تتعلم به كل سطر، بكودك الخاص "><link rel="canonical" href="https://abdaljalil1993.github.io/academy/cpp/58-quad-project.html"><meta property="og:type" content="article"><meta property="og:site_name" content="الأكاديمية"><meta property="og:title" content="المشروع: طائرة رباعية متوازنة — C++ مرئياً | الأكاديمية"><meta property="og:description" content="المشروع الختامي للمسار: طائرة رباعية متوازنة. طريقان صادقان: الأول تطير به فعلاً، بلوحة طيران جاهزة وكودك بـ C++ يقودها. والثاني تتعلم به كل سطر، بكودك الخاص "><meta property="og:url" content="https://abdaljalil1993.github.io/academy/cpp/58-quad-project.html"><meta property="og:image" content="https://abdaljalil1993.github.io/academy/assets/og/cpp.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="ar_AR"><meta property="og:locale:alternate" content="en_US"><meta name="author" content="Fadi Abdaljalil"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://abdaljalil1993.github.io/academy/assets/og/cpp.png"><meta name="theme-color" content="#0b0f14"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "المشروع: طائرة رباعية متوازنة", "description": "المشروع الختامي للمسار: طائرة رباعية متوازنة. طريقان صادقان: الأول تطير به فعلاً، بلوحة طيران جاهزة وكودك بـ C++ يقودها. والثاني تتعلم به كل سطر، بكودك الخاص ", "inLanguage": "ar", "url": "https://abdaljalil1993.github.io/academy/cpp/58-quad-project.html", "isAccessibleForFree": true, "learningResourceType": "interactive lesson", "educationalLevel": "beginner to advanced", "isPartOf": {"@type": "Course", "name": "C++ مرئياً", "url": "https://abdaljalil1993.github.io/academy/cpp/index.html"}, "author": {"@type": "Person", "name": "Fadi Abdaljalil"}, "image": "https://abdaljalil1993.github.io/academy/assets/og/cpp.png"}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "الأكاديمية", "item": "https://abdaljalil1993.github.io/academy/"}, {"@type": "ListItem", "position": 2, "name": "C++ مرئياً", "item": "https://abdaljalil1993.github.io/academy/cpp/index.html"}, {"@type": "ListItem", "position": 3, "name": "المشروع: طائرة رباعية متوازنة", "item": "https://abdaljalil1993.github.io/academy/cpp/58-quad-project.html"}]}</script><link rel="stylesheet" href="../assets/css/site.css"></head><body data-root="../" data-page="C58" data-track="cpp"><main><nav class="crumbs" aria-label="مسار التنقل"><a href="../index.html">الأكاديمية</a> › <a href="../cpp/index.html">C++ مرئياً</a></nav><p class="kicker">الفصل 58 · المركبات الذاتية: الطائرة رباعية المراوح</p><h1>المشروع: طائرة رباعية متوازنة</h1><p class="lead">المشروع الختامي للمسار: طائرة رباعية متوازنة. طريقان صادقان: الأول تطير به فعلاً، بلوحة طيران جاهزة وكودك بـ <bdi>C++</bdi> يقودها. والثاني تتعلم به كل سطر، بكودك الخاص على منصة اختبار مقيدة.</p><div class="box tldr"><h4>بدقيقة واحدة</h4><ul><li>الطريق أ للطيران الحقيقي: لوحة طيران ببرنامج مجرب مثل <bdi>PX4</bdi> أو <bdi>ArduPilot</bdi>، وكودك بـ <bdi>C++</bdi> على حاسوب مرافق يرسل الأوامر عبر <bdi>MAVLink</bdi>.</li><li>الطريق ب للتعلم العميق: كودك الكامل على <bdi>ESP32</bdi> يوازن الطائرة وهي مقيدة على منصة، ولا يطير حراً.</li><li>في الطريقين: بلا مراوح أولاً، وتحقق من اتجاه كل محرك وإشارة كل محور، ثم المنصة، ثم الحبل.</li></ul></div><div class="box idea simple"><h4>💡 الفكرة ببساطة</h4><p>من يتعلم صناعة السيارات لا يقود أول محرك صنعه على الطريق السريع. يركّبه على منصة اختبار، ويشغّله ويقيسه، بينما يتنقل بسيارة مجربة. الطريقان معاً يعلّمانك أكثر من أحدهما وحده.</p></div><h2>الطريق أ: لوحة طيران جاهزة وكودك فوقها</h2><div class="tablewrap"><table class="t"><thead><tr><th>القطعة</th><th>الدور</th></tr></thead><tbody><tr><td>هيكل رباعي مع 4 محركات و 4 منظمات سرعة</td><td>الأساس الميكانيكي</td></tr><tr><td>لوحة طيران ببرنامج <bdi>PX4</bdi> أو <bdi>ArduPilot</bdi></td><td>التوازن والملاحة والأمان: مجربة على آلاف الطائرات</td></tr><tr><td><bdi>GPS</bdi> مع بوصلة، وجهاز تحكم يدوي ومستقبل</td><td>الموقع والتحكم اليدوي دائماً</td></tr><tr><td>حاسوب مرافق مثل <bdi>Raspberry Pi</bdi></td><td>يشغّل كودك بـ <bdi>C++</bdi> مع <bdi>MAVSDK</bdi>: مهام، وكاميرا، وقرارات</td></tr><tr><td>بطارية <bdi>LiPo</bdi> مناسبة وشاحن توازن</td><td>الطاقة</td></tr></tbody></table></div><p>كودك يقرر «ماذا» تفعل الطائرة: أقلع، اذهب إلى هنا، صوّر، عُد. والطيار الآلي يقرر «كيف» تبقى متوازنة. وهذا نفسه الكود الذي جربته في المحاكاة في الفصل 56، يعمل على الطائرة الحقيقية بتغيير عنوان الاتصال، مع إجراءات أمان الطيران الحقيقي.</p><h2>الطريق ب: متحكمك الخاص على منصة اختبار</h2><div class="box warn"><h4>هذا الكود لمنصة اختبار فقط</h4><p>الطائرة مربوطة بإحكام إلى منصة أو حامل دوار، والمراوح بعيدة عن اليدين، ونظارات واقية. الكود لم يُجرَّب على عتاد حقيقي، ويحتاج تعديل الإشارات والأطراف لقطعك. لا تطِر به حراً.</p></div><h3>التوصيل</h3><div class="tablewrap"><table class="t"><thead><tr><th>من</th><th>إلى <bdi>ESP32</bdi></th></tr></thead><tbody><tr><td><bdi>MPU-6050 SDA</bdi> و <bdi>SCL</bdi></td><td><bdi>GPIO21</bdi> و <bdi>GPIO22</bdi></td></tr><tr><td>منظمات السرعة <bdi>FL</bdi> و <bdi>FR</bdi> و <bdi>RL</bdi> و <bdi>RR</bdi></td><td><bdi>GPIO25</bdi> و <bdi>GPIO26</bdi> و <bdi>GPIO27</bdi> و <bdi>GPIO14</bdi></td></tr><tr><td>أرضي المنظمات و <bdi>BEC</bdi></td><td><bdi>GND</bdi> مشترك</td></tr></tbody></table></div><h3>الكود الكامل</h3><div class="code" dir="ltr"><bdi>// Minimal quad stabiliser for a TEST RIG</bdi> (<bdi>frame tied down or on a gimbal</bdi>) — <bdi>ESP32 + MPU-6050 + 4 ESCs</bdi>.
+<bdi>// Learning code: no GPS, no barometer, no RC receiver. Commands come over the USB serial monitor</bdi>.
+<bdi>// NEVER fly it freely. For free flight use a ready flight controller firmware</bdi> (<bdi>path A</bdi>).
+#include &lt;<bdi>Arduino.h</bdi>&gt;
+#include &lt;<bdi>Wire.h</bdi>&gt;
+#include &lt;<bdi>ESP32Servo.h</bdi>&gt;
+
+<bdi>constexpr int PIN_FL = 25, PIN_FR = 26, PIN_RL = 27, PIN_RR = 14</bdi>;
+<bdi>constexpr uint8_t MPU = 0x68</bdi>;
+<bdi>constexpr uint32_t PERIOD_US = 2000</bdi>;                 <bdi>// 500 Hz</bdi>
+<bdi>constexpr float DT = PERIOD_US / 1e6f</bdi>;
+
+<bdi>Servo esc</bdi>[4];
+<bdi>float gyroBias</bdi>[3] = {0, 0, 0};
+<bdi>float roll = 0, pitch = 0</bdi>;                           <bdi>// estimated angles, degrees</bdi>
+<bdi>bool armed = false</bdi>;
+<bdi>float throttle = 0, rollSp = 0, pitchSp = 0</bdi>;         <bdi>// from the serial commands</bdi>
+
+<bdi>struct RatePI</bdi> {
+    <bdi>float kp, ki, integral = 0</bdi>;
+    <bdi>float update</bdi>(<bdi>float sp, float meas</bdi>) {
+        <bdi>float e = sp - meas, u =</bdi> (<bdi>kp</bdi> * <bdi>e + ki</bdi> * <bdi>integral</bdi>) <bdi>/ 1000, o = constrain</bdi>(<bdi>u, -0.4f, 0.4f</bdi>);
+        <bdi>if</bdi> (<bdi>o == u</bdi>) <bdi>integral += e</bdi> * <bdi>DT</bdi>;
+        <bdi>return o</bdi>;
+    }
+} <bdi>rollPI</bdi>{8, 30}, <bdi>pitchPI</bdi>{8, 30}, <bdi>yawPI</bdi>{6, 10};
+<bdi>constexpr float K_ANGLE = 6</bdi>;
+
+<bdi>int16_t rd16</bdi>() { <bdi>return</bdi> (<bdi>Wire.read</bdi>() &lt;&lt; 8) | <bdi>Wire.read</bdi>(); }
+<bdi>void readImu</bdi>(<bdi>float a</bdi>[3], <bdi>float g</bdi>[3]) {
+    <bdi>Wire.beginTransmission</bdi>(<bdi>MPU</bdi>); <bdi>Wire.write</bdi>(<bdi>0x3B</bdi>); <bdi>Wire.endTransmission</bdi>(<bdi>false</bdi>);
+    <bdi>Wire.requestFrom</bdi>(<bdi>MPU</bdi>, (<bdi>uint8_t</bdi>)14);
+    <bdi>for</bdi> (<bdi>int i = 0</bdi>; <bdi>i</bdi> &lt; 3; <bdi>i++</bdi>) <bdi>a</bdi>[<bdi>i</bdi>] <bdi>= rd16</bdi>() <bdi>/ 16384.0f</bdi>;       <bdi>// g, +-2 g range</bdi>
+    <bdi>rd16</bdi>();                                                     <bdi>// temperature</bdi>
+    <bdi>for</bdi> (<bdi>int i = 0</bdi>; <bdi>i</bdi> &lt; 3; <bdi>i++</bdi>) <bdi>g</bdi>[<bdi>i</bdi>] <bdi>= rd16</bdi>() <bdi>/ 65.5f</bdi>;          <bdi>// deg/s, +-500 deg/s range</bdi>
+}
+
+<bdi>void writeMotors</bdi>(<bdi>const float m</bdi>[4]) {
+    <bdi>for</bdi> (<bdi>int i = 0</bdi>; <bdi>i</bdi> &lt; 4; <bdi>i++</bdi>) <bdi>esc</bdi>[<bdi>i</bdi>].<bdi>writeMicroseconds</bdi>(1000 + (<bdi>int</bdi>)(<bdi>constrain</bdi>(<bdi>m</bdi>[<bdi>i</bdi>], <bdi>0.0f, 1.0f</bdi>) * 1000));
+}
+<bdi>void stopMotors</bdi>() { <bdi>const float z</bdi>[4] = {0, 0, 0, 0}; <bdi>writeMotors</bdi>(<bdi>z</bdi>); }
+
+<bdi>void mix</bdi>(<bdi>float T, float r, float p, float y, float m</bdi>[4]) {
+    <bdi>m</bdi>[0] <bdi>= T + r + p - y</bdi>; <bdi>m</bdi>[1] <bdi>= T - r + p + y</bdi>; <bdi>m</bdi>[2] <bdi>= T + r - p + y</bdi>; <bdi>m</bdi>[3] <bdi>= T - r - p - y</bdi>;
+    <bdi>float hi = max</bdi>(<bdi>max</bdi>(<bdi>m</bdi>[0], <bdi>m</bdi>[1]), <bdi>max</bdi>(<bdi>m</bdi>[2], <bdi>m</bdi>[3])), <bdi>lo = min</bdi>(<bdi>min</bdi>(<bdi>m</bdi>[0], <bdi>m</bdi>[1]), <bdi>min</bdi>(<bdi>m</bdi>[2], <bdi>m</bdi>[3]));
+    <bdi>float s = hi</bdi> &gt; 1 ? <bdi>1 - hi </bdi>: (<bdi>lo</bdi> &lt; 0 ? <bdi>-lo : 0</bdi>);
+    <bdi>for</bdi> (<bdi>int i = 0</bdi>; <bdi>i</bdi> &lt; 4; <bdi>i++</bdi>) <bdi>m</bdi>[<bdi>i</bdi>] <bdi>= constrain</bdi>(<bdi>m</bdi>[<bdi>i</bdi>] <bdi>+ s, 0.0f, 1.0f</bdi>);
+}
+
+<bdi>void readCommands</bdi>() {                                <bdi>// a = arm, d = disarm, t40 = throttle 40%, r10 / p-5 = angles</bdi>
+    <bdi>while</bdi> (<bdi>Serial.available</bdi>()) {
+        <bdi>char c = Serial.read</bdi>();
+        <bdi>if</bdi> (<bdi>c ==</bdi> '<bdi>a</bdi>' &amp;&amp; <bdi>throttle</bdi> &lt; <bdi>0.05f</bdi> &amp;&amp; <bdi>fabsf</bdi>(<bdi>roll</bdi>) &lt; 15 &amp;&amp; <bdi>fabsf</bdi>(<bdi>pitch</bdi>) &lt; 15) {
+            <bdi>armed = true</bdi>; <bdi>rollPI.integral = pitchPI.integral = yawPI.integral = 0</bdi>; <bdi>Serial.println</bdi>("<bdi>ARMED</bdi>");
+        }
+        <bdi>else if</bdi> (<bdi>c ==</bdi> '<bdi>d</bdi>') { <bdi>armed = false</bdi>; <bdi>stopMotors</bdi>(); <bdi>Serial.println</bdi>("<bdi>DISARMED</bdi>"); }
+        <bdi>else if</bdi> (<bdi>c ==</bdi> '<bdi>t</bdi>') <bdi>throttle = constrain</bdi>(<bdi>Serial.parseFloat</bdi>() <bdi>/ 100, 0.0f, 0.7f</bdi>);   <bdi>// capped at 70% on the rig</bdi>
+        <bdi>else if</bdi> (<bdi>c ==</bdi> '<bdi>r</bdi>') <bdi>rollSp = constrain</bdi>(<bdi>Serial.parseFloat</bdi>(), <bdi>-20.0f, 20.0f</bdi>);
+        <bdi>else if</bdi> (<bdi>c ==</bdi> '<bdi>p</bdi>') <bdi>pitchSp = constrain</bdi>(<bdi>Serial.parseFloat</bdi>(), <bdi>-20.0f, 20.0f</bdi>);
+    }
+}
+
+<bdi>uint32_t nextUs</bdi>;
+
+<bdi>void setup</bdi>() {
+    <bdi>Serial.begin</bdi>(115200);
+    <bdi>Serial.setTimeout</bdi>(5);
+    <bdi>Wire.begin</bdi>(); <bdi>Wire.setClock</bdi>(400000);
+    <bdi>Wire.beginTransmission</bdi>(<bdi>MPU</bdi>); <bdi>Wire.write</bdi>(<bdi>0x6B</bdi>); <bdi>Wire.write</bdi>(0); <bdi>Wire.endTransmission</bdi>();   <bdi>// wake up</bdi>
+    <bdi>Wire.beginTransmission</bdi>(<bdi>MPU</bdi>); <bdi>Wire.write</bdi>(<bdi>0x1B</bdi>); <bdi>Wire.write</bdi>(<bdi>0x08</bdi>); <bdi>Wire.endTransmission</bdi>(); <bdi>// gyro +-500 deg/s</bdi>
+    <bdi>Wire.beginTransmission</bdi>(<bdi>MPU</bdi>); <bdi>Wire.write</bdi>(<bdi>0x1A</bdi>); <bdi>Wire.write</bdi>(<bdi>0x03</bdi>); <bdi>Wire.endTransmission</bdi>(); <bdi>// on-chip low-pass ~44 Hz</bdi>
+    <bdi>const int pins</bdi>[4] = {<bdi>PIN_FL, PIN_FR, PIN_RL, PIN_RR</bdi>};
+    <bdi>for</bdi> (<bdi>int i = 0</bdi>; <bdi>i</bdi> &lt; 4; <bdi>i++</bdi>) <bdi>esc</bdi>[<bdi>i</bdi>].<bdi>attach</bdi>(<bdi>pins</bdi>[<bdi>i</bdi>], 1000, 2000);
+    <bdi>stopMotors</bdi>();
+    <bdi>delay</bdi>(3000);                                     <bdi>// ESCs arm at minimum throttle</bdi>
+    <bdi>float a</bdi>[3], <bdi>g</bdi>[3];                                <bdi>// gyro calibration: the frame MUST be still</bdi>
+    <bdi>for</bdi> (<bdi>int n = 0</bdi>; <bdi>n</bdi> &lt; 1000; <bdi>n++</bdi>) { <bdi>readImu</bdi>(<bdi>a, g</bdi>); <bdi>for</bdi> (<bdi>int i = 0</bdi>; <bdi>i</bdi> &lt; 3; <bdi>i++</bdi>) <bdi>gyroBias</bdi>[<bdi>i</bdi>] <bdi>+= g</bdi>[<bdi>i</bdi>] / 1000; <bdi>delay</bdi>(2); }
+    <bdi>Serial.println</bdi>("<bdi>ready: send</bdi> '<bdi>a</bdi>' <bdi>to arm</bdi>, '<bdi>d</bdi>' <bdi>to disarm, t30 for 30% throttle</bdi>");
+    <bdi>nextUs = micros</bdi>() <bdi>+ PERIOD_US</bdi>;
+}
+
+<bdi>void loop</bdi>() {
+    <bdi>if</bdi> ((<bdi>int32_t</bdi>)(<bdi>micros</bdi>() <bdi>- nextUs</bdi>) &lt; 0) <bdi>return</bdi>;
+    <bdi>nextUs += PERIOD_US</bdi>;
+
+    <bdi>float a</bdi>[3], <bdi>g</bdi>[3];
+    <bdi>readImu</bdi>(<bdi>a, g</bdi>);
+    <bdi>for</bdi> (<bdi>int i = 0</bdi>; <bdi>i</bdi> &lt; 3; <bdi>i++</bdi>) <bdi>g</bdi>[<bdi>i</bdi>] <bdi>-= gyroBias</bdi>[<bdi>i</bdi>];
+    <bdi>// complementary filter</bdi> (<bdi>chapter 45</bdi>). <bdi>Check the signs on YOUR board: tilt it by hand and watch</bdi>.
+    <bdi>float accRoll = atan2f</bdi>(<bdi>a</bdi>[1], <bdi>a</bdi>[2]) * <bdi>57.2958f, accPitch = atan2f</bdi>(<bdi>-a</bdi>[0], <bdi>a</bdi>[2]) * <bdi>57.2958f</bdi>;
+    <bdi>roll</bdi>  <bdi>= 0.998f</bdi> * (<bdi>roll</bdi>  <bdi>+ g</bdi>[0] * <bdi>DT</bdi>) <bdi>+ 0.002f</bdi> * <bdi>accRoll</bdi>;
+    <bdi>pitch = 0.998f</bdi> * (<bdi>pitch + g</bdi>[1] * <bdi>DT</bdi>) <bdi>+ 0.002f</bdi> * <bdi>accPitch</bdi>;
+
+    <bdi>readCommands</bdi>();
+    <bdi>if</bdi> (!<bdi>armed</bdi> || <bdi>throttle</bdi> &lt; <bdi>0.05f</bdi>) {
+        <bdi>rollPI.integral = pitchPI.integral = yawPI.integral = 0</bdi>;
+        <bdi>stopMotors</bdi>();
+        <bdi>return</bdi>;
+    }
+    <bdi>if</bdi> (<bdi>fabsf</bdi>(<bdi>roll</bdi>) &gt; 45 || <bdi>fabsf</bdi>(<bdi>pitch</bdi>) &gt; 45) {     <bdi>// crash detection: stop at once</bdi>
+        <bdi>armed = false</bdi>; <bdi>stopMotors</bdi>(); <bdi>Serial.println</bdi>("<bdi>TILT</bdi> &gt; <bdi>45: DISARMED</bdi>");
+        <bdi>return</bdi>;
+    }
+    <bdi>float r = rollPI.update</bdi>(<bdi>constrain</bdi>(<bdi>K_ANGLE</bdi> * (<bdi>rollSp - roll</bdi>), <bdi>-200.0f, 200.0f</bdi>), <bdi>g</bdi>[0]);
+    <bdi>float p = pitchPI.update</bdi>(<bdi>constrain</bdi>(<bdi>K_ANGLE</bdi> * (<bdi>pitchSp - pitch</bdi>), <bdi>-200.0f, 200.0f</bdi>), <bdi>g</bdi>[1]);
+    <bdi>float y = yawPI.update</bdi>(<bdi>0, g</bdi>[2]);
+    <bdi>float m</bdi>[4];
+    <bdi>mix</bdi>(<bdi>throttle, r, p, y, m</bdi>);
+    <bdi>writeMotors</bdi>(<bdi>m</bdi>);
+}
+</div><h3>خطة الاختبار على المنصة</h3><ol class="stp"><li><b>بلا مراوح</b><div>سلّح بالأمر <bdi>a</bdi> ثم <bdi>t20</bdi>: يجب أن تدور الأربعة ببطء. أمِل الهيكل باليد: هل تسرع محركات الجهة المنخفضة؟</div></li><li><b>اتجاه الدوران</b><div>تحقق أن كل محرك يدور كما في جدول الفصل 54. بدّل سلكين من الثلاثة لعكس المحرك.</div></li><li><b>محور واحد</b><div>ثبّت محوراً واحداً على المنصة، وركّب المراوح، وابدأ بـ <bdi>t30</bdi>، واضبط <bdi>PID</bdi> لهذا المحور.</div></li><li><b>المحور الثاني</b><div>كرر للمحور الآخر.</div></li><li><b>الحد الأقصى للميل</b><div>أمِل الهيكل أكثر من 45° يدوياً بلا مراوح: يجب أن يُنزع التسليح.</div></li></ol><h2>مختبر: طِر في المحاكاة</h2><div data-lab="vh_quadsim"></div><div class="missions" data-lab="vh_quadsim"><script type="application/json">[{"t": "حلّق 5 ثوانٍ حول ارتفاع <bdi>5 m</bdi>", "c": "s.hover"}, {"t": "انتقل <bdi>10 m</bdi> جانباً وتوقف هناك", "c": "s.move"}, {"t": "أطلق هبّة ريح في نمط <bdi>Angle</bdi> وراقب العودة", "c": "s.gust"}]</script></div><h2>مختبر: متحكم الطيران كاملاً (مترجم حقيقي)</h2><p>هنا تكتب دالة التحكم نفسها التي في الطريق ب، وتختبرها على طائرة محاكاة فيها هبّة ريح وعدم توازن، قبل أن تقترب من أي مروحة.</p><div data-lab="cppide" data-preset="vhquad"></div><h2>ماذا بعد؟</h2><ul><li><b>تثبيت الارتفاع:</b> بارومتر ومرشح يدمجه مع مقياس التسارع، و <bdi>PID</bdi> ثالث للارتفاع.</li><li><b>تثبيت الموقع:</b> <bdi>GPS</bdi> ومرشح كالمان، وحلقة خارجية للموقع فوق حلقة الزاوية.</li><li><b><bdi>DShot</bdi>:</b> أوامر رقمية للمحركات بدل عرض النبضة.</li><li><b>قراءة الكود المفتوح:</b> <bdi>PX4</bdi> و <bdi>ArduPilot</bdi> و <bdi>Betaflight</bdi> مكتوبة بـ <bdi>C</bdi> و <bdi>C++</bdi>، وبعد هذا المسار ستفهم بنيتها.</li></ul><h3>📖 مصطلحات هذا الفصل</h3><div class="tablewrap"><table class="t"><thead><tr><th>المصطلح</th><th>معناه ببساطة</th></tr></thead><tbody><tr><td><bdi>PX4</bdi> و <bdi>ArduPilot</bdi></td><td>برامج طيار آلي مفتوحة المصدر ومجربة</td></tr><tr><td><bdi>MAVSDK</bdi></td><td>مكتبة <bdi>C++</bdi> لإرسال الأوامر إلى طيار آلي عبر <bdi>MAVLink</bdi></td></tr><tr><td>منصة اختبار</td><td>حامل يثبت الطائرة ويسمح لها بالدوران فقط</td></tr><tr><td>حاسوب مرافق</td><td>حاسوب يشغّل المهام بجانب لوحة الطيران</td></tr></tbody></table></div><div class="box warn"><h4>⚠ أخطاء شائعة وكيف تتجنبها</h4><div class="pf"><b>الطيران الحر بكود المنصة</b><p>لا <bdi>GPS</bdi> ولا جهاز تحكم يدوي ولا أمان كافٍ. هذا كود تعلم.</p></div><div class="pf"><b>إشارات المحاور معكوسة</b><p>إن مال الهيكل يميناً فتسارعت محركات اليمين، فالطائرة ستنقلب. اختبر كل محور يدوياً قبل المراوح.</p></div><div class="pf"><b>غياب مفتاح الطوارئ</b><p>اجعل نزع التسليح دائماً بأمر واحد سريع، وجربه قبل كل تشغيل.</p></div></div><div class="box learn"><h4>الخلاصة</h4><ul><li>للطيران الحقيقي: لوحة مجربة وكودك فوقها عبر <bdi>MAVLink</bdi>.</li><li>للتعلم: كودك على منصة مقيدة.</li><li>المحاكاة ثم المنصة ثم الحبل.</li></ul></div><div class="quiz"><script type="application/json">[{"q": "في الطريق أ، من يحافظ على توازن الطائرة؟", "o": ["كودك على الحاسوب المرافق", "برنامج لوحة الطيران", "<bdi>GPS</bdi>", "منظمات السرعة وحدها"], "a": 1, "e": ""}, {"q": "ماذا يفعل كود المنصة إن تجاوز الميل 45°؟", "o": ["يسرع المحركات", "ينزع التسليح ويوقف المحركات", "لا شيء", "يعيد المعايرة"], "a": 1, "e": ""}, {"q": "الهيكل مال يميناً فتسارعت محركات اليمين. المشكلة:", "o": ["البطارية", "إشارة المحور معكوسة", "المراوح جديدة", "لا مشكلة"], "a": 1, "e": ""}]</script></div></main><script src="../assets/js/core.js"></script><script src="../assets/js/cpp-data.js"></script><script src="../assets/js/cpp-interp.js"></script><script src="../assets/js/cpp-viz.js"></script><script src="../assets/js/cpp-conc.js"></script><script src="../assets/js/cpp-vehicle.js"></script><script src="../assets/js/lang.js"></script></body></html>
