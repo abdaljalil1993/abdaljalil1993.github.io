@@ -973,6 +973,25 @@ tr.jm td{background:var(--ok-bg)}tr.jl td{background:var(--bad-bg)}tr.jr td{back
 .flc-prog span{position:relative;display:block;text-align:center;line-height:26px;font-weight:700}
 .flc-list{display:flex;flex-direction:column;gap:6px}
 main p code,main li code,main dd code{overflow-wrap:anywhere}
+/* C++ autonomous vehicles labs */
+.vh-cv{display:block;width:100%;max-width:640px;height:auto;background:var(--surface2,rgba(148,163,184,.06));border:1px solid var(--border);border-radius:10px;margin:8px 0}
+.vh-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.82rem;color:var(--muted);margin:-2px 0 6px}
+.vh-legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-inline-end:6px;vertical-align:middle}
+.vh-list{display:grid;gap:8px;margin:8px 0}
+.vh-row{border:1px solid var(--border);border-radius:10px;padding:8px 10px}
+.vh-row.ok{border-color:var(--ok);background:var(--ok-bg)}
+.vh-seg{flex-wrap:wrap;margin:6px 0}
+.vh-seg button.bad{border-color:var(--bad);color:var(--bad)}
+.vh-why{font-size:.88rem;min-height:1em}
+.vh-grid2{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);gap:10px;align-items:center}
+@media (max-width:560px){.vh-grid2{grid-template-columns:1fr}}
+.vh-state{border:1px solid var(--border);border-radius:10px;padding:8px 12px;margin:8px 0}
+.vh-state.ok{border-color:var(--ok);background:var(--ok-bg)}
+.vh-state.bad{border-color:var(--bad);background:var(--bad-bg)}
+.vh-log{font-size:.86rem;border-inline-start:3px solid var(--border);padding-inline-start:10px;margin-top:8px;min-height:2em}
+.vh-log div:first-child{font-weight:600}
+.vh-cv{margin:8px auto}
+.vh-btns{flex-wrap:wrap;margin:8px 0}
 
 .crumbs{font-size:13px;color:var(--muted);margin-bottom:6px}.crumbs a{color:var(--muted)}.seo-toc{margin-top:28px;border-top:1px solid var(--border);padding-top:8px}.seo-toc ol{columns:2;column-gap:28px}@media(max-width:760px){.seo-toc ol{columns:1}}
 
