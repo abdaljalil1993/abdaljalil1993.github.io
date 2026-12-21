@@ -301,3 +301,237 @@ L.vh_failsafe = function (host) {
   render();
 };
 })();
+
+/* ======================= part 2: the uncrewed boat ======================= */
+(function () {
+"use strict";
+var L = window.LABS, U = window.U;
+function el(t, c, h, p) { return U.el(t, c, h, p); }
+function btn(p, t, c) { var b = el("button", c || "btn", t, p); b.type = "button"; return b; }
+function css(host, v, d) { var x = getComputedStyle(host).getPropertyValue(v).trim(); return x || d; }
+function fx(v, d) { return (+v).toFixed(d == null ? 1 : d); }
+function wrap180(a) { a = (a + 180) % 360; if (a < 0) a += 360; return a - 180; }
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function mix(base, turn) { var l = base + turn, r = base - turn, ex = Math.max(l, r) - 1; if (ex > 0) { l -= ex; r -= ex; } return [clamp(l, -1, 1), clamp(r, -1, 1)]; }
+function bearing(ax, ay, bx, by) { var b = Math.atan2(bx - ax, by - ay) * 180 / Math.PI; return b < 0 ? b + 360 : b; }
+/* boat model shared with the C++ exercises: thrust sets speed (1 s lag), thrust difference sets turn rate (0.4 s lag) */
+function Boat(x, y, h) { this.x = x; this.y = y; this.h = h; this.v = 0; this.r = 0; }
+Boat.prototype.step = function (cmd, dt, cx, cy) {
+  var th = (cmd[0] + cmd[1]) / 2, df = (cmd[0] - cmd[1]) / 2;
+  this.v += (2 * th - this.v) * dt / 1.0; this.r += (60 * df - this.r) * dt / 0.4;
+  this.h = ((this.h + this.r * dt) % 360 + 360) % 360;
+  var a = this.h * Math.PI / 180; this.x += (this.v * Math.sin(a) + (cx || 0)) * dt; this.y += (this.v * Math.cos(a) + (cy || 0)) * dt;
+};
+function drawBoat(g, X, Y, b, col, sz) {
+  g.save(); g.translate(X(b.x), Y(b.y)); g.rotate(b.h * Math.PI / 180); g.fillStyle = col; g.beginPath();
+  g.moveTo(0, -sz); g.lineTo(sz * 0.55, sz * 0.7); g.lineTo(0, sz * 0.35); g.lineTo(-sz * 0.55, sz * 0.7); g.closePath(); g.fill(); g.restore();
+}
+
+/* ============================================================ C49: buoyancy */
+L.vh_buoy = function (host) {
+  U.lab(host, "هل سيطفو زورقك؟");
+  el("p", "note", "بدن على شكل صندوق بسيط. غيّر الكتلة والأبعاد، وراقب كم يغوص في الماء، وكم يبقى فوقه.", host);
+  var S = {};
+  var ct = U.controls(host, [
+    { id: "m", label: "كتلة الزورق مع كل شيء", min: 0.5, max: 8, step: 0.1, value: 4, fmt: function (v) { return fx(v) + " kg"; } },
+    { id: "L", label: "الطول", min: 30, max: 120, value: 40, fmt: function (v) { return v + " cm"; } },
+    { id: "W", label: "العرض", min: 10, max: 45, value: 15, fmt: function (v) { return v + " cm"; } },
+    { id: "H", label: "الارتفاع", min: 5, max: 30, value: 8, fmt: function (v) { return v + " cm"; } }], draw);
+  var cv = el("canvas", "vh-cv", null, host); cv.width = 640; cv.height = 220;
+  var info = el("div", "fll-msg", "", host);
+  function draw() {
+    var m = ct.v("m"), Lc = ct.v("L"), Wc = ct.v("W"), Hc = ct.v("H");
+    var draft = m / (1000 * (Lc / 100) * (Wc / 100)) * 100, free = Hc - draft, vol = Lc * Wc * Hc / 1000, reserve = vol / m;
+    var g = cv.getContext("2d"), W = cv.width, Hh = cv.height, fg = css(host, "--muted", "#94a3b8"); g.clearRect(0, 0, W, Hh);
+    var sc = Math.min(420 / Lc, 150 / Hc), w = Lc * sc, h = Hc * sc, x0 = (W - w) / 2, wl = 120;
+    var sink = draft >= Hc, yTop = sink ? Hh - h - 4 : wl - (h - draft * sc);
+    g.fillStyle = "rgba(56,189,248,.18)"; g.fillRect(0, wl, W, Hh - wl);
+    g.strokeStyle = "#38bdf8"; g.lineWidth = 2; g.beginPath(); g.moveTo(0, wl); g.lineTo(W, wl); g.stroke();
+    g.fillStyle = sink ? "#f87171" : "#f59e0b"; g.fillRect(x0, yTop, w, h);
+    g.fillStyle = fg; g.font = "12px sans-serif"; g.textAlign = "left";
+    if (!sink) { g.fillText("draft " + fx(draft) + " cm", x0 + w + 8, wl + 14); g.fillText("freeboard " + fx(free) + " cm", x0 + w + 8, wl - 6); }
+    var verdict;
+    if (sink) { verdict = "❌ يغرق: الماء المزاح حين يغمر البدن كله أقل من وزن الزورق."; S.sank = 1; }
+    else if (free < 4) verdict = "⚠ يطفو، لكن الحافة قريبة جداً من الماء: أي موجة صغيرة تدخل.";
+    else if (reserve < 2) verdict = "⚠ يطفو، لكن احتياطي الطفو قليل. أضف حجماً أو خفّف الوزن.";
+    else { verdict = "✅ يطفو باحتياطي جيد وحافة عالية فوق الماء."; S.good = 1; }
+    info.innerHTML = "يجب أن يزيح <b>" + fx(m) + " لتر</b> من الماء ليطفو · الغاطس <b>" + fx(Math.min(draft, Hc)) + " cm</b> · الحافة فوق الماء <b>" + fx(Math.max(0, free)) + " cm</b> · احتياطي الطفو <b>×" + fx(reserve) + "</b><br>" + verdict;
+    U.emit("vh_buoy", S);
+  }
+  draw();
+};
+
+/* ============================================================ C50: heading control and angle wrap */
+L.vh_heading = function (host) {
+  U.lab(host, "التوجيه بالبوصلة: الطريق القصير أم الطويل؟");
+  el("p", "note", "الزورق متجه إلى 350°، ونطلب 10°. الفرق الحقيقي 20° فقط نحو اليمين، لكن الطرح المباشر يعطي −340°. جرّب مع تصحيح الالتفاف ودونه.", host);
+  var S = {}, C = { wrap: true };
+  var ct = U.controls(host, [
+    { id: "tg", label: "الاتجاه المطلوب", min: 0, max: 359, value: 10, fmt: function (v) { return v + "°"; } },
+    { id: "kp", label: "Kp", min: 0.005, max: 0.06, step: 0.001, value: 0.02, fmt: function (v) { return fx(v, 3); } },
+    { id: "kd", label: "Kd", min: 0, max: 0.03, step: 0.001, value: 0.006, fmt: function (v) { return fx(v, 3); } }]);
+  var ck = U.checks(host, [{ id: "wrap", label: "تصحيح الالتفاف wrap180", value: true }]);
+  var row = el("div", "seg vh-btns", null, host), go = btn(row, "▶ ابدأ من 350°", "btn primary");
+  var grid = el("div", "vh-grid2", null, host), cv = el("canvas", "vh-cv", null, grid), dial = el("canvas", "vh-cv", null, grid); cv.width = 420; cv.height = 200; dial.width = 200; dial.height = 200;
+  var info = el("div", "fll-msg", "اضغط ابدأ.", host), anim = 0;
+  function drawDial(b, tg) {
+    var g = dial.getContext("2d"), fg = css(host, "--muted", "#94a3b8"); g.clearRect(0, 0, 200, 200);
+    g.strokeStyle = fg; g.lineWidth = 1.5; g.beginPath(); g.arc(100, 100, 80, 0, 7); g.stroke();
+    g.fillStyle = fg; g.font = "12px sans-serif"; g.textAlign = "center"; g.fillText("N", 100, 14); g.fillText("E", 190, 104); g.fillText("S", 100, 196); g.fillText("W", 10, 104);
+    var a = tg * Math.PI / 180; g.strokeStyle = "#34d399"; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(100, 100); g.lineTo(100 + 80 * Math.sin(a), 100 - 80 * Math.cos(a)); g.stroke(); g.setLineDash([]);
+    drawBoat(g, function (x) { return 100 + x; }, function (y) { return 100 - y; }, b, "#f59e0b", 26);
+  }
+  go.onclick = function () {
+    cancelAnimationFrame(anim);
+    var tg = ct.v("tg"), kp = ct.v("kp"), kd = ct.v("kd"), wr = ck.v("wrap"), b = new Boat(0, 0, 350), t = 0, hist = [], turned = 0, prevErr = null, prevH = b.h;
+    (function frame() {
+      for (var k = 0; k < 6; k++) {
+        var raw = tg - b.h, err = wr ? wrap180(raw) : raw, d = prevErr == null ? 0 : (err - prevErr) / 0.05; prevErr = err;
+        var turn = clamp(kp * err + kd * d, -1, 1); b.step(mix(0, turn), 0.05, 0, 0); t += 0.05;
+        turned += Math.abs(wrap180(b.h - prevH)); prevH = b.h; if (k % 2 === 0) hist.push(b.h);
+      }
+      drawDial(b, tg);
+      U.lab && 0;
+      var e = wrap180(tg - b.h);
+      info.innerHTML = "الاتجاه الآن <b>" + fx(b.h, 0) + "°</b> · الخطأ الحقيقي <b>" + fx(e, 0) + "°</b> · الزاوية التي دارها <b>" + fx(turned, 0) + "°</b>";
+      var lg = cv; var g = lg.getContext("2d"); g.clearRect(0, 0, 420, 200); g.strokeStyle = "rgba(148,163,184,.3)"; g.beginPath(); for (var q = 0; q <= 360; q += 90) { var yy = 190 - q / 360 * 180; g.moveTo(30, yy); g.lineTo(415, yy); } g.stroke();
+      g.fillStyle = css(host, "--muted", "#94a3b8"); g.font = "11px sans-serif"; g.textAlign = "right"; for (q = 0; q <= 360; q += 90) g.fillText(q + "°", 28, 194 - q / 360 * 180);
+      g.strokeStyle = "#f59e0b"; g.lineWidth = 2; g.beginPath(); hist.forEach(function (v, i) { var x = 30 + i * 385 / 160, y = 190 - v / 360 * 180; if (i && Math.abs(v - hist[i - 1]) < 180) g.lineTo(x, y); else g.moveTo(x, y); }); g.stroke();
+      if (t < 16 && hist.length < 160) anim = requestAnimationFrame(frame);
+      else {
+        var ok = Math.abs(e) < 3;
+        info.innerHTML += "<br>" + (ok ? (turned < 60 ? "✅ دار الطريق القصير: " + fx(turned, 0) + "° فقط." : "وصل، لكنه دار الطريق الطويل: " + fx(turned, 0) + "°. لهذا نحتاج wrap180.") : "لم يستقر بعد على الهدف. زد Kp أو Kd.");
+        if (ok && wr && turned < 60 && tg >= 0 && tg <= 40) S.short = 1;
+        if (!wr && turned > 300) S.long = 1;
+        U.emit("vh_heading", S);
+      }
+    })();
+  };
+  drawDial(new Boat(0, 0, 350), 10);
+};
+
+/* ============================================================ C51: distance and bearing on a map */
+L.vh_bearing = function (host) {
+  U.lab(host, "المسافة والاتجاه إلى نقطة");
+  el("p", "note", "الزورق في المركز. اضغط على الخريطة لتضع الهدف. كل مربع 100 متر. الشمال إلى الأعلى.", host);
+  var S = {}, home = { lat: 35.0, lon: 35.0 }, R = 6371000, tg = null;
+  var cv = el("canvas", "vh-cv", null, host); cv.width = 640; cv.height = 360; cv.style.cursor = "crosshair";
+  var info = el("div", "fll-msg", "", host), code = el("div", "code", "", host); code.dir = "ltr";
+  var SC = 0.5; /* px per metre */
+  function draw() {
+    var g = cv.getContext("2d"), W = 640, H = 360, fg = css(host, "--muted", "#94a3b8"); g.clearRect(0, 0, W, H);
+    g.strokeStyle = "rgba(148,163,184,.2)"; g.lineWidth = 1; g.beginPath();
+    for (var x = W / 2 % 50; x < W; x += 50) { g.moveTo(x, 0); g.lineTo(x, H); } for (var y = H / 2 % 50; y < H; y += 50) { g.moveTo(0, y); g.lineTo(W, y); } g.stroke();
+    g.fillStyle = fg; g.font = "12px sans-serif"; g.textAlign = "center"; g.fillText("N ↑", W / 2, 14);
+    drawBoat(g, function (x) { return W / 2 + x * SC; }, function (y) { return H / 2 - y * SC; }, { x: 0, y: 0, h: 0 }, "#f59e0b", 12);
+    if (!tg) { info.innerHTML = "اضغط على الخريطة."; return; }
+    var X = W / 2 + tg.e * SC, Y = H / 2 - tg.n * SC;
+    g.strokeStyle = "#34d399"; g.lineWidth = 2; g.beginPath(); g.moveTo(W / 2, H / 2); g.lineTo(X, Y); g.stroke();
+    g.setLineDash([4, 4]); g.strokeStyle = fg; g.beginPath(); g.moveTo(W / 2, H / 2); g.lineTo(X, H / 2); g.lineTo(X, Y); g.stroke(); g.setLineDash([]);
+    g.fillStyle = "#34d399"; g.beginPath(); g.arc(X, Y, 6, 0, 7); g.fill();
+    var lat = home.lat + tg.n / R * 180 / Math.PI, lon = home.lon + tg.e / (R * Math.cos(home.lat * Math.PI / 180)) * 180 / Math.PI;
+    var d = Math.hypot(tg.n, tg.e), b = bearing(0, 0, tg.e, tg.n);
+    info.innerHTML = "شمالاً <b>" + fx(tg.n, 0) + " m</b> · شرقاً <b>" + fx(tg.e, 0) + " m</b> · المسافة <b>" + fx(d, 0) + " m</b> · الاتجاه <b>" + fx(b, 1) + "°</b>";
+    code.textContent = "home   = (" + home.lat.toFixed(6) + ", " + home.lon.toFixed(6) + ")\ntarget = (" + lat.toFixed(6) + ", " + lon.toFixed(6) + ")\nnorth = dLat * R                = " + fx(tg.n, 1) + " m\neast  = dLon * R * cos(lat)     = " + fx(tg.e, 1) + " m\ndistance = sqrt(north² + east²) = " + fx(d, 1) + " m\nbearing  = atan2(east, north)   = " + fx(b, 1) + "°";
+    if (b >= 85 && b <= 95) S.east = 1; if (b > 180 && b < 270) S.sw = 1; if (d > 400) S.far = 1; U.emit("vh_bearing", S);
+  }
+  cv.addEventListener("click", function (ev) { var r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) * 640 / r.width, y = (ev.clientY - r.top) * 360 / r.height; tg = { e: (x - 320) / SC, n: (180 - y) / SC }; draw(); });
+  draw();
+};
+
+/* ============================================================ C52/C53: waypoint missions */
+function missionLab(host, cap) {
+  var name = cap ? "vh_boatsim" : "vh_mission";
+  U.lab(host, cap ? "المحاكاة الكاملة: مهمة، وعودة، وطوارئ" : "اتباع نقاط الطريق");
+  el("p", "note", cap ? "الزورق ينفّذ المهمة وحده. أثناء التشغيل اقطع الاتصال أو استنزف البطارية، وراقب كيف يقرر العودة إلى نقطة الانطلاق."
+    : "اضغط على الخريطة لتضيف نقاطاً، أو استعمل المسار الجاهز. التيار المائي يدفع الزورق شرقاً. قارن بين التوجه نحو النقطة مباشرة واتباع الخط بينها.", host);
+  var S = {}, C = { mode: "line" }, WP0 = [[0, 80], [70, 80], [70, 0], [0, 0]], wps = WP0.map(function (p) { return p.slice(); }), run = null, anim = 0;
+  var cfg = el("div", "vl-cfg", null, host);
+  if (!cap) U.seg(cfg, [["aim", "اتجه نحو النقطة"], ["line", "اتبع الخط"]], C.mode, function (v) { C.mode = v; }, "mode");
+  var ct = U.controls(host, [{ id: "rad", label: "نصف قطر القبول", min: 1, max: 20, value: 5, fmt: function (v) { return v + " m"; } },
+                             { id: "cur", label: "التيار المائي نحو الشرق", min: 0, max: 0.8, step: 0.05, value: cap ? 0.3 : 0.4, fmt: function (v) { return fx(v, 2) + " m/s"; } }]);
+  var row = el("div", "seg vh-btns", null, host), bGo = btn(row, "▶ شغّل المهمة", "btn primary"), bRst = btn(row, "↺ المسار الجاهز");
+  var bLink, bBat; if (cap) { bLink = btn(row, "📡 اقطع الاتصال"); bBat = btn(row, "🔋 استنزف البطارية"); }
+  var cv = el("canvas", "vh-cv", null, host); cv.width = 640; cv.height = 360; if (!cap) cv.style.cursor = "crosshair";
+  var info = el("div", "fll-msg", "", host), lg = cap ? el("div", "vh-log", "", host) : null, log = [];
+  function addLog(m) { if (!lg) return; log.unshift(m); log = log.slice(0, 6); lg.innerHTML = log.map(function (x) { return "<div>" + x + "</div>"; }).join(""); }
+  var SC = 2.2, OX = 170, OY = 300;
+  function X(x) { return OX + x * SC; } function Y(y) { return OY - y * SC; }
+  function draw() {
+    var g = cv.getContext("2d"), fg = css(host, "--muted", "#94a3b8"); g.clearRect(0, 0, 640, 360);
+    g.strokeStyle = "rgba(148,163,184,.16)"; g.beginPath(); for (var x = -60; x <= 200; x += 20) { g.moveTo(X(x), 0); g.lineTo(X(x), 360); } for (var y = -40; y <= 140; y += 20) { g.moveTo(0, Y(y)); g.lineTo(640, Y(y)); } g.stroke();
+    var cur = ct.v("cur"); if (cur > 0) { g.fillStyle = "rgba(56,189,248,.5)"; g.font = "12px sans-serif"; g.textAlign = "left"; g.fillText("current → " + fx(cur, 2) + " m/s", 8, 16); }
+    g.setLineDash([5, 5]); g.strokeStyle = fg; g.beginPath(); g.moveTo(X(0), Y(0)); wps.forEach(function (p) { g.lineTo(X(p[0]), Y(p[1])); }); g.stroke(); g.setLineDash([]);
+    var rad = ct.v("rad");
+    wps.forEach(function (p, i) { g.strokeStyle = run && run.idx === i ? "#34d399" : "rgba(148,163,184,.7)"; g.beginPath(); g.arc(X(p[0]), Y(p[1]), Math.max(3, rad * SC), 0, 7); g.stroke(); g.fillStyle = fg; g.textAlign = "center"; g.fillText(String(i + 1), X(p[0]), Y(p[1]) - rad * SC - 4); });
+    g.fillStyle = "#60a5fa"; g.fillRect(X(0) - 4, Y(0) - 4, 8, 8); g.fillText("H", X(0) - 10, Y(0) + 14);
+    if (run) {
+      g.strokeStyle = "#f59e0b"; g.lineWidth = 2; g.beginPath(); run.trail.forEach(function (p, i) { if (i) g.lineTo(X(p[0]), Y(p[1])); else g.moveTo(X(p[0]), Y(p[1])); }); g.stroke(); g.lineWidth = 1;
+      if (run.aim) { g.fillStyle = "#34d399"; g.beginPath(); g.arc(X(run.aim[0]), Y(run.aim[1]), 3, 0, 7); g.fill(); }
+      drawBoat(g, X, Y, run.b, "#f59e0b", 10);
+    }
+  }
+  function startRun() {
+    cancelAnimationFrame(anim);
+    run = { b: new Boat(0, 0, 0), idx: 0, t: 0, trail: [[0, 0]], xte: 0, onWp: 0, mode: "mission", link: true, lost: 0, bat: 100, prev: [0, 0], aim: null, done: false };
+    addLog("▶ بدأت المهمة.");
+    var rad = ct.v("rad"), cur = ct.v("cur"), mode = cap ? "line" : C.mode;
+    S.lastMode = mode; S.lastCur = cur;
+    (function frame() {
+      for (var k = 0; k < 12 && !run.done; k++) {
+        var b = run.b, dt = 0.05, tgt, A;
+        if (cap) {
+          run.bat -= dt * 0.12;
+          if (!run.link) { run.lost += dt; if (run.lost > 3 && run.mode === "mission") { run.mode = "rtl"; addLog("🛟 لا اتصال منذ 3 ثوانٍ: عودة إلى نقطة الانطلاق."); S.rtlLink = 1; } }
+          if (run.bat < 25 && run.mode === "mission") { run.mode = "rtl"; addLog("🔋 البطارية 25%: عودة إلى نقطة الانطلاق."); S.rtlBat = 1; }
+        }
+        if (run.mode === "rtl") { tgt = [0, 0]; A = [b.x, b.y]; }
+        else { tgt = wps[run.idx]; A = run.idx ? wps[run.idx - 1] : [0, 0]; }
+        var aim = tgt;
+        var dx = tgt[0] - A[0], dy = tgt[1] - A[1], len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
+        var px = b.x - A[0], py = b.y - A[1], along = px * ux + py * uy, xte = px * uy - py * ux;
+        if (mode === "line" && run.mode !== "rtl") { var s = Math.min(len, Math.max(0, along) + 12); aim = [A[0] + ux * s, A[1] + uy * s]; }
+        if (run.mode !== "rtl") run.xte = Math.max(run.xte, Math.abs(xte));
+        run.aim = aim;
+        var d = Math.hypot(tgt[0] - b.x, tgt[1] - b.y), err = wrap180(bearing(b.x, b.y, aim[0], aim[1]) - b.h);
+        var turn = clamp(0.02 * err, -1, 1), base = 0.8; if (d < 15) base = 0.3 + 0.5 * d / 15; if (Math.abs(err) > 60) base = 0.1;
+        b.step(mix(base, turn), dt, cur, 0); run.t += dt; run.onWp += dt;
+        if (d <= rad) {
+          if (run.mode === "rtl" || run.idx === wps.length - 1 && wps[wps.length - 1][0] === 0 && wps[wps.length - 1][1] === 0) {
+            run.done = true; S.done = 1;
+            if (cap) { addLog(run.mode === "rtl" ? "🏠 وصل إلى نقطة الانطلاق وأوقف المحركات." : "✅ أكمل المهمة وعاد."); if (run.mode === "rtl") S.home = 1; else S.full = 1; }
+          } else { addLog("📍 وصل إلى النقطة " + (run.idx + 1) + "."); run.idx++; run.onWp = 0; if (run.idx >= wps.length) { run.mode = "rtl"; addLog("كل النقاط تمت: عودة."); } }
+        }
+        if (run.onWp > 90) { run.done = true; run.circle = true; S.circled = 1; }
+        if (k % 4 === 0) run.trail.push([b.x, b.y]);
+      }
+      draw();
+      var st = run.circle ? "⚠ يدور حول النقطة " + (run.idx + 1) + " ولا يصل إليها: قرب النقطة يخفف الزورق سرعته، فيصبح التيار أقوى منه. الحل: سرعة أدنى لا تقل عن قوة التيار، أو نصف قطر قبول أكبر."
+        : run.done ? "✅ انتهت المهمة في <b>" + fx(run.t, 0) + " s</b>" : "الزمن <b>" + fx(run.t, 0) + " s</b> · النقطة الحالية <b>" + (run.mode === "rtl" ? "العودة" : run.idx + 1) + "</b>";
+      info.innerHTML = st + " · أكبر ابتعاد عن الخط المخطط <b>" + fx(run.xte, 1) + " m</b>" + (cap ? " · البطارية <b>" + fx(Math.max(0, run.bat), 0) + "%</b> · الاتصال <b>" + (run.link ? "متصل" : "مقطوع") + "</b>" : "");
+      if (run.done && !cap) {
+        if (!run.circle && mode === "line" && cur >= 0.4 && run.xte < 6) S.lineGood = 1;
+        if (!run.circle && mode === "aim" && cur >= 0.4) S.aimCur = 1;
+        info.innerHTML += "<br>" + (mode === "aim" && cur > 0.2 ? "في وضع «اتجه نحو النقطة» يدفع التيار الزورق جانباً، فيصحح الاتجاه متأخراً ويرسم قوساً بعيداً عن الخط." : mode === "line" ? "في وضع «اتبع الخط» يستهدف نقطة أمامه على الخط نفسه، فيعود إليه كلما دفعه التيار." : "");
+      }
+      U.emit(name, S);
+      if (!run.done && run.t < 400) anim = requestAnimationFrame(frame);
+    })();
+  }
+  bGo.onclick = startRun;
+  bRst.onclick = function () { cancelAnimationFrame(anim); run = null; wps = WP0.map(function (p) { return p.slice(); }); draw(); info.textContent = ""; };
+  if (cap) {
+    bLink.onclick = function () { if (!run) return; run.link = !run.link; run.lost = 0; bLink.textContent = run.link ? "📡 اقطع الاتصال" : "📡 أعد الاتصال"; addLog(run.link ? "📡 عاد الاتصال." : "📡 انقطع الاتصال."); };
+    bBat.onclick = function () { if (run) { run.bat = 26; addLog("🔋 هبطت البطارية فجأة إلى 26%."); } };
+  } else {
+    var cleared = false;
+    cv.addEventListener("click", function (ev) {
+      if (run && !run.done) return; var r = cv.getBoundingClientRect(), x = ((ev.clientX - r.left) * 640 / r.width - OX) / SC, y = (OY - (ev.clientY - r.top) * 360 / r.height) / SC;
+      if (!cleared || run) { wps = []; cleared = true; run = null; } wps.push([Math.round(x), Math.round(y)]); draw(); info.textContent = "نقاط: " + wps.length + ". اضغط «شغّل المهمة». المهمة تنتهي عند آخر نقطة، أو بالعودة إلى H.";
+    });
+  }
+  draw();
+}
+L.vh_mission = function (host) { missionLab(host, false); };
+L.vh_boatsim = function (host) { missionLab(host, true); };
+})();

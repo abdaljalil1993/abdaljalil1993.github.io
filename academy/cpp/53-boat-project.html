@@ -1,0 +1,169 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>المشروع: زورق ذاتي كامل — C++ مرئياً | الأكاديمية</title><link rel="alternate" hreflang="ar" href="https://abdaljalil1993.github.io/academy/cpp/53-boat-project.html"><link rel="alternate" hreflang="en" href="https://abdaljalil1993.github.io/academy/en/cpp/53-boat-project.html"><link rel="alternate" hreflang="x-default" href="https://abdaljalil1993.github.io/academy/cpp/53-boat-project.html"><meta name="alt-lang" content="../en/cpp/53-boat-project.html"><meta name="description" content="كل ما تعلمته في مشروع واحد: زورق يتبع نقاط طريق وحده، ويعود إلى نقطة الانطلاق عند انتهاء المهمة أو ضعف البطارية أو انقطاع الاتصال. هنا البنية، والتوصيل، والكو"><link rel="canonical" href="https://abdaljalil1993.github.io/academy/cpp/53-boat-project.html"><meta property="og:type" content="article"><meta property="og:site_name" content="الأكاديمية"><meta property="og:title" content="المشروع: زورق ذاتي كامل — C++ مرئياً | الأكاديمية"><meta property="og:description" content="كل ما تعلمته في مشروع واحد: زورق يتبع نقاط طريق وحده، ويعود إلى نقطة الانطلاق عند انتهاء المهمة أو ضعف البطارية أو انقطاع الاتصال. هنا البنية، والتوصيل، والكو"><meta property="og:url" content="https://abdaljalil1993.github.io/academy/cpp/53-boat-project.html"><meta property="og:image" content="https://abdaljalil1993.github.io/academy/assets/og/cpp.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="ar_AR"><meta property="og:locale:alternate" content="en_US"><meta name="author" content="Fadi Abdaljalil"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://abdaljalil1993.github.io/academy/assets/og/cpp.png"><meta name="theme-color" content="#0b0f14"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "المشروع: زورق ذاتي كامل", "description": "كل ما تعلمته في مشروع واحد: زورق يتبع نقاط طريق وحده، ويعود إلى نقطة الانطلاق عند انتهاء المهمة أو ضعف البطارية أو انقطاع الاتصال. هنا البنية، والتوصيل، والكو", "inLanguage": "ar", "url": "https://abdaljalil1993.github.io/academy/cpp/53-boat-project.html", "isAccessibleForFree": true, "learningResourceType": "interactive lesson", "educationalLevel": "beginner to advanced", "isPartOf": {"@type": "Course", "name": "C++ مرئياً", "url": "https://abdaljalil1993.github.io/academy/cpp/index.html"}, "author": {"@type": "Person", "name": "Fadi Abdaljalil"}, "image": "https://abdaljalil1993.github.io/academy/assets/og/cpp.png"}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "الأكاديمية", "item": "https://abdaljalil1993.github.io/academy/"}, {"@type": "ListItem", "position": 2, "name": "C++ مرئياً", "item": "https://abdaljalil1993.github.io/academy/cpp/index.html"}, {"@type": "ListItem", "position": 3, "name": "المشروع: زورق ذاتي كامل", "item": "https://abdaljalil1993.github.io/academy/cpp/53-boat-project.html"}]}</script><link rel="stylesheet" href="../assets/css/site.css"></head><body data-root="../" data-page="C53" data-track="cpp"><main><nav class="crumbs" aria-label="مسار التنقل"><a href="../index.html">الأكاديمية</a> › <a href="../cpp/index.html">C++ مرئياً</a></nav><p class="kicker">الفصل 53 · المركبات الذاتية: الزورق المسيّر</p><h1>المشروع: زورق ذاتي كامل</h1><p class="lead">كل ما تعلمته في مشروع واحد: زورق يتبع نقاط طريق وحده، ويعود إلى نقطة الانطلاق عند انتهاء المهمة أو ضعف البطارية أو انقطاع الاتصال. هنا البنية، والتوصيل، والكود الكامل، وخطة الاختبار.</p><div class="box tldr"><h4>بدقيقة واحدة</h4><ul><li>البنية طبقات: حساسات، ثم ملاحة، ثم تحكم، ثم محركات، والأمان يراقب الجميع.</li><li>الحلقة كل <bdi>50 ms</bdi>: اقرأ البوصلة والبطارية، افحص الأمان، احسب الاتجاه إلى الهدف، اخلط، أرسل للمحركين.</li><li>الاختبار بالتدريج: الطاولة دون مراوح، ثم حوض الماء، ثم الشاطئ بحبل، ثم مهمة قصيرة.</li></ul></div><div class="box idea simple"><h4>💡 الفكرة ببساطة</h4><p>فكّر في فريق سفينة صغير: بحّار يقرأ البوصلة و <bdi>GPS</bdi>، والملاح يحدد الاتجاه إلى النقطة التالية، وقائد الدفة يحول الاتجاه إلى أوامر للمحركين، وضابط السلامة يراقب الوقود والاتصال ويأمر بالعودة عند الخطر. الكود يتبع التقسيم نفسه: دالة لكل دور.</p></div><h2>1. البنية</h2><div class="tablewrap"><table class="t"><thead><tr><th>الطبقة</th><th>الدالة في الكود</th><th>تعلمتها في</th></tr></thead><tbody><tr><td>الحساسات</td><td><code>gps.encode</code> و <code>readCompass</code> و <code>readBattery</code></td><td>الفصلان 44 و 48</td></tr><tr><td>الملاحة</td><td><code>distM</code> و <code>bearingDeg</code> وقائمة النقاط</td><td>الفصلان 51 و 52</td></tr><tr><td>التحكم</td><td><code>wrap180</code> و <bdi>PID</bdi> و <code>mix</code></td><td>الفصلان 46 و 50</td></tr><tr><td>المحركات</td><td><code>setMotors</code>: من −1..1 إلى <bdi>1100..1900 µs</bdi></td><td>الفصل 47</td></tr><tr><td>الأمان</td><td><code>safety</code>: البطارية و <bdi>GPS</bdi> والاتصال</td><td>الفصل 48</td></tr><tr><td>التوقيت</td><td>حلقة ثابتة كل <bdi>50 ms</bdi></td><td>الفصل 43</td></tr><tr><td>الاتصال</td><td>صفحة ويب على شبكة <bdi>Wi-Fi</bdi> يصنعها الزورق</td><td>هذا الفصل</td></tr></tbody></table></div><h2>2. آلة الحالات</h2><div class="tablewrap"><table class="t"><thead><tr><th>الحالة</th><th>المحركات</th><th>تنتقل إلى</th></tr></thead><tbody><tr><td><bdi>DISARMED</bdi></td><td>متوقفة</td><td><bdi>MISSION</bdi> بزر <bdi>START</bdi> إن كان <bdi>GPS</bdi> جيداً والنقاط موجودة والبطارية كافية</td></tr><tr><td><bdi>MISSION</bdi></td><td>تتبع النقاط</td><td><bdi>RETURN</bdi> بعد آخر نقطة، أو عند ضعف البطارية، أو بلا اتصال 5 ثوانٍ</td></tr><tr><td><bdi>RETURN</bdi></td><td>تتجه إلى نقطة الانطلاق</td><td><bdi>HOLD</bdi> عند الوصول</td></tr><tr><td><bdi>HOLD</bdi></td><td>متوقفة</td><td><bdi>MISSION</bdi> بزر <bdi>START</bdi>، أو <bdi>DISARMED</bdi> بزر <bdi>STOP</bdi></td></tr><tr><td>أي حالة نشطة</td><td>—</td><td><bdi>HOLD</bdi> فوراً إن ضاع <bdi>GPS</bdi> أو صارت البطارية حرجة</td></tr></tbody></table></div><h2>3. التوصيل</h2><div class="tablewrap"><table class="t"><thead><tr><th>من</th><th>إلى <bdi>ESP32</bdi></th><th>ملاحظة</th></tr></thead><tbody><tr><td><bdi>GPS TX</bdi></td><td><bdi>GPIO16</bdi></td><td><bdi>GPS RX</bdi> إلى <bdi>GPIO17</bdi>. التغذية <bdi>5 V</bdi> أو <bdi>3.3 V</bdi> حسب الوحدة</td></tr><tr><td>البوصلة <bdi>SDA</bdi> و <bdi>SCL</bdi></td><td><bdi>GPIO21</bdi> و <bdi>GPIO22</bdi></td><td>على عمود بعيداً عن المحركات</td></tr><tr><td>إشارة منظم السرعة الأيسر</td><td><bdi>GPIO18</bdi></td><td>مع وصل الأرضي</td></tr><tr><td>إشارة منظم السرعة الأيمن</td><td><bdi>GPIO19</bdi></td><td>مع وصل الأرضي</td></tr><tr><td>مقسم جهد البطارية</td><td><bdi>GPIO34</bdi></td><td><bdi>100 kΩ</bdi> من الموجب و <bdi>27 kΩ</bdi> إلى الأرضي</td></tr><tr><td><bdi>BEC</bdi> بـ <bdi>5 V</bdi></td><td>منفذ <bdi>5V</bdi> أو <bdi>VIN</bdi></td><td>كل الأرضيات مشتركة</td></tr></tbody></table></div><h2>4. الكود الكامل</h2><p>ثبّت المكتبات الثلاث من مدير مكتبات <bdi>Arduino: TinyGPSPlus</bdi> و <bdi>QMC5883LCompass</bdi> و <bdi>ESP32Servo</bdi>. اتصل بالهاتف بشبكة <code>boat-esp32</code>، وافتح <code>192.168.4.1</code>.</p><div class="box warn"><h4>هذا الكود نقطة بداية</h4><p>كُتب ليكون واضحاً وكاملاً، لكنه لم يُجرَّب على زورق حقيقي. عدّل الأطراف والقيم لقطعك، واتبع خطة الاختبار أدناه خطوة خطوة. وتذكّر أن مدى <bdi>Wi-Fi</bdi> عشرات الأمتار فقط؛ للمسافات الأبعد تحتاج راديو قياس عن بعد.</p></div><div class="code" dir="ltr"><bdi>// Autonomous boat</bdi> — <bdi>ESP32, two bidirectional ESCs, GPS, QMC5883L compass</bdi>.
+<bdi>// Libraries: TinyGPSPlus, QMC5883LCompass, ESP32Servo</bdi> (<bdi>Arduino Library Manager</bdi>).
+<bdi>// A starting point: test every part on the bench, without propellers, before the water</bdi>.
+#include &lt;<bdi>Arduino.h</bdi>&gt;
+#include &lt;<bdi>WiFi.h</bdi>&gt;
+#include &lt;<bdi>WebServer.h</bdi>&gt;
+#include &lt;<bdi>Wire.h</bdi>&gt;
+#include &lt;<bdi>TinyGPS++.h</bdi>&gt;
+#include &lt;<bdi>QMC5883LCompass.h</bdi>&gt;
+#include &lt;<bdi>ESP32Servo.h</bdi>&gt;
+
+<bdi>// ----------------------------------------------------------- settings</bdi>
+<bdi>constexpr int</bdi>   <bdi>PIN_GPS_RX = 16, PIN_GPS_TX = 17</bdi>;   <bdi>// GPS TX -</bdi>&gt; <bdi>16, GPS RX</bdi> &lt;- 17
+<bdi>constexpr int</bdi>   <bdi>PIN_ESC_L = 18, PIN_ESC_R = 19</bdi>;
+<bdi>constexpr int</bdi>   <bdi>PIN_BAT = 34</bdi>;                       <bdi>// battery divider 100k / 27k</bdi>
+<bdi>constexpr float DECLINATION = 0.0f</bdi>;                 <bdi>// degrees, east positive: set yours</bdi>
+<bdi>constexpr float ACCEPT_M = 6.0f</bdi>;                    <bdi>// waypoint acceptance radius</bdi>
+<bdi>constexpr float KP = 0.02f, KD = 0.004f</bdi>;            <bdi>// heading controller</bdi>
+<bdi>constexpr float CELL_RTL = 3.5f, CELL_STOP = 3.3f</bdi>;  <bdi>// volts per cell, 3S pack</bdi>
+<bdi>constexpr uint32_t LINK_TIMEOUT_MS = 5000</bdi>;          <bdi>// no phone contact -</bdi>&gt; <bdi>go home</bdi>
+<bdi>constexpr uint32_t PERIOD_US = 50000</bdi>;               <bdi>// control loop: 20 Hz</bdi>
+
+<bdi>// ----------------------------------------------------------- types and maths</bdi>
+<bdi>struct Geo</bdi> { <bdi>double lat, lon</bdi>; };
+<bdi>enum class Mode</bdi> { <bdi>Disarmed, Mission, ReturnHome, Hold</bdi> };
+<bdi>const char</bdi>* <bdi>modeName</bdi>(<bdi>Mode m</bdi>) {
+    <bdi>switch</bdi> (<bdi>m</bdi>) { <bdi>case Mode::Mission: return</bdi> "<bdi>MISSION</bdi>"; <bdi>case Mode::ReturnHome: return</bdi> "<bdi>RETURN</bdi>";
+                 <bdi>case Mode::Hold: return</bdi> "<bdi>HOLD</bdi>"; <bdi>default: return</bdi> "<bdi>DISARMED</bdi>"; }
+}
+<bdi>float wrap180</bdi>(<bdi>float a</bdi>) { <bdi>a = fmodf</bdi>(<bdi>a + 180.0f, 360.0f</bdi>); <bdi>if</bdi> (<bdi>a</bdi> &lt; 0) <bdi>a += 360.0f</bdi>; <bdi>return a - 180.0f</bdi>; }
+<bdi>float wrap360</bdi>(<bdi>float a</bdi>) { <bdi>a = fmodf</bdi>(<bdi>a, 360.0f</bdi>); <bdi>return a</bdi> &lt; 0 ? <bdi>a + 360.0f : a</bdi>; }
+
+<bdi>void offsets</bdi>(<bdi>Geo a, Geo b, double</bdi>&amp; <bdi>n, double</bdi>&amp; <bdi>e</bdi>) {
+    <bdi>const double R = 6371000.0, D = PI / 180.0</bdi>;
+    <bdi>n =</bdi> (<bdi>b.lat - a.lat</bdi>) * <bdi>D</bdi> * <bdi>R</bdi>;
+    <bdi>e =</bdi> (<bdi>b.lon - a.lon</bdi>) * <bdi>D</bdi> * <bdi>R</bdi> * <bdi>cos</bdi>((<bdi>a.lat + b.lat</bdi>) / 2 * <bdi>D</bdi>);
+}
+<bdi>double distM</bdi>(<bdi>Geo a, Geo b</bdi>) { <bdi>double n, e</bdi>; <bdi>offsets</bdi>(<bdi>a, b, n, e</bdi>); <bdi>return sqrt</bdi>(<bdi>n</bdi> * <bdi>n + e</bdi> * <bdi>e</bdi>); }
+<bdi>float bearingDeg</bdi>(<bdi>Geo a, Geo b</bdi>) { <bdi>double n, e</bdi>; <bdi>offsets</bdi>(<bdi>a, b, n, e</bdi>); <bdi>return wrap360</bdi>(<bdi>atan2</bdi>(<bdi>e, n</bdi>) * <bdi>180.0 / PI</bdi>); }
+
+<bdi>// ----------------------------------------------------------- state</bdi>
+<bdi>TinyGPSPlus gps</bdi>;
+<bdi>QMC5883LCompass compass</bdi>;
+<bdi>Servo escL, escR</bdi>;
+<bdi>WebServer web</bdi>(80);
+
+<bdi>Mode mode = Mode::Disarmed</bdi>;
+<bdi>Geo home</bdi>{0, 0};
+<bdi>bool homeSet = false</bdi>;
+<bdi>Geo wps</bdi>[16];
+<bdi>int wpCount = 0, wpIdx = 0</bdi>;
+<bdi>uint32_t lastContact = 0</bdi>;
+<bdi>float heading = 0, prevErr = 0, cellV = 4.2f</bdi>;
+
+<bdi>// ----------------------------------------------------------- motors</bdi>
+<bdi>void setMotors</bdi>(<bdi>float l, float r</bdi>) {                  <bdi>// -1..1, bidirectional ESCs: 1500 us = stop</bdi>
+    <bdi>escL.writeMicroseconds</bdi>(1500 + (<bdi>int</bdi>)(<bdi>constrain</bdi>(<bdi>l, -1.0f, 1.0f</bdi>) * 400));
+    <bdi>escR.writeMicroseconds</bdi>(1500 + (<bdi>int</bdi>)(<bdi>constrain</bdi>(<bdi>r, -1.0f, 1.0f</bdi>) * 400));
+}
+<bdi>void mix</bdi>(<bdi>float base, float turn, float</bdi>&amp; <bdi>l, float</bdi>&amp; <bdi>r</bdi>) {
+    <bdi>l = base + turn</bdi>; <bdi>r = base - turn</bdi>;
+    <bdi>float ex = max</bdi>(<bdi>l, r</bdi>) <bdi>- 1.0f</bdi>;
+    <bdi>if</bdi> (<bdi>ex</bdi> &gt; 0) { <bdi>l -= ex</bdi>; <bdi>r -= ex</bdi>; }
+}
+
+<bdi>// ----------------------------------------------------------- sensors</bdi>
+<bdi>bool gpsOk</bdi>() { <bdi>return gps.location.isValid</bdi>() &amp;&amp; <bdi>gps.location.age</bdi>() &lt; 2000 &amp;&amp; <bdi>gps.satellites.value</bdi>() &gt;= 6; }
+<bdi>Geo here</bdi>() { <bdi>return</bdi> {<bdi>gps.location.lat</bdi>(), <bdi>gps.location.lng</bdi>()}; }
+<bdi>void readCompass</bdi>() { <bdi>compass.read</bdi>(); <bdi>heading = wrap360</bdi>(<bdi>compass.getAzimuth</bdi>() <bdi>+ DECLINATION</bdi>); }
+<bdi>void readBattery</bdi>() {
+    <bdi>float pack = analogReadMilliVolts</bdi>(<bdi>PIN_BAT</bdi>) <bdi>/ 1000.0f</bdi> * (<bdi>100.0f + 27.0f</bdi>) <bdi>/ 27.0f</bdi>;
+    <bdi>cellV = 0.9f</bdi> * <bdi>cellV + 0.1f</bdi> * (<bdi>pack / 3</bdi>);       <bdi>// smooth: the voltage dips under load</bdi>
+}
+
+<bdi>// ----------------------------------------------------------- web control</bdi> (<bdi>phone on the boat</bdi>'<bdi>s Wi-Fi</bdi>)
+<bdi>const char PAGE</bdi>[] <bdi>PROGMEM = R</bdi>"<bdi>HTML</bdi>(&lt;!<bdi>doctype html</bdi>&gt;&lt;<bdi>meta name=viewport content=</bdi>"<bdi>width=device-width</bdi>"&gt;
+&lt;<bdi>h3</bdi>&gt;<bdi>Boat</bdi>&lt;<bdi>/h3</bdi>&gt;&lt;<bdi>pre id=s</bdi>&gt;...&lt;<bdi>/pre</bdi>&gt;
+&lt;<bdi>p</bdi>&gt;&lt;<bdi>input id=la placeholder=lat</bdi>&gt; &lt;<bdi>input id=lo placeholder=lon</bdi>&gt; &lt;<bdi>button onclick=</bdi>"<bdi>go</bdi>('<bdi>/wp</bdi>?<bdi>lat=</bdi>'<bdi>+la.value+</bdi>'&amp;<bdi>lon=</bdi>'<bdi>+lo.value</bdi>)"&gt;<bdi>Add waypoint</bdi>&lt;<bdi>/button</bdi>&gt;
+&lt;<bdi>p</bdi>&gt;&lt;<bdi>button onclick=</bdi>"<bdi>go</bdi>('<bdi>/here</bdi>')"&gt;<bdi>Waypoint = my boat position</bdi>&lt;<bdi>/button</bdi>&gt; &lt;<bdi>button onclick=</bdi>"<bdi>go</bdi>('<bdi>/clear</bdi>')"&gt;<bdi>Clear</bdi>&lt;<bdi>/button</bdi>&gt;
+&lt;<bdi>p</bdi>&gt;&lt;<bdi>button onclick=</bdi>"<bdi>go</bdi>('<bdi>/start</bdi>')"&gt;<bdi>START</bdi>&lt;<bdi>/button</bdi>&gt; &lt;<bdi>button onclick=</bdi>"<bdi>go</bdi>('<bdi>/home</bdi>')"&gt;<bdi>RETURN</bdi>&lt;<bdi>/button</bdi>&gt; &lt;<bdi>button onclick=</bdi>"<bdi>go</bdi>('<bdi>/stop</bdi>')"&gt;<bdi>STOP</bdi>&lt;<bdi>/button</bdi>&gt;
+&lt;<bdi>script</bdi>&gt;<bdi>function go</bdi>(<bdi>u</bdi>){<bdi>fetch</bdi>(<bdi>u</bdi>)}<bdi>setInterval</bdi>(()=&gt;<bdi>fetch</bdi>('<bdi>/status</bdi>').<bdi>then</bdi>(<bdi>r=</bdi>&gt;<bdi>r.text</bdi>()).<bdi>then</bdi>(<bdi>t=</bdi>&gt;<bdi>s.textContent=t</bdi>),1000)&lt;<bdi>/script</bdi>&gt;)<bdi>HTML</bdi>";
+
+<bdi>void handleStatus</bdi>() {                               <bdi>// the page asks every second: this is our heartbeat</bdi>
+    <bdi>lastContact = millis</bdi>();
+    <bdi>char b</bdi>[220];
+    <bdi>snprintf</bdi>(<bdi>b, sizeof b</bdi>, "<bdi>mode=%s gps=%s sats=%d</bdi>\<bdi>nheading=%.0f cell=%.2fV</bdi>\<bdi>nwp=%d/%d</bdi>",
+             <bdi>modeName</bdi>(<bdi>mode</bdi>), <bdi>gpsOk</bdi>() ? "<bdi>ok</bdi>" : "<bdi>NO</bdi>", (<bdi>int</bdi>)<bdi>gps.satellites.value</bdi>(), <bdi>heading, cellV, wpIdx, wpCount</bdi>);
+    <bdi>web.send</bdi>(200, "<bdi>text/plain</bdi>", <bdi>b</bdi>);
+}
+<bdi>void setupWeb</bdi>() {
+    <bdi>WiFi.softAP</bdi>("<bdi>boat-esp32</bdi>", "<bdi>change-me-123</bdi>");     <bdi>// the phone joins this network, page at 192.168.4.1</bdi>
+    <bdi>web.on</bdi>("/", [] { <bdi>web.send_P</bdi>(200, "<bdi>text/html</bdi>", <bdi>PAGE</bdi>); });
+    <bdi>web.on</bdi>("<bdi>/status</bdi>", <bdi>handleStatus</bdi>);
+    <bdi>web.on</bdi>("<bdi>/wp</bdi>", [] {
+        <bdi>if</bdi> (<bdi>wpCount</bdi> &lt; 16) <bdi>wps</bdi>[<bdi>wpCount++</bdi>] = {<bdi>web.arg</bdi>("<bdi>lat</bdi>").<bdi>toDouble</bdi>(), <bdi>web.arg</bdi>("<bdi>lon</bdi>").<bdi>toDouble</bdi>()};
+        <bdi>web.send</bdi>(200, "<bdi>text/plain</bdi>", "<bdi>ok</bdi>");
+    });
+    <bdi>web.on</bdi>("<bdi>/here</bdi>", [] { <bdi>if</bdi> (<bdi>gpsOk</bdi>() &amp;&amp; <bdi>wpCount</bdi> &lt; 16) <bdi>wps</bdi>[<bdi>wpCount++</bdi>] <bdi>= here</bdi>(); <bdi>web.send</bdi>(200, "<bdi>text/plain</bdi>", "<bdi>ok</bdi>"); });
+    <bdi>web.on</bdi>("<bdi>/clear</bdi>", [] { <bdi>if</bdi> (<bdi>mode == Mode::Disarmed</bdi> || <bdi>mode == Mode::Hold</bdi>) { <bdi>wpCount = 0</bdi>; <bdi>wpIdx = 0</bdi>; } <bdi>web.send</bdi>(200, "<bdi>text/plain</bdi>", "<bdi>ok</bdi>"); });
+    <bdi>web.on</bdi>("<bdi>/start</bdi>", [] {
+        <bdi>bool ok =</bdi> (<bdi>mode == Mode::Disarmed</bdi> || <bdi>mode == Mode::Hold</bdi>) &amp;&amp; <bdi>gpsOk</bdi>() &amp;&amp; <bdi>wpCount</bdi> &gt; 0 &amp;&amp; <bdi>cellV</bdi> &gt; <bdi>CELL_RTL</bdi>;
+        <bdi>if</bdi> (<bdi>ok</bdi>) { <bdi>home = here</bdi>(); <bdi>homeSet = true</bdi>; <bdi>wpIdx = 0</bdi>; <bdi>prevErr = 0</bdi>; <bdi>lastContact = millis</bdi>(); <bdi>mode = Mode::Mission</bdi>; }
+        <bdi>web.send</bdi>(200, "<bdi>text/plain</bdi>", <bdi>ok</bdi> ? "<bdi>started</bdi>" : "<bdi>refused: check GPS, waypoints and battery</bdi>");
+    });
+    <bdi>web.on</bdi>("<bdi>/home</bdi>", [] { <bdi>if</bdi> (<bdi>homeSet</bdi> &amp;&amp; <bdi>mode</bdi> !<bdi>= Mode::Disarmed</bdi>) <bdi>mode = Mode::ReturnHome</bdi>; <bdi>web.send</bdi>(200, "<bdi>text/plain</bdi>", "<bdi>ok</bdi>"); });
+    <bdi>web.on</bdi>("<bdi>/stop</bdi>", [] { <bdi>mode = Mode::Disarmed</bdi>; <bdi>setMotors</bdi>(0, 0); <bdi>web.send</bdi>(200, "<bdi>text/plain</bdi>", "<bdi>stopped</bdi>"); });
+    <bdi>web.begin</bdi>();
+}
+
+<bdi>// ----------------------------------------------------------- safety and control</bdi>
+<bdi>void safety</bdi>() {
+    <bdi>bool active = mode == Mode::Mission</bdi> || <bdi>mode == Mode::ReturnHome</bdi>;
+    <bdi>if</bdi> (!<bdi>active</bdi>) <bdi>return</bdi>;
+    <bdi>if</bdi> (<bdi>cellV</bdi> &lt; <bdi>CELL_STOP</bdi> || !<bdi>gpsOk</bdi>()) { <bdi>mode = Mode::Hold</bdi>; <bdi>return</bdi>; }      <bdi>// cannot navigate: stop</bdi>
+    <bdi>if</bdi> (<bdi>mode == Mode::Mission</bdi> &amp;&amp; (<bdi>cellV</bdi> &lt; <bdi>CELL_RTL</bdi> || <bdi>millis</bdi>() <bdi>- lastContact</bdi> &gt; <bdi>LINK_TIMEOUT_MS</bdi>))
+        <bdi>mode = Mode::ReturnHome</bdi>;
+}
+
+<bdi>void control</bdi>() {
+    <bdi>if</bdi> (<bdi>mode</bdi> !<bdi>= Mode::Mission</bdi> &amp;&amp; <bdi>mode</bdi> !<bdi>= Mode::ReturnHome</bdi>) { <bdi>setMotors</bdi>(0, 0); <bdi>return</bdi>; }
+    <bdi>Geo target = mode == Mode::Mission</bdi> ? <bdi>wps</bdi>[<bdi>wpIdx</bdi>] : <bdi>home</bdi>;
+    <bdi>double d = distM</bdi>(<bdi>here</bdi>(), <bdi>target</bdi>);
+    <bdi>if</bdi> (<bdi>d</bdi> &lt; <bdi>ACCEPT_M</bdi>) {
+        <bdi>if</bdi> (<bdi>mode == Mode::Mission</bdi> &amp;&amp; <bdi>++wpIdx</bdi> &lt; <bdi>wpCount</bdi>) <bdi>return</bdi>;            <bdi>// next waypoint</bdi>
+        <bdi>mode = mode == Mode::Mission</bdi> ? <bdi>Mode::ReturnHome : Mode::Hold</bdi>;      <bdi>// last one done, or home reached</bdi>
+        <bdi>return</bdi>;
+    }
+    <bdi>float err = wrap180</bdi>(<bdi>bearingDeg</bdi>(<bdi>here</bdi>(), <bdi>target</bdi>) <bdi>- heading</bdi>);
+    <bdi>float dErr =</bdi> (<bdi>err - prevErr</bdi>) / (<bdi>PERIOD_US / 1e6f</bdi>);
+    <bdi>prevErr = err</bdi>;
+    <bdi>float turn = constrain</bdi>(<bdi>KP</bdi> * <bdi>err + KD</bdi> * <bdi>dErr, -1.0f, 1.0f</bdi>);
+    <bdi>float base = 0.8f</bdi>;
+    <bdi>if</bdi> (<bdi>d</bdi> &lt; 15) <bdi>base = 0.35f + 0.45f</bdi> * <bdi>d / 15</bdi>;                             <bdi>// slower near the target</bdi>
+    <bdi>if</bdi> (<bdi>fabsf</bdi>(<bdi>err</bdi>) &gt; 60) <bdi>base = 0.1f</bdi>;                                      <bdi>// big error: turn first</bdi>
+    <bdi>float l, r</bdi>;
+    <bdi>mix</bdi>(<bdi>base, turn, l, r</bdi>);
+    <bdi>setMotors</bdi>(<bdi>l, r</bdi>);
+}
+
+<bdi>// ----------------------------------------------------------- setup and the fixed-rate loop</bdi>
+<bdi>uint32_t nextUs</bdi>;
+
+<bdi>void setup</bdi>() {
+    <bdi>Serial.begin</bdi>(115200);
+    <bdi>Serial2.begin</bdi>(<bdi>9600, SERIAL_8N1, PIN_GPS_RX, PIN_GPS_TX</bdi>);
+    <bdi>Wire.begin</bdi>();
+    <bdi>compass.init</bdi>();                                   <bdi>// run the library</bdi>'<bdi>s calibration sketch once and</bdi>
+                                                      <bdi>// paste its offsets here with compass.setCalibration</bdi>...
+    <bdi>escL.attach</bdi>(<bdi>PIN_ESC_L, 1100, 1900</bdi>);
+    <bdi>escR.attach</bdi>(<bdi>PIN_ESC_R, 1100, 1900</bdi>);
+    <bdi>setMotors</bdi>(0, 0);
+    <bdi>delay</bdi>(3000);                                      <bdi>// let the ESCs arm at neutral</bdi>
+    <bdi>setupWeb</bdi>();
+    <bdi>nextUs = micros</bdi>() <bdi>+ PERIOD_US</bdi>;
+}
+
+<bdi>void loop</bdi>() {
+    <bdi>while</bdi> (<bdi>Serial2.available</bdi>()) <bdi>gps.encode</bdi>(<bdi>Serial2.read</bdi>());
+    <bdi>web.handleClient</bdi>();
+
+    <bdi>if</bdi> ((<bdi>int32_t</bdi>)(<bdi>micros</bdi>() <bdi>- nextUs</bdi>) &lt; 0) <bdi>return</bdi>;    <bdi>// not yet time for the next control cycle</bdi>
+    <bdi>nextUs += PERIOD_US</bdi>;
+
+    <bdi>readCompass</bdi>();
+    <bdi>readBattery</bdi>();
+    <bdi>safety</bdi>();
+    <bdi>control</bdi>();
+}
+</div><h2>5. خطة الاختبار</h2><ol class="stp"><li><b>الطاولة دون مراوح</b><div>تحقق من قراءة <bdi>GPS</bdi> والبوصلة والبطارية في صفحة الحالة.</div></li><li><b>اتجاه المحركات</b><div>اطلب <bdi>turn</bdi> موجباً مؤقتاً في الكود: يجب أن يسرع الأيسر. وتحقق أن الدفع الموجب يدفع للأمام.</div></li><li><b>معايرة البوصلة</b><div>شغّل مثال المعايرة في المكتبة، ودوّر الزورق في كل الاتجاهات، وانسخ القيم.</div></li><li><b>الأمان على الطاولة</b><div>ابدأ مهمة ثم أغلق الصفحة: هل تنتقل الحالة إلى <bdi>RETURN</bdi> بعد 5 ثوانٍ؟</div></li><li><b>حوض الماء</b><div>العزل والطفو والتوازن، والمحركات تعمل بالماء.</div></li><li><b>الشاطئ مع حبل</b><div>نقطة واحدة قريبة، والزورق مربوط بحبل خفيف طويل.</div></li><li><b>مهمة قصيرة</b><div>ثلاث نقاط تراها كلها، في ماء هادئ، وأنت جاهز لزر <bdi>STOP</bdi>.</div></li></ol><h2>مختبر: المحاكاة الكاملة</h2><div data-lab="vh_boatsim"></div><div class="missions" data-lab="vh_boatsim"><script type="application/json">[{"t": "أكمل المهمة كاملة دون طوارئ", "c": "s.full"}, {"t": "اقطع الاتصال وتابع العودة حتى نقطة الانطلاق", "c": "s.rtlLink&&s.home"}, {"t": "استنزف البطارية لتفعيل العودة", "c": "s.rtlBat"}]</script></div><h2>مختبر: اكتب عقل الزورق (مترجم حقيقي)</h2><p>هنا تكتب دالة التوجيه نفسها، وتختبرها على زورق محاكى قبل أن تضعها على الزورق الحقيقي.</p><div data-lab="cppide" data-preset="vhboat"></div><h3>📖 مصطلحات هذا الفصل</h3><div class="tablewrap"><table class="t"><thead><tr><th>المصطلح</th><th>معناه ببساطة</th></tr></thead><tbody><tr><td><bdi>PROGMEM</bdi></td><td>تخزين نص ثابت في ذاكرة البرنامج بدل الذاكرة المؤقتة</td></tr><tr><td><bdi>Access point</bdi></td><td>شبكة <bdi>Wi-Fi</bdi> يصنعها <bdi>ESP32</bdi> نفسه ليتصل بها الهاتف</td></tr><tr><td><bdi>HOLD</bdi></td><td>حالة توقف آمن بعد الوصول أو عند خلل</td></tr></tbody></table></div><div class="box warn"><h4>⚠ أخطاء شائعة وكيف تتجنبها</h4><div class="pf"><b>تشغيل المهمة دون معايرة البوصلة</b><p>الزورق يرسم أقواساً ولا يصل. عايرها أولاً.</p></div><div class="pf"><b>حلقة <bdi>web.handleClient</bdi> تتأخر</b><p>لا تضع عمليات طويلة في معالجات الصفحة؛ الحلقة الثابتة تنتظر.</p></div><div class="pf"><b>الاعتماد على <bdi>Wi-Fi</bdi> لمسافات بعيدة</b><p>الزورق سيعود عند فقد الاتصال، لكن لمهام أبعد استعمل راديو قياس عن بعد.</p></div></div><div class="box learn"><h4>الخلاصة</h4><ul><li>طبقات واضحة: حساس، ملاحة، تحكم، محركات، أمان.</li><li>آلة حالات تحمي الزورق في كل لحظة.</li><li>اختبر بالتدريج، ودون مراوح أولاً.</li></ul></div><div class="quiz"><script type="application/json">[{"q": "الزورق في <bdi>MISSION</bdi> وانقطع الاتصال 5 ثوانٍ. الحالة التالية:", "o": ["<bdi>DISARMED</bdi>", "<bdi>RETURN</bdi>", "<bdi>MISSION</bdi>", "<bdi>HOLD</bdi>"], "a": 1, "e": ""}, {"q": "ضاع <bdi>GPS</bdi> أثناء المهمة. التصرف الآمن في هذا الكود:", "o": ["العودة", "<bdi>HOLD</bdi> والتوقف", "الاستمرار", "إعادة التشغيل"], "a": 1, "e": "لا يمكن العودة دون معرفة الموقع."}, {"q": "أول خطوة في الاختبار:", "o": ["مهمة كاملة", "الطاولة دون مراوح", "الشاطئ", "البحر المفتوح"], "a": 1, "e": ""}]</script></div></main><script src="../assets/js/core.js"></script><script src="../assets/js/cpp-data.js"></script><script src="../assets/js/cpp-interp.js"></script><script src="../assets/js/cpp-viz.js"></script><script src="../assets/js/cpp-conc.js"></script><script src="../assets/js/cpp-vehicle.js"></script><script src="../assets/js/lang.js"></script></body></html>
