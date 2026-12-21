@@ -535,3 +535,240 @@ function missionLab(host, cap) {
 L.vh_mission = function (host) { missionLab(host, false); };
 L.vh_boatsim = function (host) { missionLab(host, true); };
 })();
+
+/* ======================= part 3: the quadcopter ======================= */
+(function () {
+"use strict";
+var L = window.LABS, U = window.U;
+function el(t, c, h, p) { return U.el(t, c, h, p); }
+function btn(p, t, c) { var b = el("button", c || "btn", t, p); b.type = "button"; return b; }
+function css(host, v, d) { var x = getComputedStyle(host).getPropertyValue(v).trim(); return x || d; }
+function fx(v, d) { return (+v).toFixed(d == null ? 1 : d); }
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function cv(p, w, h) { var c = el("canvas", "vh-cv", null, p); c.width = w; c.height = h; return c; }
+function quadMix(T, r, p, y) {
+  var m = [T + r + p - y, T - r + p + y, T + r - p + y, T - r - p - y], hi = Math.max.apply(null, m), lo = Math.min.apply(null, m), s = hi > 1 ? 1 - hi : (lo < 0 ? -lo : 0);
+  return m.map(function (v) { return clamp(v + s, 0, 1); });
+}
+function plot(c, series, o) {
+  var g = c.getContext("2d"), W = c.width, H = c.height, host = c.parentNode, fg = css(host, "--muted", "#94a3b8"); g.clearRect(0, 0, W, H);
+  var lo = o.lo, hi = o.hi, n = o.n, L0 = 40, R0 = W - 8, T0 = 8, B0 = H - 18;
+  var X = function (i) { return L0 + (R0 - L0) * i / (n - 1); }, Y = function (v) { return B0 - (B0 - T0) * (v - lo) / (hi - lo); };
+  g.strokeStyle = "rgba(148,163,184,.22)"; g.fillStyle = fg; g.font = "12px sans-serif"; g.textAlign = "right";
+  for (var k = 0; k <= 4; k++) { var v = lo + (hi - lo) * k / 4; g.beginPath(); g.moveTo(L0, Y(v)); g.lineTo(R0, Y(v)); g.stroke(); g.fillText(fx(v, 0), L0 - 4, Y(v) + 4); }
+  if (o.ref != null) { g.setLineDash([5, 4]); g.strokeStyle = fg; g.beginPath(); g.moveTo(L0, Y(o.ref)); g.lineTo(R0, Y(o.ref)); g.stroke(); g.setLineDash([]); }
+  if (o.xl) { g.textAlign = "left"; g.fillText(o.xl, L0, H - 3); }
+  series.forEach(function (s) { g.strokeStyle = s.c; g.lineWidth = s.w || 2; g.beginPath(); s.d.forEach(function (v, i) { var y = clamp(Y(v), T0 - 4, B0 + 4); if (i) g.lineTo(X(i), y); else g.moveTo(X(i), y); }); g.stroke(); });
+  var lg = c._lg || (c._lg = el("div", "vh-legend", "", host)); if (lg.previousSibling !== c) host.insertBefore(lg, c.nextSibling);
+  lg.innerHTML = series.filter(function (s) { return s.n; }).map(function (s) { return '<span><i style="background:' + s.c + '"></i>' + s.n + "</span>"; }).join("");
+}
+
+/* ============================================================ C54: the quad mixer */
+L.vh_quadmix = function (host) {
+  U.lab(host, "الخلاط: كيف تتحرك الطائرة بتغيير سرعات محركاتها فقط؟");
+  el("p", "note", "منظر من الأعلى، والمقدمة إلى الأعلى. حرّك كل أمر وحده، وراقب أي المحركات تسرع وأيها تبطئ، وماذا تفعل الطائرة.", host);
+  var S = {};
+  var ct = U.controls(host, [
+    { id: "T", label: "الدفع Throttle", min: 0, max: 100, value: 50, fmt: function (v) { return v + "%"; } },
+    { id: "r", label: "الدوران الجانبي Roll", min: -30, max: 30, value: 0, fmt: function (v) { return (v > 0 ? "+" : "") + v + "%"; } },
+    { id: "p", label: "الميل الأمامي Pitch", min: -30, max: 30, value: 0, fmt: function (v) { return (v > 0 ? "+" : "") + v + "%"; } },
+    { id: "y", label: "الدوران حول المحور Yaw", min: -30, max: 30, value: 0, fmt: function (v) { return (v > 0 ? "+" : "") + v + "%"; } }], draw);
+  var c = cv(host, 640, 300), info = el("div", "fll-msg", "", host), t0 = performance.now();
+  var POS = [[-1, -1, "FL", 1], [1, -1, "FR", -1], [-1, 1, "RL", -1], [1, 1, "RR", 1]]; /* x, y (y down = rear), name, spin: 1 = CW */
+  function draw() {
+    var T = ct.v("T") / 100, r = ct.v("r") / 100, p = ct.v("p") / 100, y = ct.v("y") / 100, m = quadMix(T, r, p, y);
+    var g = c.getContext("2d"), fg = css(host, "--muted", "#94a3b8"), tx = css(host, "--text", "#e5e7eb"); g.clearRect(0, 0, 640, 300);
+    var cx = 200, cy = 150, d = 85, now = (performance.now() - t0) / 1000;
+    g.strokeStyle = fg; g.lineWidth = 6; g.beginPath(); g.moveTo(cx - d, cy - d); g.lineTo(cx + d, cy + d); g.moveTo(cx + d, cy - d); g.lineTo(cx - d, cy + d); g.stroke();
+    g.fillStyle = "#f59e0b"; g.beginPath(); g.moveTo(cx, cy - 34); g.lineTo(cx + 12, cy - 14); g.lineTo(cx - 12, cy - 14); g.closePath(); g.fill();
+    POS.forEach(function (q, i) {
+      var x = cx + q[0] * d, yy = cy + q[1] * d, v = m[i];
+      g.fillStyle = "rgba(52,211,153," + (0.15 + v * 0.6) + ")"; g.beginPath(); g.arc(x, yy, 30 + v * 16, 0, 7); g.fill();
+      g.save(); g.translate(x, yy); g.rotate(q[3] * now * (2 + v * 14)); g.strokeStyle = tx; g.lineWidth = 3; g.beginPath(); g.moveTo(-26, 0); g.lineTo(26, 0); g.stroke(); g.restore();
+      g.fillStyle = tx; g.font = "bold 12px sans-serif"; g.textAlign = "center"; g.fillText(q[2] + " " + (q[3] > 0 ? "CW" : "CCW"), x, yy + q[1] * 54 + 4); g.fillText(Math.round(v * 100) + "%", x, yy + 4);
+    });
+    /* resulting motion */
+    var bx = 430, by = 40; g.textAlign = "left"; g.fillStyle = tx; g.font = "13px sans-serif";
+    var lines = [];
+    var rr = ((m[0] + m[2]) - (m[1] + m[3])) / 2, pp = ((m[0] + m[1]) - (m[2] + m[3])) / 2, yy2 = ((m[1] + m[2]) - (m[0] + m[3])) / 2, tt = (m[0] + m[1] + m[2] + m[3]) / 4;
+    lines.push(["Roll", rr > 0.01 ? "→ right" : rr < -0.01 ? "← left" : "level"]);
+    lines.push(["Pitch", pp > 0.01 ? "↑ nose up" : pp < -0.01 ? "↓ nose down" : "level"]);
+    lines.push(["Yaw", yy2 > 0.01 ? "↻ nose right" : yy2 < -0.01 ? "↺ nose left" : "steady"]);
+    lines.push(["Thrust", Math.round(tt * 100) + "%"]);
+    lines.forEach(function (l, i) { g.fillStyle = fg; g.fillText(l[0], bx, by + i * 34); g.fillStyle = tx; g.fillText(l[1], bx + 70, by + i * 34); });
+    var only = function (k) { return ["r", "p", "y"].every(function (z) { return z === k ? Math.abs(ct.v(z)) >= 10 : ct.v(z) === 0; }); };
+    if (only("r") && ct.v("r") > 0) S.rollR = 1; if (only("p") && ct.v("p") < 0) S.noseDown = 1; if (only("y") && ct.v("y") < 0) S.yawL = 1;
+    var sat = Math.max.apply(null, m) >= 1 || Math.min.apply(null, m) <= 0;
+    if (sat && (r || p || y)) S.sat = 1;
+    info.innerHTML = sat ? "⚠ أحد المحركات وصل إلى حده، فأزاح الخلاط الأربعة معاً حتى يحفظ الفرق بينها: التوازن أهم من الدفع." :
+      "Roll: الجانب الأيسر أسرع ← تميل يميناً. Pitch: الخلفيان أسرع ← تنخفض المقدمة فتتقدم. Yaw: المروحتان CCW أسرع ← يدور الهيكل باتجاه عقارب الساعة.";
+    U.emit("vh_quadmix", S);
+  }
+  draw();
+  var tk = setInterval(function () { if (!document.body.contains(host)) return clearInterval(tk); draw(); }, 50);
+};
+
+/* ============================================================ C55: cascaded control on a test rig */
+L.vh_cascade = function (host) {
+  U.lab(host, "حلقتان متداخلتان: الزاوية ثم معدل الدوران");
+  el("p", "note", "محور واحد من الطائرة مركّب على منصة اختبار. نطلب ميلاً 20°. الحلقة الخارجية تحوّل خطأ الزاوية إلى سرعة دوران مطلوبة، والداخلية تحقق هذه السرعة بقراءة الجيروسكوب.", host);
+  var S = {};
+  var ct = U.controls(host, [
+    { id: "ka", label: "الخارجية: Kangle", min: 1, max: 16, step: 0.5, value: 4, fmt: function (v) { return fx(v); } },
+    { id: "kr", label: "الداخلية: Krate", min: 1, max: 14, step: 0.5, value: 2, fmt: function (v) { return fx(v); } },
+    { id: "ki", label: "الداخلية: Ki", min: 0, max: 60, value: 0, fmt: function (v) { return fx(v, 0); } }], run);
+  var ck = U.checks(host, [{ id: "imb", label: "الهيكل غير متوازن (بطارية مزاحة)", value: false }, { id: "gust", label: "هبّة ريح عند الثانية 2", value: true }], run);
+  var c = cv(host, 640, 240), info = el("div", "fll-msg", "", host);
+  function run() {
+    var kA = ct.v("ka"), kR = ct.v("kr"), ki = ct.v("ki"), imb = ck.v("imb"), gust = ck.v("gust");
+    var dt = 0.002, th = 0, w = 0, ue = 0, I = 0, sp = 20, pk = -1e9, ang = [], rt = [];
+    for (var i = 0; i < 2000; i++) {
+      var t = i * dt, dist = (gust && t > 2 && t < 2.1 ? 800 : 0) + (imb ? -150 : 0);
+      var rs = clamp(kA * (sp - th), -300, 300), e = rs - w, u = (kR * e + ki * I) / 1000, us = clamp(u, -1, 1); if (us === u) I += e * dt;
+      ue += (us - ue) * dt / 0.03; w += (2000 * ue - w + dist) * dt; th += w * dt;
+      if (t < 2) pk = Math.max(pk, th);
+      if (i % 5 === 0) { ang.push(th); rt.push(rs / 10); }
+    }
+    var settle = 0; for (var k = 199; k >= 0; k--) if (Math.abs(ang[k] - sp) > 1) { settle = (k + 1) * 5 * dt; break; }
+    var os = Math.max(0, (pk - sp) / sp * 100), fin = ang[ang.length - 1], err = sp - fin;
+    plot(c, [{ d: rt, c: "rgba(245,158,11,.6)", n: "السرعة المطلوبة من الحلقة الخارجية ÷ 10 (°/s)", w: 1.5 }, { d: ang, c: "#34d399", n: "الزاوية °", w: 2.5 }], { lo: -10, hi: 40, ref: 20, n: ang.length, xl: "الزمن: 4 ثوانٍ →" });
+    var tip = os > 20 ? "تجاوز كبير: الحلقة الخارجية تطلب سرعة أكبر مما تلحقه الداخلية. خفّض Kangle أو ارفع Krate." :
+      settle > 1.5 ? "بطيء: ارفع Krate أولاً حتى تصبح الحلقة الداخلية سريعة، ثم ارفع Kangle." :
+      Math.abs(err) > 0.5 ? "يبقى بعيداً عن 20° لأن الثقل المزاح يدفعه باستمرار. أضف Ki في الحلقة الداخلية." :
+      "جيد: سريع ومستقر، ويعود بعد الهبّة.";
+    info.innerHTML = "التجاوز <b>" + fx(os, 0) + "%</b> · الاستقرار خلال ±1° <b>" + fx(settle, 2) + " s</b> · الخطأ في النهاية <b>" + fx(err, 2) + "°</b><br>" + tip;
+    if (!imb && os < 10 && settle < 1) S.tuned = 1;
+    if (imb && Math.abs(err) < 0.5 && os < 15) S.imbFixed = 1;
+    U.emit("vh_cascade", S);
+  }
+  run();
+};
+
+/* ============================================================ C56: gyro filtering */
+L.vh_lpf = function (host) {
+  U.lab(host, "ترشيح الجيروسكوب: إزالة اهتزاز المحركات");
+  el("p", "note", "قراءة الجيروسكوب = حركة الطائرة الحقيقية + اهتزاز المحركات السريع. المرشح يزيل الاهتزاز، لكن كل مرشح يؤخر الإشارة قليلاً، والتأخير عدو التحكم.", host);
+  var S = {};
+  var ct = U.controls(host, [{ id: "fc", label: "تردد القطع للمرشح", min: 5, max: 300, value: 150, fmt: function (v) { return v + " Hz"; } },
+                             { id: "fv", label: "تردد اهتزاز المحركات", min: 80, max: 400, step: 10, value: 150, fmt: function (v) { return v + " Hz"; } }], run);
+  var ck = U.checks(host, [{ id: "notch", label: "مرشح ثلمي Notch على تردد المحركات", value: false }], run);
+  var c = cv(host, 640, 240), info = el("div", "fll-msg", "", host);
+  function run() {
+    var fc = ct.v("fc"), fv = ct.v("fv"), notch = ck.v("notch"), dt = 0.0005, N = 1200;
+    var a = dt / (1 / (2 * Math.PI * fc) + dt), y = 0, raw = [], flt = [], tru = [];
+    for (var i = 0; i < N; i++) {
+      var t = i * dt, truth = 100 * Math.sin(2 * Math.PI * 3 * t), vib = notch ? 0 : 40 * Math.sin(2 * Math.PI * fv * t), x = truth + vib + 40 * (notch ? 0.02 : 0) * Math.sin(2 * Math.PI * fv * t);
+      y = i ? y + a * (x - y) : x;
+      if (i % 2 === 0) { raw.push(truth + 40 * Math.sin(2 * Math.PI * fv * t)); flt.push(y); tru.push(truth); }
+    }
+    var resid = (notch ? 0.8 : 40) / Math.sqrt(1 + Math.pow(fv / fc, 2)), delay = 1000 / (2 * Math.PI * fc);
+    plot(c, [{ d: raw, c: "rgba(248,113,113,.55)", n: "قراءة الجيروسكوب الخام", w: 1 }, { d: tru, c: css(host, "--text", "#e5e7eb"), n: "الحركة الحقيقية", w: 1.2 }, { d: flt, c: "#34d399", n: "بعد المرشح", w: 2.2 }], { lo: -150, hi: 150, n: raw.length, xl: "الزمن: 0.6 ثانية →" });
+    info.innerHTML = "الاهتزاز المتبقي <b>" + fx(resid) + "</b> من 40 · التأخير التقريبي <b>" + fx(delay) + " ms</b><br>" +
+      (notch ? "المرشح الثلمي يحذف تردد المحركات وحده تقريباً، فيمكن رفع تردد القطع للمرشح العادي وتقليل التأخير." :
+       fc > fv / 2 ? "تردد القطع قريب من الاهتزاز: يمر معظمه إلى PID، فتسخن المحركات وتطنّ." :
+       delay > 10 ? "اهتزاز قليل، لكن التأخير كبير: الطائرة ستتأرجح لأن التصحيح يصل متأخراً." : "توازن مقبول بين إزالة الاهتزاز والتأخير.");
+    if (!notch && resid < 8 && delay < 8) S.balanced = 1;
+    if (notch && fc >= 80 && resid < 2) S.notch = 1;
+    U.emit("vh_lpf", S);
+  }
+  run();
+};
+
+/* ============================================================ C57: arming and flight phases */
+L.vh_flightsm = function (host) {
+  U.lab(host, "مراحل الطيران: تسليح، إقلاع، تحليق، هبوط");
+  el("p", "note", "جرّب تسلسل الطيران الكامل، ثم جرّب الأخطاء: تسليح وهي مائلة، أو انقطاع الإشارة وهي في الجو.", host);
+  var S = {}, st = { s: "DISARMED", alt: 0, tgt: 0, link: true, t: 0 }, log = [], seq = {};
+  var NAMES = { DISARMED: "غير مسلّحة", IDLE: "مسلّحة على الأرض", TAKEOFF: "إقلاع", HOVER: "تحليق ثابت", LANDING: "هبوط", FAILSAFE: "أمان: هبوط ذاتي", RTH: "أمان: عودة ثم هبوط" };
+  var box = el("div", "vh-state", "", host), ck = U.checks(host, [{ id: "tilt", label: "الطائرة على أرض مائلة 30°", value: false }, { id: "gps", label: "GPS يعمل", value: false }]);
+  var row = el("div", "seg vh-btns", null, host), bA = btn(row, "🔓 تسليح", "btn primary"), bT = btn(row, "🛫 إقلاع إلى 3 m"), bL = btn(row, "🛬 هبوط"), bD = btn(row, "🔒 نزع التسليح"), bK = btn(row, "📡 اقطع الإشارة");
+  var c = cv(host, 640, 200), lg = el("div", "vh-log", "", host), hist = [];
+  function add(m) { log.unshift(m); log = log.slice(0, 6); lg.innerHTML = log.map(function (x) { return "<div>" + x + "</div>"; }).join(""); }
+  function render() {
+    var bad = /FAILSAFE|RTH/.test(st.s); box.className = "vh-state " + (bad ? "bad" : st.s === "DISARMED" ? "" : "ok");
+    box.innerHTML = "الحالة: <b>" + NAMES[st.s] + "</b> · الارتفاع: <b>" + fx(st.alt) + " m</b> · الإشارة: " + (st.link ? "متصلة" : "<b>مقطوعة</b>");
+    plot(c, [{ d: hist.length ? hist : [0], c: "#34d399", n: "الارتفاع (m)", w: 2.5 }], { lo: 0, hi: 4, n: Math.max(2, 200), xl: "آخر 20 ثانية →" });
+    U.emit("vh_flightsm", S);
+  }
+  bA.onclick = function () {
+    if (st.s !== "DISARMED") return add("مسلّحة أصلاً.");
+    if (ck.v("tilt")) { S.tiltRefused = 1; add("✋ رُفض التسليح: الطائرة ليست مستوية. لو أقلعت لانقلبت فوراً."); return render(); }
+    if (!st.link) { add("✋ رُفض التسليح: لا إشارة."); return render(); }
+    st.s = "IDLE"; seq = { armed: 1 }; add("✅ مسلّحة: المحركات تدور ببطء، والتكامل في PID متوقف ما دامت على الأرض.");
+    render();
+  };
+  bT.onclick = function () { if (st.s !== "IDLE" && st.s !== "HOVER") return add("سلّح أولاً، والطائرة على الأرض."); st.s = "TAKEOFF"; st.tgt = 3; seq.takeoff = 1; add("🛫 إقلاع: يرتفع الدفع تدريجياً حتى تفارق الأرض، ثم يتفعل التكامل."); render(); };
+  bL.onclick = function () { if (!/HOVER|TAKEOFF/.test(st.s)) return add("ليست في الجو."); st.s = "LANDING"; seq.land = 1; add("🛬 هبوط بسرعة ثابتة بطيئة."); render(); };
+  bD.onclick = function () {
+    if (st.alt > 0.05) { add("⛔ رُفض نزع التسليح في الجو: المحركات ستتوقف والطائرة ستسقط. اهبط أولاً."); S.noDisarmAir = 1; return render(); }
+    st.s = "DISARMED"; add("🔒 نُزع التسليح."); if (seq.armed && seq.takeoff && seq.land && seq.hover) S.full = 1; render();
+  };
+  bK.onclick = function () {
+    st.link = !st.link; bK.textContent = st.link ? "📡 اقطع الإشارة" : "📡 أعد الإشارة";
+    if (!st.link && /TAKEOFF|HOVER|LANDING/.test(st.s)) { st.s = ck.v("gps") ? "RTH" : "FAILSAFE"; add(ck.v("gps") ? "🛟 فقد الإشارة: عودة إلى نقطة الإقلاع ثم هبوط." : "🛟 فقد الإشارة ولا GPS: هبوط ذاتي بطيء في المكان. إيقاف المحركات فوراً يعني سقوطاً."); S.fs = 1; }
+    else add(st.link ? "📡 عادت الإشارة." : "📡 انقطعت الإشارة.");
+    render();
+  };
+  var tk = setInterval(function () {
+    if (!document.body.contains(host)) return clearInterval(tk);
+    var dt = 0.1, s = st.s;
+    if (s === "TAKEOFF") { st.alt = Math.min(st.tgt, st.alt + 0.8 * dt); if (st.alt >= st.tgt - 0.01) { st.s = "HOVER"; seq.hover = 1; add("🚁 تحليق ثابت على 3 m."); } }
+    else if (s === "LANDING" || s === "FAILSAFE" || s === "RTH") {
+      st.t += dt; if (s === "RTH" && st.t < 3) { } else st.alt = Math.max(0, st.alt - 0.5 * dt);
+      if (st.alt <= 0) { st.t = 0; add(s === "LANDING" ? "✅ هبطت. يمكنك نزع التسليح." : "✅ هبطت بأمان، وأوقفت المحركات تلقائياً."); if (s !== "LANDING") { S.fsLanded = 1; st.s = "DISARMED"; } else st.s = "IDLE"; }
+    }
+    hist.push(st.alt); if (hist.length > 200) hist.shift();
+    render();
+  }, 100);
+  render();
+};
+
+/* ============================================================ C58: side-view quad simulator */
+L.vh_quadsim = function (host) {
+  U.lab(host, "طِر بها: محاكي رباعي من الجانب");
+  el("p", "note", "الدفع يرفع الطائرة، والميل يحرّكها جانباً. مع «التوازن الذاتي» تطلب العصا زاوية، ومن دونه تطلب سرعة دوران، فتبقى الطائرة مائلة حتى تعيدها أنت.", host);
+  var S = {};
+  var ct = U.controls(host, [{ id: "thr", label: "الدفع", min: 0, max: 100, value: 0, fmt: function (v) { return v + "%"; } },
+                             { id: "st", label: "العصا الجانبية", min: -30, max: 30, value: 0, fmt: function (v) { return (v > 0 ? "+" : "") + v; } }]);
+  var ck = U.checks(host, [{ id: "lvl", label: "التوازن الذاتي Angle mode", value: true }, { id: "alt", label: "تثبيت الارتفاع (الدفع يصبح سرعة صعود)", value: false }]);
+  var row = el("div", "seg vh-btns", null, host), bG = btn(row, "💨 هبّة ريح"), bR = btn(row, "↺ أعد الطائرة");
+  var c = cv(host, 640, 320), info = el("div", "fll-msg", "", host);
+  var q, trail, hov, gust = 0, gustT = -1;
+  function reset() { q = { x: 0, z: 0, vx: 0, vz: 0, phi: 0, w: 0, ue: 0, I: 0, t: 0 }; trail = []; hov = 0; }
+  reset(); bR.onclick = reset; bG.onclick = function () { gust = 1; gustT = q.t; };
+  var tk = setInterval(function () {
+    if (!document.body.contains(host)) return clearInterval(tk);
+    var lvl = ck.v("lvl"), alt = ck.v("alt"), thr = ct.v("thr") / 100, stk = ct.v("st");
+    for (var k = 0; k < 25; k++) {
+      var dt = 0.002, rs = lvl ? clamp(8 * (stk - q.phi), -300, 300) : stk * 5;
+      var e = rs - q.w, u = (8 * e + 30 * q.I) / 1000, us = clamp(u, -0.5, 0.5); if (us === u) q.I += e * dt;
+      var T = alt ? clamp(0.5 + (thr - 0.5) * 0.8 - 0.3 * q.vz, 0, 1) : thr;
+      if (q.z <= 0 && T < 0.5) { q.I = 0; us = 0; }
+      q.ue += (us - q.ue) * dt / 0.03; var ground = q.z <= 0 && T <= 0.5;
+      var dist = gust && q.t - gustT < 0.1 ? 900 : 0; if (gust && q.t - gustT >= 0.1) gust = 0;
+      q.w = ground ? 0 : q.w + (2000 * q.ue - q.w + dist) * dt; q.phi = ground ? 0 : q.phi + q.w * dt;
+      var acc = 2 * 9.81 * T, a = q.phi * Math.PI / 180;
+      q.vx += (acc * Math.sin(a) - 0.4 * q.vx) * dt; q.vz += (acc * Math.cos(a) - 9.81 - 0.4 * q.vz) * dt;
+      q.x += q.vx * dt; q.z += q.vz * dt; if (q.z < 0) { q.z = 0; q.vz = Math.max(0, q.vz); q.vx *= 0.9; }
+      q.t += dt;
+    }
+    if (Math.abs(q.z - 5) < 1 && Math.abs(q.vz) < 0.5) hov += 0.05; else hov = 0;
+    if (hov > 5) S.hover = 1;
+    if (q.x >= 10 && Math.abs(q.vx) < 0.3 && q.z > 1) S.move = 1;
+    if (gustT >= 0 && lvl && q.t - gustT > 1 && q.t - gustT < 1.2 && Math.abs(q.phi - stk) < 2 && q.z > 0.5) S.gust = 1;
+    trail.push([q.x, q.z]); if (trail.length > 400) trail.shift();
+    var g = c.getContext("2d"), fg = css(host, "--muted", "#94a3b8"), tx = css(host, "--text", "#e5e7eb"); g.clearRect(0, 0, 640, 320);
+    var SC = 18, pan = Math.max(0, q.x * SC - 400), gy = 290 + Math.max(0, q.z * SC - 200);
+    var X = function (x) { return 120 + x * SC - pan; };
+    var Y = function (z) { return gy - z * SC; };
+    g.strokeStyle = fg; g.beginPath(); g.moveTo(0, gy); g.lineTo(640, gy); g.stroke();
+    g.fillStyle = fg; g.font = "11px sans-serif"; g.textAlign = "center";
+    for (var m = 0; m <= 40; m += 5) { var px = X(m); if (px > 0 && px < 640) { g.fillRect(px, gy, 1, 6); g.fillText(m + " m", px, gy + 18); } }
+    g.setLineDash([4, 4]); g.strokeStyle = "rgba(148,163,184,.5)"; g.beginPath(); g.moveTo(0, Y(5)); g.lineTo(640, Y(5)); g.stroke(); g.setLineDash([]); g.textAlign = "left"; g.fillText("5 m", 4, Y(5) - 4);
+    g.strokeStyle = "rgba(245,158,11,.6)"; g.lineWidth = 1.5; g.beginPath(); trail.forEach(function (p, i) { if (i) g.lineTo(X(p[0]), Y(p[1])); else g.moveTo(X(p[0]), Y(p[1])); }); g.stroke();
+    g.save(); g.translate(X(q.x), Y(q.z) - 6); g.rotate(q.phi * Math.PI / 180); g.fillStyle = "#f59e0b"; g.fillRect(-34, -4, 68, 8); g.fillStyle = tx; g.fillRect(-40, -10, 14, 4); g.fillRect(26, -10, 14, 4); g.restore();
+    info.innerHTML = "الارتفاع <b>" + fx(q.z) + " m</b> · المسافة <b>" + fx(q.x) + " m</b> · الميل <b>" + fx(q.phi, 0) + "°</b> · السرعة الأفقية <b>" + fx(q.vx) + " m/s</b>" + (hov > 0.5 ? " · ثبات " + fx(hov, 1) + " s" : "");
+    U.emit("vh_quadsim", S);
+  }, 50);
+};
+})();

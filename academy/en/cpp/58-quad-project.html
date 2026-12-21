@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html dir="ltr" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Project: a balanced quadcopter — C++ Visualised | The Academy</title><meta name="description" content="The track&#x27;s final project: a balanced quadcopter. Two honest paths: the first you actually fly, with a ready-made flight controller led by your C++ code. The "><link rel="canonical" href="https://abdaljalil1993.github.io/academy/en/cpp/58-quad-project.html"><link rel="alternate" hreflang="ar" href="https://abdaljalil1993.github.io/academy/cpp/58-quad-project.html"><link rel="alternate" hreflang="en" href="https://abdaljalil1993.github.io/academy/en/cpp/58-quad-project.html"><link rel="alternate" hreflang="x-default" href="https://abdaljalil1993.github.io/academy/cpp/58-quad-project.html"><meta property="og:type" content="article"><meta property="og:site_name" content="The Academy"><meta property="og:title" content="Project: a balanced quadcopter — C++ Visualised | The Academy"><meta property="og:description" content="The track&#x27;s final project: a balanced quadcopter. Two honest paths: the first you actually fly, with a ready-made flight controller led by your C++ code. The "><meta property="og:url" content="https://abdaljalil1993.github.io/academy/en/cpp/58-quad-project.html"><meta property="og:image" content="https://abdaljalil1993.github.io/academy/assets/og/cpp.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="ar_AR"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://abdaljalil1993.github.io/academy/assets/og/cpp.png"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Project: a balanced quadcopter", "description": "The track's final project: a balanced quadcopter. Two honest paths: the first you actually fly, with a ready-made flight controller led by your C++ code. The ", "inLanguage": "en", "url": "https://abdaljalil1993.github.io/academy/en/cpp/58-quad-project.html", "isAccessibleForFree": true, "learningResourceType": "interactive lesson", "educationalLevel": "beginner to advanced", "isPartOf": {"@type": "Course", "name": "C++ Visualized", "url": "https://abdaljalil1993.github.io/academy/en/cpp/index.html"}, "author": {"@type": "Person", "name": "Fadi Abdaljalil", "url": "https://abdaljalil1993.github.io/"}, "image": "https://abdaljalil1993.github.io/academy/assets/og/cpp.png"}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "The Academy", "item": "https://abdaljalil1993.github.io/academy/en/"}, {"@type": "ListItem", "position": 2, "name": "C++ Visualized", "item": "https://abdaljalil1993.github.io/academy/en/cpp/index.html"}, {"@type": "ListItem", "position": 3, "name": "Project: a balanced quadcopter", "item": "https://abdaljalil1993.github.io/academy/en/cpp/58-quad-project.html"}]}</script><meta name="alt-lang" content="../../cpp/58-quad-project.html"><meta content="Fadi Abdaljalil" name="author"/><meta content="#0b0f14" name="theme-color"/><link href="../assets/css/site.css" rel="stylesheet"/></head><body data-page="C58" data-root="../" data-track="cpp"><main><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">The Academy</a> › <a href="../cpp/index.html">C++ Visualized</a></nav><p class="kicker">Chapter 58 · Autonomous vehicles: the quadcopter</p><h1>Project: a balanced quadcopter</h1><p class="lead">The track's final project: a balanced quadcopter. Two honest paths: the first you actually fly, with a ready-made flight controller led by your C++ code. The second you learn every line from, with your own code on a tethered test rig.</p><div class="box tldr"><h4>In one minute</h4><ul><li>Path A for real flight: a flight controller with proven software such as PX4 or ArduPilot, and your C++ code on a companion computer sending commands over MAVLink.</li><li>Path B for deep learning: your complete code on an ESP32 balances the aircraft while it is tied to a rig, and does not fly freely.</li><li>On both paths: no propellers first, check each motor's direction and each axis's sign, then the rig, then the rope.</li></ul></div><div class="box idea simple"><h4>💡 The idea, simply</h4><p>Someone learning to build cars does not drive the first engine they built on the motorway. They mount it on a test stand, run it and measure it, while getting around in a proven car. Both paths together teach you more than either alone.</p></div><h2>Path A: a ready-made flight controller with your code on top</h2><div class="tablewrap"><table class="t"><thead><tr><th>Part</th><th>Period</th></tr></thead><tbody><tr><td>A quad frame with 4 motors and 4 ESCs</td><td>The mechanical base</td></tr><tr><td>A flight controller running PX4 or ArduPilot</td><td>Balance, navigation and safety: proven on thousands of aircraft</td></tr><tr><td>GPS with compass, and a handheld transmitter and receiver</td><td>Position, and manual control at all times</td></tr><tr><td>A companion computer such as a Raspberry Pi</td><td>Runs your C++ code with MAVSDK: missions, camera and decisions</td></tr><tr><td>A suitable LiPo battery and a balance charger</td><td>Power</td></tr></tbody></table></div><p>Your code decides "what" the aircraft does: take off, go here, take a picture, come back. The autopilot decides "how" it stays balanced. And this is the same code you tried in simulation in chapter 56; it runs on the real aircraft by changing the connection address, together with real-flight safety procedures.</p><h2>Path B: your own controller on a test rig</h2><div class="box warn"><h4>This code is for a test rig only</h4><p>The aircraft is firmly tied to a rig or gimbal, the propellers are away from hands, and you wear safety glasses. The code has not been tried on real hardware, and needs its signs and pins adjusted for your parts. Do not fly it freely.</p></div><h3>Wiring</h3><div class="tablewrap"><table class="t"><thead><tr><th>From</th><th>To ESP32</th></tr></thead><tbody><tr><td>MPU-6050 SDA and SCL</td><td>GPIO21 and GPIO22</td></tr><tr><td>ESCs FL, FR, RL and RR</td><td>GPIO25, GPIO26, GPIO27 and GPIO14</td></tr><tr><td>ESC and BEC ground</td><td>Common GND</td></tr></tbody></table></div><h3>The complete code</h3><div class="code" dir="ltr">// Minimal quad stabiliser for a TEST RIG (frame tied down or on a gimbal) — ESP32 + MPU-6050 + 4 ESCs.
+// Learning code: no GPS, no barometer, no RC receiver. Commands come over the USB serial monitor.
+// NEVER fly it freely. For free flight use a ready flight controller firmware (path A).
+#include &lt;Arduino.h&gt;
+#include &lt;Wire.h&gt;
+#include &lt;ESP32Servo.h&gt;
+
+constexpr int PIN_FL = 25, PIN_FR = 26, PIN_RL = 27, PIN_RR = 14;
+constexpr uint8_t MPU = 0x68;
+constexpr uint32_t PERIOD_US = 2000;                 // 500 Hz
+constexpr float DT = PERIOD_US / 1e6f;
+
+Servo esc[4];
+float gyroBias[3] = {0, 0, 0};
+float roll = 0, pitch = 0;                           // estimated angles, degrees
+bool armed = false;
+float throttle = 0, rollSp = 0, pitchSp = 0;         // from the serial commands
+
+struct RatePI {
+    float kp, ki, integral = 0;
+    float update(float sp, float meas) {
+        float e = sp - meas, u = (kp * e + ki * integral) / 1000, o = constrain(u, -0.4f, 0.4f);
+        if (o == u) integral += e * DT;
+        return o;
+    }
+} rollPI{8, 30}, pitchPI{8, 30}, yawPI{6, 10};
+constexpr float K_ANGLE = 6;
+
+int16_t rd16() { return (Wire.read() &lt;&lt; 8) | Wire.read(); }
+void readImu(float a[3], float g[3]) {
+    Wire.beginTransmission(MPU); Wire.write(0x3B); Wire.endTransmission(false);
+    Wire.requestFrom(MPU, (uint8_t)14);
+    for (int i = 0; i &lt; 3; i++) a[i] = rd16() / 16384.0f;       // g, +-2 g range
+    rd16();                                                     // temperature
+    for (int i = 0; i &lt; 3; i++) g[i] = rd16() / 65.5f;          // deg/s, +-500 deg/s range
+}
+
+void writeMotors(const float m[4]) {
+    for (int i = 0; i &lt; 4; i++) esc[i].writeMicroseconds(1000 + (int)(constrain(m[i], 0.0f, 1.0f) * 1000));
+}
+void stopMotors() { const float z[4] = {0, 0, 0, 0}; writeMotors(z); }
+
+void mix(float T, float r, float p, float y, float m[4]) {
+    m[0] = T + r + p - y; m[1] = T - r + p + y; m[2] = T + r - p + y; m[3] = T - r - p - y;
+    float hi = max(max(m[0], m[1]), max(m[2], m[3])), lo = min(min(m[0], m[1]), min(m[2], m[3]));
+    float s = hi &gt; 1 ? 1 - hi : (lo &lt; 0 ? -lo : 0);
+    for (int i = 0; i &lt; 4; i++) m[i] = constrain(m[i] + s, 0.0f, 1.0f);
+}
+
+void readCommands() {                                // a = arm, d = disarm, t40 = throttle 40%, r10 / p-5 = angles
+    while (Serial.available()) {
+        char c = Serial.read();
+        if (c == 'a' &amp;&amp; throttle &lt; 0.05f &amp;&amp; fabsf(roll) &lt; 15 &amp;&amp; fabsf(pitch) &lt; 15) {
+            armed = true; rollPI.integral = pitchPI.integral = yawPI.integral = 0; Serial.println("ARMED");
+        }
+        else if (c == 'd') { armed = false; stopMotors(); Serial.println("DISARMED"); }
+        else if (c == 't') throttle = constrain(Serial.parseFloat() / 100, 0.0f, 0.7f);   // capped at 70% on the rig
+        else if (c == 'r') rollSp = constrain(Serial.parseFloat(), -20.0f, 20.0f);
+        else if (c == 'p') pitchSp = constrain(Serial.parseFloat(), -20.0f, 20.0f);
+    }
+}
+
+uint32_t nextUs;
+
+void setup() {
+    Serial.begin(115200);
+    Serial.setTimeout(5);
+    Wire.begin(); Wire.setClock(400000);
+    Wire.beginTransmission(MPU); Wire.write(0x6B); Wire.write(0); Wire.endTransmission();   // wake up
+    Wire.beginTransmission(MPU); Wire.write(0x1B); Wire.write(0x08); Wire.endTransmission(); // gyro +-500 deg/s
+    Wire.beginTransmission(MPU); Wire.write(0x1A); Wire.write(0x03); Wire.endTransmission(); // on-chip low-pass ~44 Hz
+    const int pins[4] = {PIN_FL, PIN_FR, PIN_RL, PIN_RR};
+    for (int i = 0; i &lt; 4; i++) esc[i].attach(pins[i], 1000, 2000);
+    stopMotors();
+    delay(3000);                                     // ESCs arm at minimum throttle
+    float a[3], g[3];                                // gyro calibration: the frame MUST be still
+    for (int n = 0; n &lt; 1000; n++) { readImu(a, g); for (int i = 0; i &lt; 3; i++) gyroBias[i] += g[i] / 1000; delay(2); }
+    Serial.println("ready: send 'a' to arm, 'd' to disarm, t30 for 30% throttle");
+    nextUs = micros() + PERIOD_US;
+}
+
+void loop() {
+    if ((int32_t)(micros() - nextUs) &lt; 0) return;
+    nextUs += PERIOD_US;
+
+    float a[3], g[3];
+    readImu(a, g);
+    for (int i = 0; i &lt; 3; i++) g[i] -= gyroBias[i];
+    // complementary filter (chapter 45). Check the signs on YOUR board: tilt it by hand and watch.
+    float accRoll = atan2f(a[1], a[2]) * 57.2958f, accPitch = atan2f(-a[0], a[2]) * 57.2958f;
+    roll  = 0.998f * (roll  + g[0] * DT) + 0.002f * accRoll;
+    pitch = 0.998f * (pitch + g[1] * DT) + 0.002f * accPitch;
+
+    readCommands();
+    if (!armed || throttle &lt; 0.05f) {
+        rollPI.integral = pitchPI.integral = yawPI.integral = 0;
+        stopMotors();
+        return;
+    }
+    if (fabsf(roll) &gt; 45 || fabsf(pitch) &gt; 45) {     // crash detection: stop at once
+        armed = false; stopMotors(); Serial.println("TILT &gt; 45: DISARMED");
+        return;
+    }
+    float r = rollPI.update(constrain(K_ANGLE * (rollSp - roll), -200.0f, 200.0f), g[0]);
+    float p = pitchPI.update(constrain(K_ANGLE * (pitchSp - pitch), -200.0f, 200.0f), g[1]);
+    float y = yawPI.update(0, g[2]);
+    float m[4];
+    mix(throttle, r, p, y, m);
+    writeMotors(m);
+}
+</div><h3>The test plan on the rig</h3><ol class="stp"><li><b>No propellers</b><div>Arm with the command a, then t20: all four should spin slowly. Tilt the frame by hand: do the motors on the low side speed up?</div></li><li><b>Spin direction</b><div>Check that each motor spins as in the table in chapter 54. Swap two of the three wires to reverse a motor.</div></li><li><b>One axis</b><div>Fix one axis on the rig, fit the propellers, start with t30, and tune PID for that axis.</div></li><li><b>The second axis</b><div>Repeat for the other axis.</div></li><li><b>The maximum tilt</b><div>Tilt the frame beyond 45° by hand with no propellers: it must disarm.</div></li></ol><h2>Lab: fly in the simulation</h2><div data-lab="vh_quadsim"></div><div class="missions" data-lab="vh_quadsim"><script type="application/json">[{"t": "Hover for 5 seconds around 5 m altitude", "c": "s.hover"}, {"t": "Move 10 m sideways and stop there", "c": "s.move"}, {"t": "Trigger a gust in Angle mode and watch it recover", "c": "s.gust"}]</script></div><h2>Lab: the complete flight controller (real compiler)</h2><p>Here you write the same control function as in path B, and test it on a simulated aircraft with a gust and an imbalance, before you go near any propeller.</p><div data-lab="cppide" data-preset="vhquad"></div><h2>What next?</h2><ul><li><b>Altitude hold:</b> a barometer and a filter that fuses it with the accelerometer, and a third PID for altitude.</li><li><b>Position hold:</b> GPS and a Kalman filter, with an outer position loop above the angle loop.</li><li><b>DShot:</b> digital motor commands instead of pulse width.</li><li><b>Reading open code:</b> PX4, ArduPilot and Betaflight are written in C and C++, and after this track you will understand their structure.</li></ul><h3>📖 Terms in this chapter</h3><div class="tablewrap"><table class="t"><thead><tr><th>Term</th><th>What it simply means</th></tr></thead><tbody><tr><td>PX4 and ArduPilot</td><td>Proven open-source autopilot programs</td></tr><tr><td>MAVSDK</td><td>A C++ library for sending commands to an autopilot over MAVLink</td></tr><tr><td>Test rig</td><td>A mount that holds the aircraft and lets it only rotate</td></tr><tr><td>Companion computer</td><td>A computer running missions alongside the flight controller</td></tr></tbody></table></div><div class="box warn"><h4>⚠ Common mistakes and how to avoid them</h4><div class="pf"><b>Free flight with the rig code</b><p>No GPS, no handheld transmitter and not enough safety. This is learning code.</p></div><div class="pf"><b>Reversed axis signs</b><p>If the frame tilts right and the right motors speed up, the aircraft will flip. Test each axis by hand before the propellers.</p></div><div class="pf"><b>No emergency switch</b><p>Always make disarming a single quick command, and test it before every run.</p></div></div><div class="box learn"><h4>Summary</h4><ul><li>For real flight: a proven controller with your code on top over MAVLink.</li><li>For learning: your code on a tethered rig.</li><li>Simulation, then rig, then rope.</li></ul></div><div class="quiz"><script type="application/json">[{"q": "On path A, who keeps the aircraft balanced?", "o": ["Your code on the companion computer", "The flight controller's software", "GPS", "The ESCs alone"], "a": 1, "e": ""}, {"q": "What does the rig code do if the tilt exceeds 45°?", "o": ["Speeds up the motors", "Disarms and stops the motors", "Nothing", "Recalibrates"], "a": 1, "e": ""}, {"q": "The frame tilted right and the right motors sped up. The problem:", "o": ["Battery", "A reversed axis sign", "The propellers are new", "No problem"], "a": 1, "e": ""}]</script></div></main><script src="../assets/js/core.js"></script><script src="../assets/js/cpp-data.js"></script><script src="../assets/js/cpp-interp.js"></script><script src="../assets/js/cpp-viz.js"></script><script src="../assets/js/cpp-conc.js"></script><script src="../assets/js/cpp-vehicle.js"></script><script src="../assets/js/lang.js"></script></body></html>
