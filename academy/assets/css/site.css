@@ -992,6 +992,12 @@ main p code,main li code,main dd code{overflow-wrap:anywhere}
 .vh-log div:first-child{font-weight:600}
 .vh-cv{margin:8px auto}
 .vh-btns{flex-wrap:wrap;margin:8px 0}
+/* communications visualised */
+.vz-cv{width:100%;height:auto;display:block;background:var(--panel,rgba(15,23,42,.6));border:1px solid var(--border);border-radius:12px;margin:8px 0}
+.vz-info{font-size:.95em}.vz-info h4{margin:4px 0}
+.vz-t{width:100%;border-collapse:collapse;margin:6px 0}.vz-t td{padding:3px 6px;border-bottom:1px solid var(--border)}
+.vz-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.vz-chips .btn.on{background:var(--accent,#f59e0b);color:#111}
+.vh-seg .btn.bad{opacity:.45;text-decoration:line-through}
 
 .crumbs{font-size:13px;color:var(--muted);margin-bottom:6px}.crumbs a{color:var(--muted)}.seo-toc{margin-top:28px;border-top:1px solid var(--border);padding-top:8px}.seo-toc ol{columns:2;column-gap:28px}@media(max-width:760px){.seo-toc ol{columns:1}}
 
