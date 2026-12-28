@@ -52,6 +52,10 @@ var TRACKS={
   {part:"قواعد البيانات: SQL",items:[["B01","db/01-intro.html","ما هي قاعدة البيانات؟"],["B02","db/02-select.html","الاستعلام: SELECT و WHERE"],["B03","db/03-group.html","الترتيب والتجميع"],["B04","db/04-join.html","ربط الجداول JOIN"],["B05","db/05-modify.html","الإضافة والتعديل والحذف"]]},
   {part:"قواعد البيانات: التصميم والأداء",items:[["B06","db/06-design.html","تصميم الجداول والتطبيع"],["B07","db/07-index.html","الفهارس والأداء"]]},
   {part:"واجهات البرمجة API",items:[["B08","db/08-http.html","HTTP و REST API"],["B09","db/09-json.html","JSON وتصميم الـ API"],["B10","db/10-security.html","حماية القاعدة والـ API"],["B11","db/11-capstone.html","مشروع التخرج: API كامل"]]},
+  {part:"قواعد البيانات: المعاملات والتزامن",items:[["B12","db/12-transactions.html","المعاملات بعمق"],["B13","db/13-isolation.html","مستويات العزل"],["B14","db/14-locks.html","الأقفال والجمود"],["B15","db/15-wallet.html","مختبر المحفظة"]]},
+  {part:"قواعد البيانات: SQL متقدم",items:[["B16","db/16-subqueries-cte.html","الاستعلامات الفرعية و WITH"],["B17","db/17-window.html","دوال النوافذ"],["B18","db/18-views-triggers.html","العروض والقيود والمشغّلات"]]},
+  {part:"قواعد البيانات: الأداء والتشغيل",items:[["B19","db/19-index-internals.html","الفهارس من الداخل"],["B20","db/20-orm-n1.html","ORM ومشكلة N+1"],["B21","db/21-migrations-backup.html","الترحيلات والنسخ الاحتياطي"],["B22","db/22-scaling.html","التوسع"]]},
+  {part:"قواعد البيانات: أنواع أخرى",items:[["B23","db/23-nosql.html","ما بعد SQL"]]},
   {part:"قواعد البيانات: مراجع",items:[["BX","db/playground.html","محرر SQL الحر"]]}]},
  sec:{name:"الأمن السيبراني",ic:"🛡",home:"sec/index.html",desc:"أمن دفاعي عملي: كلمات السر، التشفير، الشهادات، الجدار الناري، صيد الهجمات في السجلات، التصيّد، وتدقيق الإعدادات",nav:[
   {part:"الأمن: الأساسيات",items:[["S01","sec/01-basics.html","أساسيات الأمن والمخاطر"],["S02","sec/02-passwords.html","كلمات السر والتحقق الثنائي"],["S03","sec/03-hashing.html","الهاش والملح"],["S04","sec/04-crypto.html","التشفير والمفاتيح"],["S05","sec/05-https.html","الشهادات و HTTPS"]]},
