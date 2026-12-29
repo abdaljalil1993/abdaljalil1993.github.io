@@ -116,7 +116,7 @@ L.sig_cards = function (host) {
   U.lab(host, "بطاقات البصمة: قارن الإشارات المتشابهة");
   el("p", "note", "اختر إشارتين متشابهتين لترى شلاليهما جنباً إلى جنب، مع الفرق الذي يحسم بينهما.", host);
   var PAIRS = [["nfm", "dmr", "كلاهما بعرض نحو 10 kHz. DMR مقطّع بانتظام كل 30 ms، والصوت التماثلي متصل."], ["lte", "wifi", "LTE مستمر لا ينقطع، والواي فاي دفعات غير منتظمة."], ["ble", "bt", "BLE يعلن على ثلاث قنوات ثابتة فقط، والكلاسيكي يقفز على كل الحزمة."], ["lora", "elrs", "LoRa خطوط مائلة على قناة واحدة، و ELRS ومضات تقفز بين قنوات كثيرة."], ["fpv", "dji", "التماثلي مستمر بحامل واضح، والرقمي كتل مسطحة بإطارات متقطعة."]];
-  var S = { seen: {} }, seg = el("div", "seg", null, host), row = el("div", "vh-grid2", null, host), a = el("div", null, null, row), b2 = el("div", null, null, row);
+  var S = { seen: {} }, seg = el("div", "seg", null, host), row = el("div", "sg-two", null, host), a = el("div", null, null, row), b2 = el("div", null, null, row);
   var ca = cv(a, 320, 200), cb = cv(b2, 320, 200), la = el("div", "muted", "", a), lb = el("div", "muted", "", b2), msg = el("div", "fll-msg", "", host);
   function show(i) { var p = PAIRS[i]; waterfall(ca, p[0], 0.9, 11 + i, null); waterfall(cb, p[1], 0.9, 29 + i, null); la.innerHTML = "<b>" + LIB[p[0]].n + "</b> · " + B(fmtHz(LIB[p[0]].span)); lb.innerHTML = "<b>" + LIB[p[1]].n + "</b> · " + B(fmtHz(LIB[p[1]].span)); msg.innerHTML = "🔑 " + p[2]; S.seen[i] = 1; S.n = Object.keys(S.seen).length; U.emit("sig_cards", S); }
   PAIRS.forEach(function (p, i) { lbl(btn(seg, ""), LIB[p[0]].n.split(" ")[0] + " / " + LIB[p[1]].n.split(" ")[0]).onclick = function () { show(i); }; });
@@ -249,5 +249,183 @@ L.sig_decode = function (host) {
   nb.onclick = function () { make(); draw(); };
   fl.onclick = function () { frame.flipped = Math.floor(R() * 24); draw(); };
   make(); build();
+};
+
+/* ================================================================ 76: phased array beam steering */
+L.sig_array = function (host) {
+  U.lab(host, "مصفوفة الهوائيات: توجيه الشعاع بلا حركة");
+  el("p", "note", "عدة هوائيات متجاورة. إن أخّرت إشارة كل هوائي قليلاً عن جاره، تتجمع الموجات في اتجاه واحد وتلغي بعضها في الاتجاهات الأخرى. غيّر العدد والمسافة وزاوية التوجيه.", host);
+  var S = {}, ct = U.controls(host, [
+    { id: "n", label: "عدد الهوائيات", min: 1, max: 16, value: 4 },
+    { id: "d", label: "المسافة بين الهوائيات (بأطوال الموجة)", min: 0.25, max: 1.2, step: 0.05, value: 0.5, fmt: function (v) { return fx(v, 2) + " λ"; } },
+    { id: "a", label: "زاوية التوجيه", min: -60, max: 60, value: 0, fmt: function (v) { return v + "°"; } }]);
+  var row = el("div", "sg-two", null, host), c1 = cv(row, 380, 300), c2 = cv(row, 380, 300), msg = el("div", "fll-msg", "", host);
+  function af(th, n, d, a0) { var k = 2 * Math.PI * d, re = 0, im = 0, ps = k * (Math.sin(th) - Math.sin(a0)); for (var i = 0; i < n; i++) { re += Math.cos(i * ps); im += Math.sin(i * ps); } return Math.hypot(re, im) / n; }
+  var t0 = performance.now();
+  (function frame() {
+    if (!document.body.contains(host)) return; requestAnimationFrame(frame);
+    var t = (performance.now() - t0) / 1000, n = ct.v("n"), d = ct.v("d"), a0 = ct.v("a") * Math.PI / 180, tx = css(host, "--text", "#e5e7eb"), mu = css(host, "--muted", "#94a3b8");
+    /* polar pattern (upper half plane = in front of the array) */
+    var g = c1.getContext("2d"), cx = 190, cy = 270, R = 240; g.clearRect(0, 0, 380, 300);
+    g.strokeStyle = "rgba(148,163,184,.3)"; [0.25, 0.5, 0.75, 1].forEach(function (r) { g.beginPath(); g.arc(cx, cy, R * r, Math.PI, 2 * Math.PI); g.stroke(); });
+    [-60, -30, 0, 30, 60].forEach(function (an) { var r = an * Math.PI / 180; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + R * Math.sin(r), cy - R * Math.cos(r)); g.stroke(); g.fillStyle = mu; g.font = "11px sans-serif"; g.textAlign = "center"; g.fillText(an + "°", cx + (R + 12) * Math.sin(r), cy - (R + 12) * Math.cos(r) + 4); });
+    g.fillStyle = "rgba(56,189,248,.25)"; g.strokeStyle = COL.b; g.lineWidth = 2; g.beginPath(); var side = 0, grat = false;
+    for (var i = 0; i <= 360; i++) { var th = -Math.PI / 2 + i / 360 * Math.PI, v = af(th, n, d, a0), r2 = R * v, x = cx + r2 * Math.sin(th), y = cy - r2 * Math.cos(th); if (i) g.lineTo(x, y); else g.moveTo(x, y); if (Math.abs(th - a0) > 0.35 && v > 0.9 && n > 1) grat = true; if (Math.abs(th - a0) > 0.35) side = Math.max(side, v); }
+    g.closePath(); g.fill(); g.stroke(); g.lineWidth = 1;
+    var bw = n > 1 ? 0.886 / (n * d * Math.max(0.2, Math.cos(a0))) * 180 / Math.PI : 180;
+    /* elements and wavefronts */
+    g = c2.getContext("2d"); g.clearRect(0, 0, 380, 300);
+    var sp = 26 * d / 0.5 * Math.min(1, 7 / n), x0 = 190 - (n - 1) * sp / 2, lam = 52;
+    for (i = 0; i < n; i++) {
+      var ex = x0 + i * sp, delay = i * 2 * Math.PI * d * Math.sin(a0);
+      for (var k = 0; k < 6; k++) { var rr = ((t * 40 - delay / (2 * Math.PI) * lam) % lam + lam) % lam + k * lam; g.strokeStyle = "rgba(245,158,11," + (0.5 * (1 - rr / 330)) + ")"; g.beginPath(); g.arc(ex, 270, rr, Math.PI, 2 * Math.PI); g.stroke(); }
+      g.fillStyle = COL.a; g.fillRect(ex - 3, 266, 6, 14); g.fillStyle = mu; g.font = "10px monospace"; g.textAlign = "center"; if (n <= 8) g.fillText(fx(((delay * 180 / Math.PI) % 360 + 360) % 360, 0) + "°", ex, 295);
+    }
+    g.strokeStyle = COL.c; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(190, 270); g.lineTo(190 + 260 * Math.sin(a0), 270 - 260 * Math.cos(a0)); g.stroke(); g.setLineDash([]);
+    msg.innerHTML = "عرض الشعاع ≈ <b>" + B(n > 1 ? fx(bw, 1) + "°" : "كل الاتجاهات") + "</b> · أقوى فص جانبي " + B(fx(20 * Math.log10(Math.max(side, 1e-3)), 0) + " dB") + (grat ? "<br>❌ <b>فص شبكي:</b> المسافة بين الهوائيات كبيرة، فظهر شعاع ثانٍ بالقوة نفسها في اتجاه آخر. أبقِ المسافة نحو نصف طول الموجة." : "") + "<br>الأرقام تحت الهوائيات: تأخير الطور المطبق على كل هوائي.";
+    if (n >= 8 && Math.abs(ct.v("a") - 30) < 3 && !grat) S.steer = 1; if (grat) S.grat = 1; if (n >= 16 && bw < 8) S.narrow = 1; U.emit("sig_array", S);
+  })();
+};
+
+/* ================================================================ 77: cellular structure */
+L.sig_cell = function (host) {
+  U.lab(host, "الشبكة الخلوية من الداخل: الإطار والشبكة والبحث عن الخلية");
+  var S = {}, C2 = { v: "gsm" };
+  var cfg = el("div", "vl-cfg", null, host);
+  U.seg(cfg, [["gsm", "إطار GSM"], ["lte", "شبكة موارد LTE"], ["pci", "البحث عن الخلية"], ["ta", "تقدم التوقيت والمسافة"]], "gsm", function (v) { C2.v = v; S["v_" + v] = 1; show(); }, "v");
+  var c = cv(host, 760, 280), box = el("div", "vz-info", "", host), msg = el("div", "fll-msg", "", host), R = rnd(Date.now() & 0xfff), pci, ta;
+  function newCell() { var g1 = Math.floor(R() * 168), g2 = Math.floor(R() * 3); pci = { n1: g1, n2: g2 }; ta = { gsm: 1 + Math.floor(R() * 40), lte: 20 + Math.floor(R() * 900) }; }
+  function show() {
+    var g = c.getContext("2d"), tx = css(host, "--text", "#e5e7eb"), mu = css(host, "--muted", "#94a3b8"); g.clearRect(0, 0, 760, 280); box.innerHTML = ""; msg.innerHTML = "";
+    if (C2.v === "gsm") {
+      g.font = "13px sans-serif"; g.textAlign = "center";
+      for (var i = 0; i < 8; i++) { var x = 20 + i * 90; g.fillStyle = i === 2 ? "rgba(245,158,11,.5)" : i === 0 ? "rgba(56,189,248,.35)" : "rgba(148,163,184,.15)"; g.fillRect(x, 60, 84, 70); g.fillStyle = tx; g.fillText("TS" + i, x + 42, 90); g.fillStyle = mu; g.fillText("577 µs", x + 42, 112); }
+      g.fillStyle = tx; g.fillText("إطار واحد فيه 8 فتحات، ومدته 4.615 ms", 380, 40);
+      g.fillStyle = mu; g.fillText("الفتحة 0 على قناة التحكم: إشارات المزامنة والتحكم · الفتحة 2 هنا: مكالمة هاتفك", 380, 160);
+      for (i = 0; i < 26; i++) { g.fillStyle = i === 12 || i === 25 ? COL.e : "rgba(148,163,184,.3)"; g.fillRect(20 + i * 27.6, 200, 25, 30); }
+      g.fillStyle = mu; g.fillText("كل 26 إطاراً تستغرق 120 ms: الإطاران الملونان للتحكم المصاحب، والبقية للصوت", 380, 255);
+      msg.innerHTML = "كل هاتف يرسل في فتحة واحدة من ثمانٍ، فيتشارك 8 مستخدمين قناة 200 kHz. لهذا يظهر GSM في الشلال متقطعاً، ولهذا تسمع طنيناً بتردد نحو 217 Hz (= 1 ÷ 4.615 ms) قرب السماعات.";
+    } else if (C2.v === "lte") {
+      var cols = 14, rows = 12, w = 40, h = 18, x0 = 100, y0 = 20;
+      for (var r = 0; r < rows; r++) for (var k = 0; k < cols; k++) {
+        var ref = ((k === 0 || k === 7) && r % 6 === 0) || ((k === 4 || k === 11) && r % 6 === 3), pdcch = k < 2 && !ref;
+        g.fillStyle = ref ? COL.f : pdcch ? "rgba(167,139,250,.6)" : "rgba(52,211,153,.35)"; g.fillRect(x0 + k * w, y0 + (rows - 1 - r) * h, w - 2, h - 2);
+      }
+      g.fillStyle = mu; g.font = "12px sans-serif"; g.textAlign = "center"; g.fillText("14 رمز OFDM = 1 ms (إطار فرعي)", x0 + cols * w / 2, y0 + rows * h + 18);
+      g.save(); g.translate(x0 - 18, y0 + rows * h / 2); g.rotate(-Math.PI / 2); g.fillText("12 حاملاً فرعياً × 15 kHz = 180 kHz", 0, 0); g.restore();
+      [[COL.f, "إشارات مرجعية: يقيس بها الهاتف القناة"], ["rgba(167,139,250,.9)", "قناة التحكم: لمن هذه الموارد؟"], ["rgba(52,211,153,.8)", "بيانات المستخدمين"]].forEach(function (l, i) { g.fillStyle = l[0]; g.fillRect(x0 + cols * w + 20, 40 + i * 30, 14, 14); g.fillStyle = tx; g.textAlign = "left"; g.fillText(l[1], x0 + cols * w + 40, 52 + i * 30); });
+      msg.innerHTML = "هذه «كتلة موارد» واحدة. قناة 10 MHz فيها 50 كتلة متجاورة، والبرج يوزعها على المستخدمين كل ميلي ثانية. لهذا يبدو LTE في الشلال كتلة مسطحة مستمرة.";
+    } else if (C2.v === "pci") {
+      g.font = "14px sans-serif"; g.textAlign = "center"; g.fillStyle = tx;
+      var st = ["1. يمسح الهاتف الترددات بحثاً عن طاقة", "2. يجد PSS: رقم داخل المجموعة N2 = " + pci.n2, "3. يجد SSS: رقم المجموعة N1 = " + pci.n1, "4. يحسب رقم الخلية الفيزيائي PCI", "5. يقرأ معلومات النظام MIB و SIB", "6. يطلب الاتصال عبر RACH"];
+      st.forEach(function (s, i) { g.fillStyle = i === 3 ? COL.a : i < 3 ? tx : mu; g.fillText(s, 380, 34 + i * 40); });
+      box.innerHTML = "PCI = 3 × N1 + N2 = ؟ <input type=number id=pciIn style='width:90px'> <button class='btn primary' type=button id=pciGo>تحقق</button>";
+      box.querySelector("#pciGo").onclick = function () { var v = +box.querySelector("#pciIn").value, ok = v === 3 * pci.n1 + pci.n2; msg.innerHTML = ok ? "✅ PCI = " + B(3 * pci.n1 + pci.n2) + ". يوجد 504 رقماً في LTE (0 إلى 503)، وتتكرر بين الخلايا البعيدة." : "❌ اضرب رقم المجموعة في 3 ثم أضف الرقم داخلها."; if (ok) { S.pci = 1; newCell(); setTimeout(show, 1500); } U.emit("sig_cell", S); };
+    } else {
+      g.font = "14px sans-serif"; g.textAlign = "center"; g.fillStyle = tx;
+      g.fillText("الهاتف البعيد يجب أن يرسل أبكر قليلاً كي تصل رسالته في فتحتها تماماً", 380, 40);
+      g.fillStyle = COL.b; g.fillRect(60, 120, 30, 60); g.fillStyle = COL.a; var px = 120 + Math.min(560, ta.gsm * 13); g.beginPath(); g.arc(px, 150, 12, 0, 7); g.fill();
+      g.strokeStyle = mu; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(90, 150); g.lineTo(px - 14, 150); g.stroke(); g.setLineDash([]);
+      g.fillStyle = mu; g.fillText("البرج", 75, 200); g.fillText("الهاتف", px, 185);
+      box.innerHTML = "في GSM قيمة تقدم التوقيت TA = <b>" + ta.gsm + "</b>، وكل خطوة نحو 553 m. كم المسافة تقريباً بالكيلومتر؟ <input type=number step=0.1 id=taIn style='width:90px'> <button class='btn primary' type=button id=taGo>تحقق</button>";
+      box.querySelector("#taGo").onclick = function () { var v = +box.querySelector("#taIn").value, d = ta.gsm * 0.5535, ok = Math.abs(v - d) < 0.3; msg.innerHTML = ok ? "✅ نحو " + B(fx(d, 1) + " km") + ". الخطوة = نصف زمن البت (3.69 µs) × سرعة الضوء، لأن الإشارة تذهب وتعود. وأقصى قيمة 63، أي نحو 35 km." : "❌ اضرب TA في 0.5535 km."; if (ok) { S.ta = 1; newCell(); setTimeout(show, 1500); } U.emit("sig_cell", S); };
+    }
+    U.emit("sig_cell", S);
+  }
+  newCell(); S.v_gsm = 1; show();
+};
+
+/* ================================================================ 78: carrier recovery (PLL / Costas) */
+L.sig_pll = function (host) {
+  U.lab(host, "التزامن: كيف يلحق المستقبل بتردد المرسل؟");
+  el("p", "note", "ساعة المرسل وساعة المستقبل لا تتطابقان أبداً، فتدور الكوكبة. حلقة تتبع الطور (PLL) تقيس الخطأ وتصحح نفسها باستمرار. غيّر الإزاحة وعرض الحلقة والضجيج.", host);
+  var S = {}, ck = U.checks(host, [{ id: "on", label: "تشغيل حلقة التتبع", value: false }], run);
+  var ct = U.controls(host, [{ id: "df", label: "إزاحة التردد", min: 0, max: 60, value: 20, fmt: function (v) { return v + " Hz"; } }, { id: "bw", label: "عرض الحلقة", min: 1, max: 60, value: 15, fmt: function (v) { return v + " Hz"; } }, { id: "nz", label: "الضجيج", min: 0, max: 50, value: 10, fmt: function (v) { return v + "%"; } }], run);
+  var row = el("div", "sg-two", null, host), c1 = cv(row, 380, 260), c2 = cv(row, 380, 260), msg = el("div", "fll-msg", "", host);
+  function run() {
+    var fs = 1000, N = 800, df = ct.v("df"), Bn = ct.v("bw"), nz = ct.v("nz") / 100, on = ck.v("on"), z = 0.707, th = Bn / fs / (z + 1 / (4 * z)), den = 1 + 2 * z * th + th * th, kp = 4 * z * th / den, ki = 4 * th * th / den;
+    var Rn = rnd(5), phase = 0, est = 0, w = 0, errs = [], pts = [], gauss = function () { var u = Rn() || 1e-9, v = Rn(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.283 * v); };
+    for (var n = 0; n < N; n++) {
+      phase += 2 * Math.PI * df / fs; var sym = (Rn() > 0.5 ? 1 : -1), I = sym * Math.cos(phase - est) + nz * gauss(), Q = sym * Math.sin(phase - est) + nz * gauss();
+      var e = on ? (Math.sign(I) * Q) : 0; if (on) { w += ki * e; est += w + kp * e; }
+      var pe = Math.atan2(Math.sin(phase - est), Math.cos(phase - est)); errs.push(pe); if (n > N - 250) pts.push([I, Q]);
+    }
+    var g = c1.getContext("2d"), mu = css(host, "--muted", "#94a3b8"), tx = css(host, "--text", "#e5e7eb"); g.clearRect(0, 0, 380, 260);
+    g.strokeStyle = "rgba(148,163,184,.35)"; g.beginPath(); g.moveTo(0, 130); g.lineTo(380, 130); g.stroke();
+    g.strokeStyle = COL.a; g.lineWidth = 1.5; g.beginPath(); errs.forEach(function (v, i) { var x = i / N * 380, y = 130 - v / Math.PI * 110; if (i) g.lineTo(x, y); else g.moveTo(x, y); }); g.stroke(); g.lineWidth = 1;
+    g.fillStyle = mu; g.font = "12px sans-serif"; g.textAlign = "left"; g.fillText("خطأ الطور خلال 0.8 s", 8, 16); g.fillText("+180°", 8, 30); g.fillText("−180°", 8, 250);
+    g = c2.getContext("2d"); g.clearRect(0, 0, 380, 260); g.strokeStyle = "rgba(148,163,184,.35)"; g.beginPath(); g.moveTo(190, 20); g.lineTo(190, 240); g.moveTo(80, 130); g.lineTo(300, 130); g.stroke();
+    pts.forEach(function (p) { g.fillStyle = COL.d; g.fillRect(190 + p[0] * 80 - 1.5, 130 - p[1] * 80 - 1.5, 3, 3); });
+    g.fillStyle = mu; g.textAlign = "center"; g.fillText("كوكبة BPSK في آخر 250 رمزاً", 190, 254);
+    var tail = errs.slice(-200), jit = Math.sqrt(tail.reduce(function (a, v) { return a + v * v; }, 0) / tail.length) * 180 / Math.PI, locked = on && jit < 25;
+    var lockT = -1; if (on) for (var i = 0; i < N; i++) { var ok = true; for (var j = i; j < Math.min(N, i + 50); j++) if (Math.abs(errs[j]) > 0.4) { ok = false; break; } if (ok) { lockT = i; break; } }
+    msg.innerHTML = !on ? "الحلقة متوقفة: الكوكبة تدور بسرعة الإزاحة، فلا يمكن قراءة الرموز." : locked ? "✅ مقفلة بعد نحو " + B(lockT >= 0 ? lockT + " ms" : "—") + " · اهتزاز الطور المتبقي " + B(fx(jit, 0) + "°") + (Bn > 40 ? "<br>الحلقة العريضة تقفل بسرعة، لكنها تتبع الضجيج أيضاً فيهتز الطور." : "") : "❌ لم تُقفل: " + (df > Bn * 2 ? "الإزاحة أكبر بكثير من عرض الحلقة. وسّع الحلقة أو صحح التردد تقريبياً أولاً." : "الضجيج كبير، أو الحلقة ضيقة جداً.");
+    if (locked && df >= 40) S.lockBig = 1; if (on && !locked && df > Bn * 2) S.fail = 1; if (locked && Bn <= 10 && jit < 10) S.clean = 1; U.emit("sig_pll", S);
+  }
+  run();
+};
+
+/* ================================================================ 79: multipath fading */
+L.sig_fading = function (host) {
+  U.lab(host, "التلاشي وتعدد المسارات: لماذا تختفي الإشارة وتعود؟");
+  el("p", "note", "الإشارة تصل عبر انعكاسات كثيرة، كل منها بطور مختلف. أثناء الحركة تتجمع أحياناً وتلغي بعضها أحياناً. اليمين: القوة عبر الزمن. اليسار: القوة عبر الترددات في لحظة واحدة.", host);
+  var S = {}, ct = U.controls(host, [{ id: "spd", label: "سرعة الحركة", min: 0, max: 120, value: 30, fmt: function (v) { return v + " km/h"; } }, { id: "ds", label: "انتشار التأخير بين المسارات", min: 0, max: 5, step: 0.1, value: 1, fmt: function (v) { return v + " µs"; } }], draw);
+  var ck = U.checks(host, [{ id: "div", label: "هوائيان واختيار الأقوى (تنويع)", value: false }, { id: "los", label: "مسار مباشر قوي موجود", value: false }], draw);
+  var row = el("div", "sg-two", null, host), c1 = cv(row, 380, 240), c2 = cv(row, 380, 240), msg = el("div", "fll-msg", "", host);
+  var P = []; (function () { var R = rnd(17); for (var k = 0; k < 2; k++) { var a = []; for (var i = 0; i < 14; i++) a.push([R() * 6.283, R() * 6.283, R(), 0.5 + R() * 0.5]); P.push(a); } })();
+  function h(set, t, f, fd, ds, los) { var re = los ? 2.2 : 0, im = 0; P[set].forEach(function (p) { var ph = 2 * Math.PI * fd * Math.cos(p[0]) * t - 2 * Math.PI * f * p[2] * ds * 1e-6 + p[1]; re += p[3] * Math.cos(ph); im += p[3] * Math.sin(ph); }); return (re * re + im * im) / (los ? 12 : 7); }
+  function db(x) { return 10 * Math.log10(Math.max(x, 1e-4)); }
+  function draw() {
+    var v = ct.v("spd") / 3.6, fd = v / 0.15, ds = ct.v("ds"), div = ck.v("div"), los = ck.v("los"), mu = css(host, "--muted", "#94a3b8");
+    var g = c1.getContext("2d"); g.clearRect(0, 0, 380, 240); var minDb = 99, below = 0;
+    g.strokeStyle = "rgba(148,163,184,.35)"; [0, -10, -20, -30].forEach(function (d) { var y = 30 - d * 6; g.beginPath(); g.moveTo(30, y); g.lineTo(380, y); g.stroke(); g.fillStyle = mu; g.font = "10px sans-serif"; g.textAlign = "right"; g.fillText(d + " dB", 28, y + 3); });
+    g.strokeStyle = COL.b; g.lineWidth = 1.5; g.beginPath();
+    for (var i = 0; i <= 350; i++) { var t = i / 350, p = h(0, t, 0, Math.max(fd, 0.5), ds, los); if (div) p = Math.max(p, h(1, t, 0, Math.max(fd, 0.5), ds, los)); var d2 = clamp(db(p), -35, 5); minDb = Math.min(minDb, d2); if (d2 < -15) below++; var y2 = 30 - d2 * 6; if (i) g.lineTo(30 + i, y2); else g.moveTo(30 + i, y2); }
+    g.stroke(); g.lineWidth = 1; g.fillStyle = mu; g.textAlign = "left"; g.fillText("ثانية واحدة", 300, 236);
+    g = c2.getContext("2d"); g.clearRect(0, 0, 380, 240); g.strokeStyle = COL.c; g.lineWidth = 1.5; g.beginPath(); var fmin = 99, fmax = -99;
+    for (i = 0; i <= 350; i++) { var f = (i / 350 - 0.5) * 20e6, q = h(0, 0.3, f, fd, ds, los), d3 = clamp(db(q), -35, 5); fmin = Math.min(fmin, d3); fmax = Math.max(fmax, d3); var y3 = 30 - d3 * 6; if (i) g.lineTo(15 + i, y3); else g.moveTo(15 + i, y3); }
+    g.stroke(); g.lineWidth = 1;
+    for (i = 0; i < 24; i++) { g.fillStyle = "rgba(245,158,11,.5)"; g.fillRect(15 + i * 14.6, 225, 10, 6); }
+    g.fillStyle = mu; g.textAlign = "center"; g.fillText("20 MHz · المربعات: حوامل OFDM الفرعية", 190, 220);
+    var sel = fmax - fmin;
+    msg.innerHTML = "أعمق تلاشٍ في الزمن ≈ <b>" + B(fx(minDb, 0) + " dB") + "</b> · نسبة الوقت تحت −15 dB ≈ " + B(fx(below / 3.5, 0) + "%") + " · تفاوت القوة عبر العرض ≈ " + B(fx(sel, 0) + " dB") +
+      "<br>" + (sel > 12 ? "التلاشي انتقائي بالتردد: بعض أجزاء القناة ضعيفة وأخرى قوية. OFDM يقسم العرض إلى حوامل ضيقة، فيعالج كل حامل كقناة مسطحة ويصحح الترميز ما ضاع." : "القناة شبه مسطحة عبر العرض: الانتشار الزمني صغير.") + (los ? "<br>المسار المباشر القوي يجعل التلاشي أخف بكثير (قناة Rician)." : "");
+    if (minDb < -20 && !div && !los) S.deep = 1; if (div && below < 4) S.div = 1; if (sel > 15) S.sel = 1; U.emit("sig_fading", S);
+  }
+  draw();
+};
+
+/* ================================================================ 80: FMCW radar */
+L.sig_fmcw = function (host) {
+  U.lab(host, "رادار FMCW: المسافة من فرق التردد");
+  el("p", "note", "الرادار يرسل نغمة يرتفع ترددها خطياً (chirp)، ويستقبل صداها متأخراً. الفرق بين التردد المرسل والمستقبل في أي لحظة يتناسب مع المسافة.", host);
+  var S = {}, ct = U.controls(host, [
+    { id: "r", label: "مسافة الهدف الأول", min: 1, max: 150, step: 0.5, value: 40, fmt: function (v) { return v + " m"; } },
+    { id: "sep", label: "بُعد الهدف الثاني عنه", min: 0.1, max: 10, step: 0.1, value: 3, fmt: function (v) { return v + " m"; } },
+    { id: "bw", label: "عرض المسح B", min: 50, max: 4000, step: 50, value: 250, fmt: function (v) { return v + " MHz"; } }], draw);
+  var ck = U.checks(host, [{ id: "two", label: "هدف ثانٍ", value: true }], draw);
+  var row = el("div", "sg-two", null, host), c1 = cv(row, 380, 240), c2 = cv(row, 380, 240), msg = el("div", "fll-msg", "", host);
+  function draw() {
+    var Rg = ct.v("r"), sep = ct.v("sep"), B0 = ct.v("bw") * 1e6, Tc = 50e-6, Sl = B0 / Tc, c = 3e8, fb1 = 2 * Rg * Sl / c, fb2 = 2 * (Rg + sep) * Sl / c, res = c / (2 * B0), two = ck.v("two");
+    var mu = css(host, "--muted", "#94a3b8"), tx = css(host, "--text", "#e5e7eb");
+    var g = c1.getContext("2d"); g.clearRect(0, 0, 380, 240);
+    var tau = 2 * Rg / c, xs = 300 / Tc;
+    g.strokeStyle = COL.a; g.lineWidth = 2; g.beginPath(); g.moveTo(40, 210); g.lineTo(340, 30); g.stroke();
+    var dx = Math.min(120, tau * xs * 40); g.strokeStyle = COL.b; g.beginPath(); g.moveTo(40 + dx, 210); g.lineTo(340, 210 - 180 * (300 - dx) / 300); g.stroke(); g.lineWidth = 1;
+    g.fillStyle = mu; g.font = "12px sans-serif"; g.textAlign = "left"; g.fillText("التردد", 6, 20); g.fillText("الزمن ←", 300, 232); g.fillStyle = COL.a; g.fillText("المرسل", 250, 50); g.fillStyle = COL.b; g.fillText("الصدى (مكبّر التأخير)", 200, 150);
+    g.strokeStyle = COL.c; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(200, 210 - 180 * (160) / 300); g.lineTo(200, 210 - 180 * (160 - dx) / 300); g.stroke(); g.setLineDash([]);
+    g.fillStyle = COL.c; g.fillText("فرق التردد", 206, 120 - 0);
+    g = c2.getContext("2d"); g.clearRect(0, 0, 380, 240); var bins0 = 1 / Tc, fmin = Math.max(0, fb1 - 12 * bins0), fmax = (two ? Math.max(fb2, fb1) : fb1) + 12 * bins0;
+    g.strokeStyle = "rgba(148,163,184,.4)"; g.beginPath(); g.moveTo(20, 210); g.lineTo(360, 210); g.stroke();
+    var bins = 1 / Tc;
+    g.strokeStyle = COL.d; g.lineWidth = 2; g.beginPath();
+    for (var i = 0; i <= 340; i++) { var f = fmin + i / 340 * (fmax - fmin), s = function (u) { return u === 0 ? 1 : Math.abs(Math.sin(Math.PI * u) / (Math.PI * u)); }, v = s((f - fb1) / bins) + (two ? 0.8 * s((f - fb2) / bins) : 0); var y = 210 - Math.min(1.6, v) * 110; if (i) g.lineTo(20 + i, y); else g.moveTo(20 + i, y); }
+    g.stroke(); g.lineWidth = 1;
+    g.fillStyle = mu; g.textAlign = "center"; g.fillText("طيف تردد الفرق (مكبّر حول الهدف)", 190, 232);
+    var resolved = !two || sep > res * 1.1;
+    msg.innerHTML = "تردد الفرق للهدف الأول ≈ <b>" + B(fx(fb1 / 1e6, 2) + " MHz") + "</b> ← المسافة = c × f<sub>b</sub> ÷ (2 × ميل المسح) = " + B(Rg + " m") + "<br>دقة التمييز في المسافة = c ÷ (2B) = <b>" + B(res >= 1 ? fx(res, 2) + " m" : fx(res * 100, 1) + " cm") + "</b>" + (two ? (resolved ? " · ✅ الهدفان منفصلان." : " · ❌ الهدفان قمة واحدة: وسّع عرض المسح.") : "");
+    if (two && resolved && sep <= 0.5) S.fine = 1; if (two && !resolved) S.merge = 1; U.emit("sig_fmcw", S);
+  }
+  draw();
 };
 })();
