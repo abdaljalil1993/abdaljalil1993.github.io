@@ -18,6 +18,7 @@ var TRACKS={
   {part:"القسم الثالث عشر: الأطباق وتحديد الموقع",items:[["69","chapters/69-gnss.html","GNSS وتحديد الموقع"],["70","chapters/70-dish-pointing.html","توجيه الصحن"],["71","chapters/71-tdoa.html","تحديد الموقع TDOA"],["72","chapters/72-aoa.html","تحديد الاتجاه AOA"]]},
   {part:"القسم الرابع عشر: التدريب العملي على الإشارات",items:[["73","chapters/73-id-gym.html","صالة التدريب"],["74","chapters/74-unknown-signal.html","حلّل الإشارة المجهولة"],["75","chapters/75-decode-protocol.html","فك بروتوكول بيدك"]]},
   {part:"القسم الخامس عشر: تقنيات متقدمة",items:[["76","chapters/76-phased-array.html","مصفوفات الهوائيات"],["77","chapters/77-cellular.html","الشبكات الخلوية بعمق"],["78","chapters/78-sync.html","التزامن داخل المستقبل"],["79","chapters/79-fading.html","التلاشي و OFDM"],["80","chapters/80-fmcw.html","رادار FMCW"]]},
+  {part:"القسم السادس عشر: الأقمار والمشاريع الميدانية",items:[["81","chapters/81-leo-weather.html","الأقمار المنخفضة وأقمار الطقس"],["82","chapters/82-dish-budget.html","ميزانية وصلة الصحن"],["83","chapters/83-remote-id.html","معرّف الدرونات Remote ID"],["84","chapters/84-station-project.html","مشروع محطة المراقبة"]]},
  {part:"التدريب والمراجعة",items:[["A","atlas.html","أطلس تمييز الإشارات"],["R","review.html","بطاقات المراجعة"],["G","glossary.html","المصطلحات"]]}
 ]},
  linux:{name:"لينكس",ic:"🐧",home:"linux/index.html",desc:"29 فصلاً بدروس موجّهة على طرفية حقيقية الإحساس: من أول أمر حتى Docker و Git والتحصين، وغرفة طوارئ بأعطال حقيقية",nav:[

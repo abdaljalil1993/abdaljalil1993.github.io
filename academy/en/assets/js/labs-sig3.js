@@ -428,4 +428,183 @@ L.sig_fmcw = function (host) {
   }
   draw();
 };
+
+/* ================================================================ 81: orbits and a satellite pass */
+L.sat_pass = function (host) {
+  U.lab(host, "Orbits and a satellite passing over you: time, elevation and Doppler");
+  el("p", "note", "Choose the orbit height, the maximum angle the satellite reaches above you in this pass, and the broadcast frequency. You see the pass duration, the elevation curve, and the Doppler shift the receiver must follow.", host);
+  var S = {}, ct = U.controls(host, [
+    { id: "h", label: "Orbit height", min: 300, max: 36000, step: 50, value: 830, fmt: function (v) { return v + " km"; } },
+    { id: "me", label: "Maximum elevation in this pass", min: 5, max: 90, value: 45, fmt: function (v) { return v + "°"; } },
+    { id: "f", label: "Broadcast frequency", min: 100, max: 2500, step: 1, value: 137, fmt: function (v) { return v + " MHz"; } }], draw);
+  var row = el("div", "sg-two", null, host), c1 = cv(row, 380, 260), c2 = cv(row, 380, 260), msg = el("div", "fll-msg", "", host);
+  function draw() {
+    var Re = 6371, mu = 398600, h = ct.v("h"), a = Re + h, T = 2 * Math.PI * Math.sqrt(a * a * a / mu), v = Math.sqrt(mu / a), w = 2 * Math.PI / T, f = ct.v("f") * 1e6, me = ct.v("me") * Math.PI / 180;
+    /* ground offset of the pass: central angle at closest approach */
+    var g0 = Math.acos(Re * Math.cos(me) / a) - me, pts = [], N = 400, tmax = T / 2;
+    for (var i = 0; i <= N; i++) {
+      var t = (i / N - 0.5) * tmax, al = w * t, cosc = Math.cos(g0) * Math.cos(al), sx = a * cosc, rng = Math.sqrt(Re * Re + a * a - 2 * Re * a * cosc), el2 = Math.asin((a * cosc - Re) / rng);
+      pts.push([t, el2, rng]);
+    }
+    var vis = pts.filter(function (p) { return p[1] > 0; });
+    var mut = css(host, "--muted", "#94a3b8"), tx = css(host, "--text", "#e5e7eb");
+    var g = c1.getContext("2d"); g.clearRect(0, 0, 380, 260);
+    /* orbit picture */
+    var cx = 190, cy = 140, sc = 95 / (Re + Math.min(h, 36000)) * (h > 5000 ? 1 : 1);
+    var er = Re * sc * (h > 5000 ? 1 : 1); var orr = a * sc;
+    if (h <= 5000) { er = 70; orr = 70 * a / Re; }
+    else { er = 105 * Re / a; orr = 105; }
+    g.fillStyle = "rgba(52,211,153,.25)"; g.beginPath(); g.arc(cx, cy, er, 0, 7); g.fill(); g.strokeStyle = "rgba(52,211,153,.7)"; g.stroke();
+    g.strokeStyle = COL.b; g.setLineDash([4, 4]); g.beginPath(); g.arc(cx, cy, orr, 0, 7); g.stroke(); g.setLineDash([]);
+    var ang = (performance.now() / 1000) % 6.283; g.fillStyle = COL.a; g.beginPath(); g.arc(cx + orr * Math.cos(ang), cy - orr * Math.sin(ang), 5, 0, 7); g.fill();
+    g.fillStyle = tx; g.font = "12px sans-serif"; g.textAlign = "left"; g.fillText("Period " + (T > 7200 ? fx(T / 3600, 1) + " h" : fx(T / 60, 0) + " min") + " · speed " + fx(v, 2) + " km/s", 8, 18);
+    g.fillStyle = mut; g.fillText(h > 35000 ? "Stays above roughly one point (GEO)" : h > 15000 ? "Medium orbit, MEO (navigation systems)" : "Low orbit, LEO", 8, 250);
+    /* elevation and Doppler over the pass */
+    g = c2.getContext("2d"); g.clearRect(0, 0, 380, 260);
+    if (!vis.length) { msg.innerHTML = "The satellite does not rise above the horizon in this pass."; return; }
+    var t0 = vis[0][0], t1 = vis[vis.length - 1][0], dur = t1 - t0, X = function (t) { return 30 + (t - t0) / Math.max(dur, 1) * 330; };
+    g.strokeStyle = COL.a; g.lineWidth = 2; g.beginPath(); vis.forEach(function (p, k) { var x = X(p[0]), y = 120 - p[1] / (Math.PI / 2) * 100; if (k) g.lineTo(x, y); else g.moveTo(x, y); }); g.stroke();
+    var dmax = 0, dp = [];
+    for (var k = 1; k < vis.length; k++) { var rr = (vis[k][2] - vis[k - 1][2]) / (vis[k][0] - vis[k - 1][0]), d = -f * rr / 299792.458; dp.push([vis[k][0], d]); dmax = Math.max(dmax, Math.abs(d)); }
+    g.strokeStyle = COL.d; g.beginPath(); dp.forEach(function (p, k2) { var x = X(p[0]), y = 195 - p[1] / Math.max(dmax, 1) * 45; if (k2) g.lineTo(x, y); else g.moveTo(x, y); }); g.stroke(); g.lineWidth = 1;
+    g.strokeStyle = "rgba(148,163,184,.35)"; g.beginPath(); g.moveTo(30, 120); g.lineTo(360, 120); g.moveTo(30, 195); g.lineTo(360, 195); g.stroke();
+    g.fillStyle = COL.a; g.font = "12px sans-serif"; g.textAlign = "left"; g.fillText("Elevation above the horizon", 34, 16); g.fillStyle = COL.d; g.fillText("Doppler shift ±" + (dmax >= 1000 ? fx(dmax / 1000, 2) + " kHz" : fx(dmax, 0) + " Hz"), 34, 140);
+    g.fillStyle = mut; g.textAlign = "center"; g.fillText("Pass duration " + (dur > 7200 ? "Continuous" : fx(dur / 60, 1) + " min"), 195, 252);
+    msg.innerHTML = "Pass duration ≈ <b>" + B(dur > 7200 ? "—" : fx(dur / 60, 1) + " min") + "</b> · maximum Doppler shift ≈ <b>" + B(dmax >= 1000 ? fx(dmax / 1000, 2) + " kHz" : fx(dmax, 0) + " Hz") + "</b>" + (h < 2000 ? "<br>A low satellite is close and fast: the signal is strong, but the pass is short, and the frequency shifts from positive to negative, changing fastest at the highest point." : h > 35000 ? "<br>A geostationary satellite does not move relative to you: no Doppler to speak of, and the dish stays fixed, but it is very far away so it needs a bigger antenna." : "");
+    if (h < 1000 && dmax > 2500 && ct.v("f") > 400) S.dop = 1; if (h > 35000) S.geo = 1; if (h < 1000 && ct.v("me") >= 80) S.over = 1; U.emit("sat_pass", S);
+  }
+  draw(); setInterval(function () { if (document.body.contains(host)) draw(); }, 120);
+};
+
+/* ================================================================ 81b: building an image line by line */
+L.sat_image = function (host) {
+  U.lab(host, "How a satellite image is built line by line");
+  el("p", "note", "A low weather satellite scans the Earth beneath it line after line as it moves forward. The receiver draws each line below the previous one. Try a small error in the receiver's clock and watch the image.", host);
+  var S = {}, ct = U.controls(host, [{ id: "err", label: "Sample-rate error", min: -2, max: 2, step: 0.1, value: 0, fmt: function (v) { return v + "%"; } }]);
+  var ck = U.checks(host, [{ id: "sync", label: "Use the sync pulses at the start of each line", value: false }]);
+  var row = el("div", "seg", null, host), rs = btn(row, "↺ Restart reception", "btn primary");
+  var c = cv(host, 500, 300), w2 = cv(host, 500, 70), msg = el("div", "fll-msg", "", host), line = 0, t0 = performance.now(), last = 0;
+  var R = rnd(4), map = []; for (var i = 0; i < 64 * 40; i++) map.push(R());
+  function scene(x, y) { var land = Math.sin(x * 6 + y * 3) + Math.sin(x * 11 - y * 7) * 0.5 > 0.4, cloud = Math.sin(x * 15 + y * 9 + Math.sin(y * 4) * 3) + Math.sin(x * 4 - y * 13) > 1.1; return cloud ? 0.95 : land ? 0.55 : 0.18; }
+  function reset() { line = 0; c.getContext("2d").clearRect(0, 0, 500, 300); S.lines = 0; }
+  rs.onclick = reset; reset();
+  (function frame(now) {
+    if (!document.body.contains(host)) return; requestAnimationFrame(frame);
+    if (now - last < 40 || line >= 300) return; last = now;
+    var g = c.getContext("2d"), err = ct.v("err") / 100, sync = ck.v("sync"), img = g.createImageData(500, 1), d = img.data, off = sync ? 0 : (line * err * 500) % 500;
+    var vals = [];
+    for (var x = 0; x < 500; x++) { var xs = ((x + off) % 500 + 500) % 500, v = xs < 12 ? (Math.floor(xs / 2) % 2 ? 1 : 0) : scene((xs - 12) / 488, line / 300); vals.push(v); var o = x * 4; d[o] = d[o + 1] = d[o + 2] = v * 255; d[o + 3] = 255; }
+    g.putImageData(img, 0, line); line++;
+    var g2 = w2.getContext("2d"), tx = css(host, "--muted", "#94a3b8"); g2.clearRect(0, 0, 500, 70); g2.strokeStyle = COL.c; g2.beginPath();
+    for (x = 0; x < 500; x++) { var y = 62 - vals[x] * 52; if (x) g2.lineTo(x, y); else g2.moveTo(x, y); }
+    g2.stroke(); g2.fillStyle = tx; g2.font = "11px sans-serif"; g2.textAlign = "left"; g2.fillText("Current line: brightness across the width (the pulses at its start are for sync)", 6, 12);
+    S.lines = line; var slant = Math.abs(ct.v("err")) >= 0.5 && !sync;
+    msg.innerHTML = "Line " + B(line) + " of 300" + (slant ? "<br>❌ The image is slanted: each line starts slightly later or earlier than the previous one, because the receiver's clock doesn't match the satellite's." : Math.abs(ct.v("err")) >= 0.5 ? "<br>✅ The sync pulses reset the start of each line, so the image stays straight despite the clock error." : "");
+    if (slant && line > 80) S.slant = 1; if (sync && Math.abs(ct.v("err")) >= 1 && line > 80) S.fixed = 1; U.emit("sat_image", S);
+  })(performance.now());
+};
+
+/* ================================================================ 82: Ku / Ka dish link budget */
+L.sat_budget = function (host) {
+  U.lab(host, "The dish link budget: Ku, Ka and rain");
+  el("p", "note", "A geostationary satellite broadcasts towards you. Choose the band, the dish diameter, the LNB and the rain rate, and see whether the signal is enough for the required modulation. The numbers are approximate, for teaching.", host);
+  var S = {}, C2 = { b: "ku" };
+  var cfg = el("div", "vl-cfg", null, host);
+  U.seg(cfg, [["ku", "Ku · 12 GHz"], ["ka", "Ka · 20 GHz"]], "ku", function (v) { C2.b = v; calc(); }, "b");
+  var ct = U.controls(host, [
+    { id: "eirp", label: "Satellite effective power, EIRP", min: 40, max: 60, value: 52, fmt: function (v) { return v + " dBW"; } },
+    { id: "d", label: "Dish diameter", min: 0.45, max: 4, step: 0.05, value: 0.9, fmt: function (v) { return fx(v, 2) + " m"; } },
+    { id: "lnb", label: "LNB noise temperature", min: 30, max: 150, value: 75, fmt: function (v) { return v + " K"; } },
+    { id: "el", label: "Satellite elevation angle", min: 10, max: 80, value: 45, fmt: function (v) { return v + "°"; } },
+    { id: "rain", label: "Rain intensity", min: 0, max: 50, value: 0, fmt: function (v) { return v + " mm/h"; } }], calc);
+  var seg2 = el("div", "vl-cfg", null, host), MC = [["q12", "QPSK 1/2", 1.0, 1], ["q34", "QPSK 3/4", 4.0, 1.5], ["p34", "8PSK 3/4", 7.9, 2.25], ["a34", "16APSK 3/4", 10.2, 3]], mc = 1;
+  U.seg(seg2, MC.map(function (m, i) { return [String(i), m[1]]; }), "1", function (v) { mc = +v; calc(); }, "mc");
+  var tb = el("div", "vz-info", "", host), msg = el("div", "fll-msg", "", host);
+  function calc() {
+    var f = C2.b === "ku" ? 12 : 20, lam = 0.3 / f, D = ct.v("d"), eta = 0.65, G = 10 * Math.log10(eta * Math.pow(Math.PI * D / lam, 2));
+    var elv = ct.v("el"), slant = 35786 + 6371 * (1 - Math.sin(elv * Math.PI / 180)) * 0.9, L = 20 * Math.log10(slant) + 20 * Math.log10(f * 1000) + 32.44;
+    var k = C2.b === "ku" ? 0.0188 : 0.0751, al = C2.b === "ku" ? 1.217 : 1.099, R = ct.v("rain"), Leff = Math.min(4 / Math.sin(elv * Math.PI / 180), 15), A = R > 0 ? k * Math.pow(R, al) * Leff : 0;
+    A += 0.3; /* clear-sky gases */
+    var Tsky = 30 + 260 * (1 - Math.pow(10, -(A - 0.3) / 10)), Tsys = Tsky + ct.v("lnb") + 20, GT = G - 10 * Math.log10(Tsys);
+    var CN0 = ct.v("eirp") - L - A + GT + 228.6, Rs = 30e6, CN = CN0 - 10 * Math.log10(Rs), m = MC[mc], marg = CN - m[2], bw = 70 * lam / D;
+    tb.innerHTML = "<table class='vz-t'>" + [["Dish gain", fx(G, 1) + " dBi"], ["Beamwidth", fx(bw, 2) + "°"], ["Path loss", fx(L, 1) + " dB"], ["Rain and gas attenuation", fx(A, 1) + " dB"], ["System temperature", fx(Tsys, 0) + " K"], ["G/T", fx(GT, 1) + " dB/K"], ["C/N for a 30 Msym/s channel", fx(CN, 1) + " dB"], ["Required for " + m[1], fx(m[2], 1) + " dB"]].map(function (r) { return "<tr><td>" + r[0] + "</td><td dir=ltr><b>" + r[1] + "</b></td></tr>"; }).join("") + "</table>";
+    msg.innerHTML = "Margin: <b>" + B(fx(marg, 1) + " dB") + "</b> " + (marg > 3 ? "✅ Comfortable reception." : marg > 0 ? "⚠ It works, but any cloud could cut it." : "❌ The signal is not enough for this modulation.") + (R > 0 ? "<br>Rain hurts twice: it absorbs the signal, and adds thermal noise because warm water radiates in front of the dish." : "") + "<br>Channel capacity with this modulation ≈ " + B(fx(Rs * m[3] / 1e6, 0) + " Mbps") + " roughly.";
+    if (C2.b === "ka" && R >= 20 && marg < 0) S.fade = 1; if (C2.b === "ka" && R >= 20 && marg > 0) S.beat = 1; if (mc === 3 && marg > 3) S.hi = 1; U.emit("sat_budget", S);
+  }
+  calc();
+};
+
+/* ================================================================ 83: Remote ID decoding */
+L.rid_decode = function (host) {
+  U.lab(host, "Drone Remote ID: decoding a location message");
+  el("p", "note", "Drones that comply with the standard broadcast short public messages over Bluetooth or Wi‑Fi. Each message is 25 bytes. Tap each field to see its bytes and how they turn into a number. The format here is a simplified version of the ASTM F3411 standard.", host);
+  var S = { seen: {} }, R = rnd(Date.now() & 0xffff), msgL, drone;
+  var row = el("div", "seg", null, host), nb = btn(row, "📡 Capture a new message", "btn primary");
+  var hexBox = el("div", "rid-hex", "", host), fields = el("div", "vh-list", null, host), c = cv(host, 760, 220), msg = el("div", "fll-msg", "", host);
+  function le32(b, i) { var v = b[i] | (b[i + 1] << 8) | (b[i + 2] << 16) | (b[i + 3] << 24); return v; }
+  function le16(b, i) { return b[i] | (b[i + 1] << 8); }
+  function make() {
+    var lat = 35.52 + (R() - 0.5) * 0.04, lon = 35.79 + (R() - 0.5) * 0.04, alt = 40 + R() * 110, spd = R() * 15, dir = Math.floor(R() * 360), vs = (R() - 0.5) * 4;
+    drone = { lat: lat, lon: lon, alt: alt, spd: spd, dir: dir, vs: vs, olat: lat + (R() - 0.5) * 0.01, olon: lon + (R() - 0.5) * 0.01 };
+    var b = new Array(25).fill(0); b[0] = 0x12; b[1] = 0x20 | (dir >= 180 ? 0x02 : 0); b[2] = dir % 180; b[3] = Math.round(spd / 0.25); var v8 = Math.round(vs / 0.5); b[4] = v8 & 0xff;
+    var la = Math.round(lat * 1e7), lo = Math.round(lon * 1e7); [la, lo].forEach(function (v, k) { for (var j = 0; j < 4; j++) b[5 + k * 4 + j] = (v >>> (8 * j)) & 0xff; });
+    var ae = Math.round((alt + 1000) / 0.5); b[13] = ae & 0xff; b[14] = ae >> 8; b[15] = ae & 0xff; b[16] = ae >> 8;
+    var hg = Math.round((alt - 2 + 1000) / 0.5); b[17] = hg & 0xff; b[18] = hg >> 8; b[19] = 0x4b; b[20] = 0x0c; var ts = Math.floor(R() * 36000); b[21] = ts & 0xff; b[22] = ts >> 8;
+    msgL = b; show(-1);
+  }
+  var F = [
+    ["Header", 0, 1, function (b) { return "Type " + (b[0] >> 4) + " = location message, version " + (b[0] & 15); }],
+    ["Status and flags", 1, 2, function (b) { return "Status " + (b[1] >> 4) + " = airborne · extra direction bit " + ((b[1] >> 1) & 1); }],
+    ["Direction", 2, 3, function (b) { return b[2] + ((b[1] >> 1) & 1 ? 180 : 0) + "° from north"; }],
+    ["Horizontal speed", 3, 4, function (b) { return b[3] + " × 0.25 = " + fx(b[3] * 0.25, 2) + " m/s"; }],
+    ["Vertical speed", 4, 5, function (b) { var v = b[4] > 127 ? b[4] - 256 : b[4]; return v + " × 0.5 = " + fx(v * 0.5, 1) + " m/s"; }],
+    ["Latitude", 5, 9, function (b) { return le32(b, 5) + " × 10⁻⁷ = " + fx(le32(b, 5) * 1e-7, 5) + "°"; }],
+    ["Longitude", 9, 13, function (b) { return le32(b, 9) + " × 10⁻⁷ = " + fx(le32(b, 9) * 1e-7, 5) + "°"; }],
+    ["Geodetic altitude", 15, 17, function (b) { return le16(b, 15) + " × 0.5 − 1000 = " + fx(le16(b, 15) * 0.5 - 1000, 1) + " m"; }],
+    ["Height above ground", 17, 19, function (b) { return le16(b, 17) + " × 0.5 − 1000 = " + fx(le16(b, 17) * 0.5 - 1000, 1) + " m"; }],
+    ["Timestamp", 21, 23, function (b) { var t = le16(b, 21); return t + " × 0.1 s = minute " + Math.floor(t / 600) + " and second " + fx((t % 600) / 10, 1) + " of the hour"; }]];
+  function show(sel) {
+    hexBox.innerHTML = msgL.map(function (x, i) { var on = sel >= 0 && i >= F[sel][1] && i < F[sel][2]; return "<span class='" + (on ? "on" : "") + "'>" + ("0" + x.toString(16).toUpperCase()).slice(-2) + "</span>"; }).join(" ");
+    fields.innerHTML = "";
+    F.forEach(function (f, k) { var r = el("div", "vh-row" + (k === sel ? " ok" : ""), "<b>" + f[0] + "</b> <span class='muted'>(byte " + f[1] + (f[2] - f[1] > 1 ? "–" + (f[2] - 1) : "") + ")</span>" + (S.seen[k] ? "<div dir=ltr>" + f[3](msgL) + "</div>" : ""), fields); r.onclick = function () { S.seen[k] = 1; S.n = Object.keys(S.seen).length; show(k); U.emit("rid_decode", S); }; });
+    var g = c.getContext("2d"), mu = css(host, "--muted", "#94a3b8"); g.clearRect(0, 0, 760, 220);
+    g.strokeStyle = "rgba(148,163,184,.25)"; for (var i = 0; i < 8; i++) { g.beginPath(); g.moveTo(i * 100, 0); g.lineTo(i * 100, 220); g.stroke(); }
+    var X = function (lo) { return 380 + (lo - 35.79) / 0.04 * 700; }, Y = function (la) { return 110 - (la - 35.52) / 0.04 * 200; };
+    if (S.seen[5] && S.seen[6]) { var x = X(drone.lon), y = Y(drone.lat); g.fillStyle = COL.a; g.font = "20px sans-serif"; g.textAlign = "center"; g.fillText("🛸", x, y + 7); var a = drone.dir * Math.PI / 180; g.strokeStyle = COL.a; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 30 * Math.sin(a), y - 30 * Math.cos(a)); g.stroke(); g.fillStyle = mu; g.font = "11px sans-serif"; g.fillText(fx(drone.lat, 4) + ", " + fx(drone.lon, 4), x, y + 24); }
+    else { g.fillStyle = mu; g.font = "13px sans-serif"; g.textAlign = "center"; g.fillText("Decode latitude and longitude to show the position on the map", 380, 110); }
+    msg.innerHTML = "Decoded " + B(S.n || 0) + " of" + B(F.length) + " fields." + ((S.n || 0) >= F.length ? " ✅ This is a complete location message. The other messages in the same burst carry the serial number and the operator's location." : "");
+  }
+  nb.onclick = function () { S.seen = {}; S.n = 0; S.msgs = (S.msgs || 0) + 1; make(); U.emit("rid_decode", S); };
+  make();
+};
+
+/* ================================================================ 84: spectrum monitoring station */
+L.station_sim = function (host) {
+  U.lab(host, "Spectrum monitoring station: when should it alert?");
+  el("p", "note", "The station sweeps the band every minute and compares with a baseline taken at a quiet time. Tuning the threshold and persistence balances missing a real signal against false alarms. During the hour there are three new real signals.", host);
+  var S = {}, ct = U.controls(host, [{ id: "th", label: "Threshold above baseline", min: 2, max: 20, value: 4, fmt: function (v) { return v + " dB"; } }, { id: "per", label: "Required persistence", min: 1, max: 5, value: 1, fmt: function (v) { return v + " consecutive sweeps"; } }], run);
+  var row = el("div", "seg", null, host), nb = btn(row, "🎲 Another hour", "btn primary");
+  var c = cv(host, 760, 300), msg = el("div", "fll-msg", "", host), seed = 3;
+  nb.onclick = function () { seed++; run(); };
+  function run() {
+    var R = rnd(seed * 97), NB = 120, NT = 60, th = ct.v("th"), per = ct.v("per"), base = [], ev = [];
+    for (var i = 0; i < NB; i++) base.push(-95 + 4 * Math.sin(i / 9) + (i > 30 && i < 40 ? 25 : 0) + (i > 80 && i < 84 ? 18 : 0));
+    for (var e = 0; e < 3; e++) ev.push({ b: 10 + Math.floor(R() * 100), t0: 5 + Math.floor(R() * 45), d: 3 + Math.floor(R() * 8), p: 6 + R() * 8, w: 1 + Math.floor(R() * 3) });
+    var grid = [], det = [], hits = {}, fa = 0;
+    for (var t = 0; t < NT; t++) { var rowv = []; for (i = 0; i < NB; i++) { var v = base[i] + (R() - 0.5) * 6 + (R() < 0.01 ? 8 + R() * 6 : 0); ev.forEach(function (q, k) { if (t >= q.t0 && t < q.t0 + q.d && Math.abs(i - q.b) <= q.w) v += q.p; }); rowv.push(v - base[i]); } grid.push(rowv); }
+    var cnt = new Array(NB).fill(0), alarmed = new Array(NB).fill(-99);
+    for (t = 0; t < NT; t++) for (i = 0; i < NB; i++) {
+      cnt[i] = grid[t][i] > th ? cnt[i] + 1 : 0;
+      if (cnt[i] >= per && t - alarmed[i] > 5) { alarmed[i] = t; var real = -1; ev.forEach(function (q, k) { if (Math.abs(i - q.b) <= q.w + 1 && t >= q.t0 && t < q.t0 + q.d + per) real = k; }); det.push([t, i, real]); if (real >= 0) hits[real] = 1; else fa++; }
+    }
+    var g = c.getContext("2d"), mu = css(host, "--muted", "#94a3b8"); g.clearRect(0, 0, 760, 300); var cw = 700 / NB, ch = 260 / NT;
+    for (t = 0; t < NT; t++) for (i = 0; i < NB; i++) { var u = clamp((grid[t][i] + 4) / 18, 0, 1), col = cmap(0.15 + u * 0.8); g.fillStyle = "rgb(" + col.map(Math.round).join(",") + ")"; g.fillRect(40 + i * cw, 20 + t * ch, cw + 0.5, ch + 0.5); }
+    det.forEach(function (d) { g.strokeStyle = d[2] >= 0 ? "#34d399" : "#f87171"; g.lineWidth = 2; g.strokeRect(40 + d[1] * cw - 4, 20 + d[0] * ch - 4, cw + 8, ch + 8); }); g.lineWidth = 1;
+    g.fillStyle = mu; g.font = "11px sans-serif"; g.textAlign = "left"; g.fillText("Time ↓ (one minute per line) · frequency increases to the right · green is a correct alert, red a false alarm", 40, 14);
+    var caught = Object.keys(hits).length;
+    msg.innerHTML = "Real signals caught: <b>" + B(caught + " / 3") + "</b> · false alarms: <b>" + B(fa) + "</b><br>" + (fa > 3 ? "The threshold is low: every random rise in the noise becomes an alert, so people stop reading them." : caught < 3 ? "You missed signals: the threshold or persistence is higher than needed." : "✅ A good balance.");
+    if (caught === 3 && fa <= 1) S.tuned = 1; if (fa > 5) S.noisy = 1; S.runs = (S.runs || 0) + 1; U.emit("station_sim", S);
+  }
+  run();
+};
 })();

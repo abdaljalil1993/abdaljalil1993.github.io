@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مشروع محطة المراقبة — الإشارات والاتصالات | الأكاديمية</title><link rel="alternate" hreflang="ar" href="https://abdaljalil1993.github.io/academy/chapters/84-station-project.html"><link rel="alternate" hreflang="en" href="https://abdaljalil1993.github.io/academy/en/chapters/84-station-project.html"><link rel="alternate" hreflang="x-default" href="https://abdaljalil1993.github.io/academy/chapters/84-station-project.html"><meta name="alt-lang" content="../en/chapters/84-station-project.html"><meta name="description" content="كل ما تعلمته يجتمع هنا في جهاز يعمل وحده ليلاً ونهاراً: يمسح، ويتذكر الوضع الطبيعي، ويخبرك على هاتفك حين يظهر شيء جديد."><link rel="canonical" href="https://abdaljalil1993.github.io/academy/chapters/84-station-project.html"><meta property="og:type" content="article"><meta property="og:site_name" content="الأكاديمية"><meta property="og:title" content="مشروع محطة المراقبة — الإشارات والاتصالات | الأكاديمية"><meta property="og:description" content="كل ما تعلمته يجتمع هنا في جهاز يعمل وحده ليلاً ونهاراً: يمسح، ويتذكر الوضع الطبيعي، ويخبرك على هاتفك حين يظهر شيء جديد."><meta property="og:url" content="https://abdaljalil1993.github.io/academy/chapters/84-station-project.html"><meta property="og:image" content="https://abdaljalil1993.github.io/academy/assets/og/chapters.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="ar_AR"><meta property="og:locale:alternate" content="en_US"><meta name="author" content="Fadi Abdaljalil"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://abdaljalil1993.github.io/academy/assets/og/chapters.png"><meta name="theme-color" content="#0b0f14"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "مشروع محطة المراقبة", "description": "كل ما تعلمته يجتمع هنا في جهاز يعمل وحده ليلاً ونهاراً: يمسح، ويتذكر الوضع الطبيعي، ويخبرك على هاتفك حين يظهر شيء جديد.", "inLanguage": "ar", "url": "https://abdaljalil1993.github.io/academy/chapters/84-station-project.html", "isAccessibleForFree": true, "learningResourceType": "interactive lesson", "educationalLevel": "beginner to advanced", "isPartOf": {"@type": "Course", "name": "الإشارات والاتصالات", "url": "https://abdaljalil1993.github.io/academy/signals.html"}, "author": {"@type": "Person", "name": "Fadi Abdaljalil"}, "image": "https://abdaljalil1993.github.io/academy/assets/og/chapters.png"}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "الأكاديمية", "item": "https://abdaljalil1993.github.io/academy/"}, {"@type": "ListItem", "position": 2, "name": "الإشارات والاتصالات", "item": "https://abdaljalil1993.github.io/academy/signals.html"}, {"@type": "ListItem", "position": 3, "name": "مشروع محطة المراقبة", "item": "https://abdaljalil1993.github.io/academy/chapters/84-station-project.html"}]}</script><link rel="stylesheet" href="../assets/css/site.css"></head><body data-root="../" data-page="84" data-track="signals"><main><nav class="crumbs" aria-label="مسار التنقل"><a href="../index.html">الأكاديمية</a> › <a href="../signals.html">الإشارات والاتصالات</a></nav><p class="kicker">الفصل 84 · القسم السادس عشر: الأقمار والمشاريع الميدانية</p><h1>مشروع: محطة مراقبة الطيف على راسبيري باي</h1><p class="lead">كل ما تعلمته يجتمع هنا في جهاز يعمل وحده ليلاً ونهاراً: يمسح، ويتذكر الوضع الطبيعي، ويخبرك على هاتفك حين يظهر شيء جديد.</p><div class="box tldr"><h4>بدقيقة واحدة</h4><ul><li>محطة مراقبة الطيف: جهاز <bdi>SDR</bdi> يمسح حزمة باستمرار، ويقارن كل مسح بخط أساس، وينبّه عند ظهور شيء جديد.</li><li>العتبة والاستمرارية يوازنان بين تفويت الإشارات والتنبيهات الكاذبة.</li><li>المكونات: راسبيري باي، و <bdi>RTL-SDR</bdi>، و <bdi>rtl_power</bdi> للمسح، و <bdi>SQLite</bdi> للتخزين، وتلغرام للتنبيه، وخدمة <bdi>systemd</bdi> للتشغيل الدائم.</li></ul></div><div class="box idea simple"><h4>💡 الفكرة ببساطة</h4><p>حارس ليلي يعرف كل أصوات الحي المعتادة: الثلاجة، والمكيف، وسيارة الجيران. لا يوقظك لها. يوقظك فقط إذا سمع صوتاً جديداً استمر أكثر من لحظة.</p></div><div data-lab="station_sim"></div><div class="missions" data-lab="station_sim"><script type="application/json">[{"t": "التقط الإشارات الثلاث بتنبيه كاذب واحد أو أقل", "c": "s.tuned"}, {"t": "شاهد أثر العتبة المنخفضة", "c": "s.noisy"}, {"t": "جرّب ثلاث ساعات مختلفة", "c": "s.runs>=3"}]</script></div><h2>1. المكونات</h2><div class="tablewrap"><table class="t"><thead><tr><th>الجزء</th><th>الدور</th></tr></thead><tbody><tr><td>راسبيري باي 4 أو 5</td><td>الحاسوب الصغير الدائم التشغيل</td></tr><tr><td><bdi>RTL-SDR</bdi></td><td>المستقبل: من 24 إلى نحو <bdi>1700 MHz</bdi></td></tr><tr><td>هوائي مناسب للحزمة</td><td>مثلاً هوائي عمودي لحزمة <bdi>430–440 MHz</bdi></td></tr><tr><td><bdi>rtl_power</bdi></td><td>يمسح المجال ويكتب القدرة لكل خانة تردد في ملف <bdi>CSV</bdi></td></tr><tr><td><bdi>Python</bdi> و <bdi>SQLite</bdi></td><td>خط الأساس والكشف والتخزين</td></tr><tr><td>بوت تلغرام</td><td>يرسل التنبيه إلى هاتفك</td></tr></tbody></table></div><h2>2. خطوات البناء</h2><ol class="stp"><li><b>ثبّت الأدوات</b><div><code>sudo apt install rtl-sdr python3</code>، وتأكد أن <code>rtl_test</code> يرى الجهاز.</div></li><li><b>جرّب مسحاً يدوياً</b><div><code>rtl_power -f 430M:440M:12.5k -g 30 -i 10 -1 test.csv</code>، ثم افتح الملف.</div></li><li><b>خذ خط الأساس</b><div>في وقت هادئ: الوسيط لكل خانة على عشرين مسحاً.</div></li><li><b>اضبط العتبة</b><div>ابدأ بـ <bdi>8 dB</bdi> ومسحين متتاليين، ثم عدّل حسب التنبيهات الكاذبة.</div></li><li><b>شغّله كخدمة</b><div>ملف <bdi>systemd</bdi> يعيد تشغيله تلقائياً بعد أي توقف.</div></li></ol><h2>3. الكود الكامل</h2><div class="code">#!<bdi>/usr/bin/env python3</bdi>
+"""محطة مراقبة طيف بسيطة: <bdi>RTL-SDR + rtl_power + SQLite +</bdi> تنبيه تلغرام."""
+<bdi>import csv, os, sqlite3, statistics, subprocess, time, urllib.parse, urllib.request</bdi>
+<bdi>from collections import defaultdict</bdi>
+
+<bdi>BAND =</bdi> "<bdi>430M:440M:12.5k</bdi>"       # المجال وعرض الخانة
+<bdi>GAIN =</bdi> "30"
+<bdi>TH_DB = 8.0</bdi>                     # العتبة فوق خط الأساس
+<bdi>PERSIST = 2</bdi>                     # عدد المسوح المتتالية قبل التنبيه
+<bdi>BASELINE_SWEEPS = 20</bdi>            # مسوح خط الأساس الأولى
+<bdi>COOLDOWN = 600</bdi>                  # ثوانٍ قبل تكرار التنبيه للخانة نفسها
+<bdi>TG_TOKEN = os.environ.get</bdi>("<bdi>TG_TOKEN</bdi>", "")
+<bdi>TG_CHAT = os.environ.get</bdi>("<bdi>TG_CHAT</bdi>", "")
+
+<bdi>def sweep</bdi>(<bdi>path=</bdi>"<bdi>/tmp/sweep.csv</bdi>"):
+    """مسح واحد كامل، يعيد {التردد بالهرتز: القدرة بالديسيبل}."""
+    <bdi>subprocess.run</bdi>(["<bdi>rtl_power</bdi>", "<bdi>-f</bdi>", <bdi>BAND</bdi>, "<bdi>-g</bdi>", <bdi>GAIN</bdi>, "<bdi>-i</bdi>", "10", "-1", <bdi>path</bdi>],
+                   <bdi>check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL</bdi>)
+    <bdi>spec =</bdi> {}
+    <bdi>with open</bdi>(<bdi>path</bdi>) <bdi>as f</bdi>:
+        <bdi>for row in csv.reader</bdi>(<bdi>f</bdi>):
+            <bdi>lo, step = float</bdi>(<bdi>row</bdi>[2]), <bdi>float</bdi>(<bdi>row</bdi>[4])
+            <bdi>for k, v in enumerate</bdi>(<bdi>row</bdi>[6:]):
+                <bdi>spec</bdi>[<bdi>round</bdi>(<bdi>lo + k</bdi> * <bdi>step</bdi>)] <bdi>= float</bdi>(<bdi>v</bdi>)
+    <bdi>return spec</bdi>
+
+<bdi>def notify</bdi>(<bdi>text</bdi>):
+    <bdi>if not TG_TOKEN</bdi>:
+        <bdi>print</bdi>(<bdi>text</bdi>); <bdi>return</bdi>
+    <bdi>data = urllib.parse.urlencode</bdi>({"<bdi>chat_id</bdi>": <bdi>TG_CHAT</bdi>, "<bdi>text</bdi>": <bdi>text</bdi>}).<bdi>encode</bdi>()
+    <bdi>urllib.request.urlopen</bdi>(<bdi>f</bdi>"<bdi>https://api.telegram.org/bot</bdi>{<bdi>TG_TOKEN</bdi>}<bdi>/sendMessage</bdi>", <bdi>data, timeout=10</bdi>)
+
+<bdi>def main</bdi>():
+    <bdi>db = sqlite3.connect</bdi>("<bdi>station.db</bdi>")
+    <bdi>db.execute</bdi>("<bdi>CREATE TABLE IF NOT EXISTS hits</bdi>(<bdi>ts INTEGER, freq INTEGER, level REAL, above REAL</bdi>)")
+    <bdi>hist = defaultdict</bdi>(<bdi>list</bdi>)
+    <bdi>for _ in range</bdi>(<bdi>BASELINE_SWEEPS</bdi>):           # 1) خط الأساس في وقت هادئ
+        <bdi>for fr, p in sweep</bdi>().<bdi>items</bdi>():
+            <bdi>hist</bdi>[<bdi>fr</bdi>].<bdi>append</bdi>(<bdi>p</bdi>)
+    <bdi>base =</bdi> {<bdi>fr: statistics.median</bdi>(<bdi>v</bdi>) <bdi>for fr, v in hist.items</bdi>()}
+    <bdi>count, last = defaultdict</bdi>(<bdi>int</bdi>), <bdi>defaultdict</bdi>(<bdi>float</bdi>)
+    <bdi>while True</bdi>:                                 # 2) المراقبة
+        <bdi>now = time.time</bdi>()
+        <bdi>for fr, p in sweep</bdi>().<bdi>items</bdi>():
+            <bdi>above = p - base.get</bdi>(<bdi>fr, p</bdi>)
+            <bdi>count</bdi>[<bdi>fr</bdi>] <bdi>= count</bdi>[<bdi>fr</bdi>] <bdi>+ 1 if above</bdi> &gt; <bdi>TH_DB else 0</bdi>
+            <bdi>if count</bdi>[<bdi>fr</bdi>] &gt;<bdi>= PERSIST and now - last</bdi>[<bdi>fr</bdi>] &gt; <bdi>COOLDOWN</bdi>:
+                <bdi>last</bdi>[<bdi>fr</bdi>] <bdi>= now</bdi>
+                <bdi>db.execute</bdi>("<bdi>INSERT INTO hits VALUES</bdi>(?,?,?,?)", (<bdi>int</bdi>(<bdi>now</bdi>), <bdi>fr, p, above</bdi>))
+                <bdi>db.commit</bdi>()
+                <bdi>notify</bdi>(<bdi>f</bdi>"📡 إشارة جديدة {<bdi>fr/1e6:.4f</bdi>} <bdi>MHz</bdi> · {<bdi>above:.1f</bdi>} <bdi>dB</bdi> فوق المعتاد")
+        <bdi>time.sleep</bdi>(30)
+
+<bdi>if __name__ ==</bdi> "<bdi>__main__</bdi>":
+    <bdi>main</bdi>()
+</div><h3>ملف الخدمة</h3><div class="code"># <bdi>/etc/systemd/system/station.service</bdi>
+[<bdi>Unit</bdi>]
+<bdi>Description=Spectrum monitoring station</bdi>
+<bdi>After=network-online.target</bdi>
+
+[<bdi>Service</bdi>]
+<bdi>WorkingDirectory=/home/pi/station</bdi>
+<bdi>Environment=TG_TOKEN=</bdi>ضع_رمز_البوت <bdi>TG_CHAT=</bdi>رقم_المحادثة
+<bdi>ExecStart=/usr/bin/python3 /home/pi/station/station.py</bdi>
+<bdi>Restart=always</bdi>
+<bdi>RestartSec=10</bdi>
+
+[<bdi>Install</bdi>]
+<bdi>WantedBy=multi-user.target</bdi>
+
+# ثم:
+# <bdi>sudo systemctl daemon-reload</bdi> &amp;&amp; <bdi>sudo systemctl enable --now station</bdi></div><h2>4. تطويرات لاحقة</h2><ul><li>تجميع الخانات المتجاورة في تنبيه واحد بدل تنبيه لكل خانة.</li><li>خط أساس يختلف بين الليل والنهار، لأن الطيف يتغير مع ساعات العمل.</li><li>لوحة ويب تعرض الشلال وآخر التنبيهات من قاعدة <bdi>SQLite</bdi>.</li><li>تسجيل <bdi>IQ</bdi> قصير عند كل تنبيه لتحليله لاحقاً بأدوات الفصل 74.</li><li>عدة محطات متزامنة بالوقت لتحديد الاتجاه أو الموقع، كما في الفصلين 71 و 72.</li></ul><h3>📖 مصطلحات هذا الفصل</h3><div class="tablewrap"><table class="t"><thead><tr><th>المصطلح</th><th>معناه ببساطة</th></tr></thead><tbody><tr><td>خط الأساس <bdi>Baseline</bdi></td><td>القدرة المعتادة لكل تردد في وقت هادئ</td></tr><tr><td>العتبة</td><td>كم ديسيبلاً فوق خط الأساس يعتبر جديداً</td></tr><tr><td>الاستمرارية</td><td>عدد المسوح المتتالية المطلوبة قبل التنبيه</td></tr><tr><td><bdi>systemd</bdi></td><td>مدير الخدمات في لينكس: يشغّل البرنامج ويعيد تشغيله</td></tr></tbody></table></div><div class="box warn"><h4>⚠ أخطاء شائعة وكيف تتجنبها</h4><div class="pf"><b>خط أساس في وقت مزدحم</b><p>تصبح الإشارات المعتادة جزءاً من الأساس، فلا تُكتشف.</p></div><div class="pf"><b>كسب متغير تلقائياً</b><p>ثبّت الكسب، وإلا تغيّر مستوى الضجيج بين مسح وآخر.</p></div><div class="pf"><b>سخونة الجهاز</b><p><bdi>RTL-SDR</bdi> والراسبيري في علبة مغلقة صيفاً قد ينحرف ترددهما أو يتوقفان. أضف تهوية.</p></div></div><div class="box learn"><h4>الخلاصة</h4><ul><li>امسح، ثم قارن، ثم نبّه.</li><li>العتبة والاستمرارية ضد التنبيه الكاذب.</li><li>خدمة دائمة تعيد تشغيل نفسها.</li></ul></div><div class="quiz"><script type="application/json">[{"q": "ما فائدة شرط الاستمرارية؟", "o": ["تسريع المسح", "تجاهل الارتفاعات العشوائية اللحظية", "زيادة الكسب", "تشفير البيانات"], "a": 1, "e": ""}, {"q": "لماذا يُؤخذ خط الأساس في وقت هادئ؟", "o": ["لتوفير الكهرباء", "كي لا تصبح الإشارات المهمة جزءاً من «المعتاد»", "لأن الجهاز أبرد", "لا فرق"], "a": 1, "e": ""}, {"q": "ماذا يفعل <bdi>Restart=always</bdi> في <bdi>systemd</bdi>؟", "o": ["يحذف البرنامج", "يعيد تشغيله تلقائياً إن توقف", "يمنعه من العمل", "يرسل تنبيهاً"], "a": 1, "e": ""}]</script></div></main><script src="../assets/js/core.js"></script><script src="../assets/js/labs-sig3.js"></script><script src="../assets/js/lang.js"></script></body></html>
