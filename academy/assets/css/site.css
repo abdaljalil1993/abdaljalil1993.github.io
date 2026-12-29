@@ -1005,6 +1005,7 @@ main p code,main li code,main dd code{overflow-wrap:anywhere}
 /* signals training */
 .gym-wrap{position:relative;margin:8px 0}.gym-wrap .vz-cv{margin:0}.gym-wrap .gym-ov{position:absolute;inset:0;width:100%;height:100%;background:transparent;border-color:transparent;cursor:crosshair;touch-action:none}
 .sg-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}@media(max-width:640px){.sg-two{grid-template-columns:1fr}}
+.rid-hex{font-family:monospace;direction:ltr;text-align:left;line-height:1.9;padding:8px;background:rgba(148,163,184,.08);border-radius:8px;word-break:break-all}.rid-hex span{display:inline-block;padding:1px 3px;border-radius:4px}.rid-hex span.on{background:#f59e0b;color:#111}
 
 .crumbs{font-size:13px;color:var(--muted);margin-bottom:6px}.crumbs a{color:var(--muted)}.seo-toc{margin-top:28px;border-top:1px solid var(--border);padding-top:8px}.seo-toc ol{columns:2;column-gap:28px}@media(max-width:760px){.seo-toc ol{columns:1}}
 
