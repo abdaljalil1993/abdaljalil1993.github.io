@@ -1002,6 +1002,8 @@ main p code,main li code,main dd code{overflow-wrap:anywhere}
 .iso-tl{overflow-x:auto}.vz-t.iso td{vertical-align:top;width:50%}.vz-t.iso th{text-align:center;padding:4px}
 .vz-t.iso pre{margin:0 0 4px;white-space:pre-wrap;font-size:.85em;background:rgba(148,163,184,.1);padding:6px;border-radius:6px}
 .vz-t.iso .bad{color:#f87171;font-weight:600}
+/* signals training */
+.gym-wrap{position:relative;margin:8px 0}.gym-wrap .vz-cv{margin:0}.gym-wrap .gym-ov{position:absolute;inset:0;width:100%;height:100%;background:transparent;border-color:transparent;cursor:crosshair;touch-action:none}
 
 .crumbs{font-size:13px;color:var(--muted);margin-bottom:6px}.crumbs a{color:var(--muted)}.seo-toc{margin-top:28px;border-top:1px solid var(--border);padding-top:8px}.seo-toc ol{columns:2;column-gap:28px}@media(max-width:760px){.seo-toc ol{columns:1}}
 
