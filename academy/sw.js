@@ -1,5 +1,5 @@
 /* Academy service worker: works offline after first visit */
-var V = "346dedab44", VV = "af2cdcbb27";
+var V = "c044f328f2", VV = "af2cdcbb27";
 var CORE = "sa-core-" + V, VEN = "sa-vendor-" + VV;
 self.addEventListener("install", function () { self.skipWaiting(); });
 self.addEventListener("activate", function (e) {
